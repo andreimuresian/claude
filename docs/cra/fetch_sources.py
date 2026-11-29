@@ -24,6 +24,8 @@ MIN_BYTES = {".html": 50_000, ".pdf": 100_000}
 
 def plausible(path_ext, resp, min_bytes=None):
     body = resp.content
+    if path_ext == ".bin":
+        return (resp.status_code == 200 and len(body) >= (min_bytes or 1000)), f"status {resp.status_code}, {len(body)} byte"
     if resp.status_code != 200:
         return False, f"status {resp.status_code}"
     if path_ext == ".pdf" and not body.startswith(b"%PDF"):
@@ -89,6 +91,7 @@ def main():
             open(dest, "wb").write(resp.content)
             txt = to_text(dest, ext)
             entry.update({
+                "content_type": resp.headers.get("Content-Type"),
                 "file": s["file"],
                 "text_file": os.path.basename(txt) if txt else None,
                 "source_url": url,
@@ -96,6 +99,13 @@ def main():
                 "bytes": len(resp.content),
                 "sha256": hashlib.sha256(resp.content).hexdigest(),
             })
+        elif os.path.exists(dest) and manifest.get(s["id"], {}).get("file"):
+            entry = manifest[s["id"]]  # nuovo tentativo fallito: si conserva la copia precedente
+            entry.setdefault("attempts_last_failed", [a for a in entry.get("attempts", [])])
+        elif os.path.exists(dest):
+            data = open(dest, "rb").read()
+            entry.update({"file": s["file"], "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+                          "note": "copia gia' presente nel repository; manifest ricostruito"})
         else:
             entry["file"] = None
             failures += 1
