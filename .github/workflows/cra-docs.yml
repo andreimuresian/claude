@@ -1,0 +1,36 @@
+name: Fetch CRA official documents
+
+on:
+  push:
+    branches: [claude/ucimu-scraper]
+    paths:
+      - 'docs/cra/fetch_sources.py'
+      - 'docs/cra/sources.json'
+      - '.github/workflows/cra-docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4
+      - name: Fetch sources
+        working-directory: docs/cra
+        run: python fetch_sources.py
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/cra/sources
+          git commit -m "Add CRA official documents" || exit 0
+          git pull --rebase origin claude/ucimu-scraper
+          git push
