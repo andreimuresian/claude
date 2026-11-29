@@ -22,13 +22,13 @@ BASE_HEADERS = {
 MIN_BYTES = {".html": 50_000, ".pdf": 100_000}
 
 
-def plausible(path_ext, resp):
+def plausible(path_ext, resp, min_bytes=None):
     body = resp.content
     if resp.status_code != 200:
         return False, f"status {resp.status_code}"
     if path_ext == ".pdf" and not body.startswith(b"%PDF"):
         return False, "non e' un PDF"
-    if len(body) < MIN_BYTES.get(path_ext, 1_000):
+    if len(body) < (min_bytes or MIN_BYTES.get(path_ext, 1_000)):
         return False, f"troppo piccolo ({len(body)} byte)"
     lowered = body[:5000].lower()
     if b"challenge" in lowered or b"captcha" in lowered or b"access denied" in lowered:
@@ -67,7 +67,7 @@ def main():
             headers.update(cand.get("headers", {}))
             try:
                 resp = requests.get(cand["url"], headers=headers, timeout=90, allow_redirects=True)
-                ok, why = plausible(ext, resp)
+                ok, why = plausible(ext, resp, s.get("min_bytes"))
             except Exception as e:  # rete, timeout
                 resp, ok, why = None, False, f"errore: {e}"
             entry["attempts"].append({"url": cand["url"], "result": why})

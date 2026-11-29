@@ -4,8 +4,17 @@
     "title": "Regolamento (UE) 2024/2847 (Cyber Resilience Act), testo in italiano, HTML",
     "file": "reg-2024-2847-it.html",
     "candidates": [
-      {"url": "https://publications.europa.eu/resource/celex/32024R2847", "headers": {"Accept": "application/xhtml+xml", "Accept-Language": "ita"}},
-      {"url": "https://eur-lex.europa.eu/legal-content/IT/TXT/HTML/?uri=OJ:L_202402847", "headers": {}}
+      {
+        "url": "https://publications.europa.eu/resource/celex/32024R2847",
+        "headers": {
+          "Accept": "application/xhtml+xml",
+          "Accept-Language": "ita"
+        }
+      },
+      {
+        "url": "https://eur-lex.europa.eu/legal-content/IT/TXT/HTML/?uri=OJ:L_202402847",
+        "headers": {}
+      }
     ]
   },
   {
@@ -13,8 +22,168 @@
     "title": "Regolamento (UE) 2024/2847 (Cyber Resilience Act), testo in italiano, PDF della Gazzetta ufficiale",
     "file": "reg-2024-2847-it.pdf",
     "candidates": [
-      {"url": "https://eur-lex.europa.eu/legal-content/IT/TXT/PDF/?uri=OJ:L_202402847", "headers": {}},
-      {"url": "https://publications.europa.eu/resource/celex/32024R2847", "headers": {"Accept": "application/pdf", "Accept-Language": "ita"}}
+      {
+        "url": "https://eur-lex.europa.eu/legal-content/IT/TXT/PDF/?uri=OJ:L_202402847",
+        "headers": {}
+      },
+      {
+        "url": "https://publications.europa.eu/resource/celex/32024R2847",
+        "headers": {
+          "Accept": "application/pdf",
+          "Accept-Language": "ita"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cra-delegated-2026-0881-it-html",
+    "title": "Atto delegato (UE) 2026/881 collegato al CRA (CELEX 32026R0881), italiano, HTML",
+    "file": "delegated-2026-0881-it.html",
+    "min_bytes": 5000,
+    "candidates": [
+      {
+        "url": "https://publications.europa.eu/resource/celex/32026R0881",
+        "headers": {
+          "Accept": "application/xhtml+xml",
+          "Accept-Language": "ita"
+        }
+      },
+      {
+        "url": "https://eur-lex.europa.eu/legal-content/IT/TXT/HTML/?uri=CELEX:32026R0881",
+        "headers": {}
+      }
+    ]
+  },
+  {
+    "id": "cra-commission-guidance-pdf",
+    "title": "Orientamenti pratici della Commissione sul CRA (pubblicati il 27/07/2026), PDF dal sito della Commissione",
+    "file": "commission-guidance-2026-07-27.pdf",
+    "min_bytes": 20000,
+    "candidates": [
+      {
+        "url": "https://ec.europa.eu/newsroom/dae/redirection/document/131455",
+        "headers": {}
+      }
+    ]
+  },
+  {
+    "id": "cra-faq-123307-pdf",
+    "title": "FAQ della Commissione sull'attuazione del CRA, documento 123307",
+    "file": "commission-faq-123307.pdf",
+    "min_bytes": 20000,
+    "candidates": [
+      {
+        "url": "https://ec.europa.eu/newsroom/dae/redirection/document/123307",
+        "headers": {}
+      }
+    ]
+  },
+  {
+    "id": "cra-faq-122331-pdf",
+    "title": "FAQ della Commissione sull'attuazione del CRA, documento 122331",
+    "file": "commission-faq-122331.pdf",
+    "min_bytes": 20000,
+    "candidates": [
+      {
+        "url": "https://ec.europa.eu/newsroom/dae/redirection/document/122331",
+        "headers": {}
+      }
+    ]
+  },
+  {
+    "id": "cra-page-summary",
+    "title": "Commissione: sintesi del testo legislativo del CRA",
+    "file": "page-cra-summary.html",
+    "min_bytes": 5000,
+    "candidates": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-summary",
+        "headers": {}
+      }
+    ]
+  },
+  {
+    "id": "cra-page-manufacturers",
+    "title": "Commissione: CRA, produttori",
+    "file": "page-cra-manufacturers.html",
+    "min_bytes": 5000,
+    "candidates": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-manufacturers",
+        "headers": {}
+      }
+    ]
+  },
+  {
+    "id": "cra-page-conformity",
+    "title": "Commissione: CRA, valutazione della conformità",
+    "file": "page-cra-conformity-assessment.html",
+    "min_bytes": 5000,
+    "candidates": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-conformity-assessment",
+        "headers": {}
+      }
+    ]
+  },
+  {
+    "id": "cra-page-msmes",
+    "title": "Commissione: CRA, microimprese e PMI",
+    "file": "page-cra-msmes.html",
+    "min_bytes": 5000,
+    "candidates": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-msmes",
+        "headers": {}
+      }
+    ]
+  },
+  {
+    "id": "cra-page-standardisation",
+    "title": "Commissione: CRA, normazione",
+    "file": "page-cra-standardisation.html",
+    "min_bytes": 5000,
+    "candidates": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-standardisation",
+        "headers": {}
+      }
+    ]
+  },
+  {
+    "id": "cra-page-reporting",
+    "title": "Commissione: CRA, obblighi di segnalazione",
+    "file": "page-cra-reporting.html",
+    "min_bytes": 5000,
+    "candidates": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-reporting",
+        "headers": {}
+      }
+    ]
+  },
+  {
+    "id": "cra-page-member-states",
+    "title": "Commissione: CRA, Stati membri e vigilanza del mercato",
+    "file": "page-cra-member-states.html",
+    "min_bytes": 5000,
+    "candidates": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-member-states",
+        "headers": {}
+      }
+    ]
+  },
+  {
+    "id": "cra-page-implementation",
+    "title": "Commissione: CRA, pagina sull'attuazione",
+    "file": "page-cra-implementation.html",
+    "min_bytes": 5000,
+    "candidates": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/factpages/cyber-resilience-act-implementation",
+        "headers": {}
+      }
     ]
   }
 ]
