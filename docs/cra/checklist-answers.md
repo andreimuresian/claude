@@ -127,9 +127,37 @@ Fonte ufficiale: comunicato stampa del Consiglio dei ministri n. 191, 2 ottobre 
 - La pagina della Commissione indica norme in sviluppo (richiesta M/606) con scadenze prorogate il 10 novembre 2026. Quindi **[stato: non ancora citate, da riconfermare]**.
 - Conseguenza: i prodotti di Classe I non possono ancora autocertificarsi tramite norme armonizzate (art. 32 par. 2). Per la categoria standard non cambia nulla.
 
+## F. Cosa può vendere l'utente (proposta, derivata da A-E)
+
+Stato: **[PROPOSTA]**, non è un dato ufficiale. Si basa sul fatto che il fabbricante firma e porta la responsabilità (art. 13, 28, 32) e che il consulente non è organismo notificato (B5).
+- Si può vendere: analisi delle lacune rispetto all'Allegato I; processo di gestione delle vulnerabilità e politica di divulgazione coordinata (Allegato I Parte II p. 5-6); processo SBOM; progetto della pipeline di aggiornamento sicuro (p. 7-8); preparazione del flusso di segnalazione ex art. 14 (24 h/72 h/14 giorni); bozza della documentazione tecnica (art. 31, Allegato VII) per la parte software.
+- Non si può vendere: firma della dichiarazione UE, "certificazione CRA", attività da organismo notificato.
+- Competenze: l'utente non ha credenziali firmware. Perimetro onesto all'inizio = processo e pipeline (build firmato, SBOM, triage CVE, procedure), con partner per l'implementazione embedded. Da verificare con interviste cosa i fabbricanti comprano davvero.
+
+## G. Vincoli personali, legali e fiscali
+
+Fonti ufficiali dove possibile. **Non è consulenza legale/fiscale**: va confermato con il contratto e con un commercialista.
+
+**G1. Lavoro dipendente e seconda attività**
+- Art. 2105 c.c.: il lavoratore non deve trattare affari in concorrenza con il datore né divulgare notizie sull'organizzazione e sui metodi di produzione.
+- D.lgs. 104/2022 art. 8 (Normattiva): il datore non può vietare altra attività fuori dall'orario concordato, salvo l'obbligo ex art. 2105; sono previste eccezioni per conflitto di interessi.
+- Da leggere nel contratto: clausole di esclusiva, di non concorrenza, obbligo di comunicazione di incarichi esterni, CCNL applicato, proprietà intellettuale. **[APERTO: dipende dal tuo contratto e dal settore del datore]**.
+- Rischio specifico: se il datore (o suoi clienti) sono fabbricanti di apparati connessi, offrire consulenza CRA a loro concorrenti o clienti può essere letto come concorrenza o conflitto.
+
+**G2. Regime fiscale**
+- Forfetario: ricavi/compensi fino a 85.000 € (Agenzia delle Entrate, scheda "Regime forfetario").
+- Causa ostativa: attività prevalentemente verso datori di lavoro con cui c'è o c'è stato un rapporto di lavoro nei due anni precedenti (Agenzia Entrate, risposta a interpello n. 103/2020, art. 1 c. 57 lett. d-bis L. 190/2014). Quindi **non fatturare al tuo datore di lavoro**.
+- Soglia di 30.000 € di reddito da lavoro dipendente: compare solo nella scheda archiviata. **[DA VERIFICARE se ancora in vigore]**. Il tuo reddito è circa 35.000 €.
+- Aliquote e requisiti 2027 (agevolazione 5 % per i primi anni): **[DA VERIFICARE]** sulla scheda corrente.
+
+**G3. Previdenza**
+- Consulenti con partita IVA senza cassa propria: iscrizione alla Gestione Separata INPS (guida INPS). Aliquote 2026 nella circolare INPS n. 8 del 3 febbraio 2026. Se l'ATECO scelto porta invece a Commercianti, cambia: **[DA VERIFICARE]**.
+
+**G4. Tempo**: il lavoro full time lascia poche ore. Da stimare con il numero di clienti raggiungibili.
+
 ## Da fare ancora
 
-- F (cosa può vendere l'utente), G (contratto di lavoro, fisco, tempo), H (ATECO e costi).
-- B5: cosa può firmare un consulente secondo la normativa italiana (dipende dal testo definitivo del decreto).
-- A4, A5: interviste.
-- Leggere il bando SECURE (ammissibilità consulenti).
+- H: ATECO e costi (dipende da F e dalla decisione 28.4 vs gruppo 28).
+- G1: lettura del tuo contratto (lo fai tu, io non lo vedo).
+- Verifiche fiscali di G2/G3 sulle schede correnti.
+- B5, A4, A5, bando SECURE (come sopra).
