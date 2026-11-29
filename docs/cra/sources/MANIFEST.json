@@ -7,10 +7,11 @@
         "result": "ok"
       }
     ],
+    "content_type": "application/xhtml+xml;charset=UTF-8",
     "file": "reg-2024-2847-it.html",
     "text_file": "reg-2024-2847-it.txt",
     "source_url": "https://publications.europa.eu/resource/celex/32024R2847",
-    "retrieved_at": "2026-11-29T13:05:12+00:00",
+    "retrieved_at": "2026-11-29T13:07:09+00:00",
     "bytes": 743211,
     "sha256": "c545dfacd04be16112595c2de51b35c6d6d0329b565b393de581c77b63659f5b"
   },
@@ -26,7 +27,10 @@
         "result": "status 404"
       }
     ],
-    "file": null
+    "file": "reg-2024-2847-it.pdf",
+    "bytes": 1811300,
+    "sha256": "7c9ae1d683e7fbafef4ce5898b33279bb6f5f6746df3c4a08911c1a0d3a31db3",
+    "note": "copia gia' presente nel repository; manifest ricostruito"
   },
   "cra-delegated-2026-0881-it-html": {
     "title": "Atto delegato (UE) 2026/881 collegato al CRA (CELEX 32026R0881), italiano, HTML",
@@ -36,10 +40,11 @@
         "result": "ok"
       }
     ],
+    "content_type": "application/xhtml+xml;charset=UTF-8",
     "file": "delegated-2026-0881-it.html",
     "text_file": "delegated-2026-0881-it.txt",
     "source_url": "https://publications.europa.eu/resource/celex/32026R0881",
-    "retrieved_at": "2026-11-29T13:05:42+00:00",
+    "retrieved_at": "2026-11-29T13:07:38+00:00",
     "bytes": 30935,
     "sha256": "65e14d3deb041a85a98f5109fb64304cda896e4b3dfeef03815021ecca1ed534"
   },
@@ -51,10 +56,11 @@
         "result": "ok"
       }
     ],
+    "content_type": "/",
     "file": "commission-guidance-2026-07-27.pdf",
     "text_file": "commission-guidance-2026-07-27.txt",
     "source_url": "https://ec.europa.eu/newsroom/dae/redirection/document/131455",
-    "retrieved_at": "2026-11-29T13:05:44+00:00",
+    "retrieved_at": "2026-11-29T13:07:40+00:00",
     "bytes": 2709282,
     "sha256": "40ca76caeb0108f5b97c8f373a95f590b453fe92bd45a483addf3326e48c1dc2"
   },
@@ -63,10 +69,16 @@
     "attempts": [
       {
         "url": "https://ec.europa.eu/newsroom/dae/redirection/document/123307",
-        "result": "non e' un PDF"
+        "result": "status 200, 172521 byte"
       }
     ],
-    "file": null
+    "content_type": "/",
+    "file": "commission-faq-123307.bin",
+    "text_file": null,
+    "source_url": "https://ec.europa.eu/newsroom/dae/redirection/document/123307",
+    "retrieved_at": "2026-11-29T13:07:41+00:00",
+    "bytes": 172521,
+    "sha256": "beb9b79ae2c7bd9473bc8fa2f267444960200868ea81ac0c1e4e25702cb9dbc9"
   },
   "cra-faq-122331-pdf": {
     "title": "FAQ della Commissione sull'attuazione del CRA, documento 122331",
@@ -76,10 +88,11 @@
         "result": "ok"
       }
     ],
+    "content_type": "/",
     "file": "commission-faq-122331.pdf",
     "text_file": "commission-faq-122331.txt",
     "source_url": "https://ec.europa.eu/newsroom/dae/redirection/document/122331",
-    "retrieved_at": "2026-11-29T13:05:48+00:00",
+    "retrieved_at": "2026-11-29T13:07:42+00:00",
     "bytes": 599159,
     "sha256": "43cd3da1d98a96733a2ab49457dd9d28a766ff71f8dc4f063a16c1092806b54a"
   },
@@ -91,10 +104,11 @@
         "result": "ok"
       }
     ],
+    "content_type": "text/html; charset=utf-8",
     "file": "page-cra-summary.html",
     "text_file": "page-cra-summary.txt",
     "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-summary",
-    "retrieved_at": "2026-11-29T13:05:48+00:00",
+    "retrieved_at": "2026-11-29T13:07:42+00:00",
     "bytes": 126014,
     "sha256": "1d7377b5eb42bae5ca91a59dbcb5fa61d90d7ca367575063b242b703631fcab1"
   },
@@ -106,10 +120,11 @@
         "result": "ok"
       }
     ],
+    "content_type": "text/html; charset=utf-8",
     "file": "page-cra-manufacturers.html",
     "text_file": "page-cra-manufacturers.txt",
     "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-manufacturers",
-    "retrieved_at": "2026-11-29T13:05:49+00:00",
+    "retrieved_at": "2026-11-29T13:07:42+00:00",
     "bytes": 56619,
     "sha256": "bbda11da710ebdf18da8a785b6a66110c973f5a080d74cd2e18cac08bedd97d3"
   },
@@ -121,10 +136,11 @@
         "result": "ok"
       }
     ],
+    "content_type": "text/html; charset=utf-8",
     "file": "page-cra-conformity-assessment.html",
     "text_file": "page-cra-conformity-assessment.txt",
     "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-conformity-assessment",
-    "retrieved_at": "2026-11-29T13:05:49+00:00",
+    "retrieved_at": "2026-11-29T13:07:42+00:00",
     "bytes": 56856,
     "sha256": "0bb26b73644ba6f704f69ebc525dc6a2ca7258dd9ef6610789b145ea2ddee7c5"
   },
@@ -136,10 +152,11 @@
         "result": "ok"
       }
     ],
+    "content_type": "text/html; charset=utf-8",
     "file": "page-cra-msmes.html",
     "text_file": "page-cra-msmes.txt",
     "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-msmes",
-    "retrieved_at": "2026-11-29T13:05:50+00:00",
+    "retrieved_at": "2026-11-29T13:07:42+00:00",
     "bytes": 54920,
     "sha256": "4d9c7df093d57eb98c5be8d9f46608bcf1d863bfc15823b986dcfd362e10ca92"
   },
@@ -151,10 +168,11 @@
         "result": "ok"
       }
     ],
+    "content_type": "text/html; charset=utf-8",
     "file": "page-cra-standardisation.html",
     "text_file": "page-cra-standardisation.txt",
     "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-standardisation",
-    "retrieved_at": "2026-11-29T13:05:50+00:00",
+    "retrieved_at": "2026-11-29T13:07:42+00:00",
     "bytes": 55180,
     "sha256": "c27370536fe393d40eb61a0884d4a2fad855bc196da7c71b6c9b40dde671df55"
   },
@@ -166,10 +184,11 @@
         "result": "ok"
       }
     ],
+    "content_type": "text/html; charset=utf-8",
     "file": "page-cra-reporting.html",
     "text_file": "page-cra-reporting.txt",
     "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-reporting",
-    "retrieved_at": "2026-11-29T13:05:50+00:00",
+    "retrieved_at": "2026-11-29T13:07:42+00:00",
     "bytes": 55835,
     "sha256": "d5cbacfd5df9678198be606ed11eca7edd6ac2831bf6fb2542d1587d3dd09107"
   },
@@ -181,10 +200,11 @@
         "result": "ok"
       }
     ],
+    "content_type": "text/html; charset=utf-8",
     "file": "page-cra-member-states.html",
     "text_file": "page-cra-member-states.txt",
     "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-member-states",
-    "retrieved_at": "2026-11-29T13:05:50+00:00",
+    "retrieved_at": "2026-11-29T13:07:42+00:00",
     "bytes": 51072,
     "sha256": "e4d8d29791e652caf4586dc7cd0af71ea1d496a71d0508ba23e45909a584d420"
   },
@@ -196,11 +216,28 @@
         "result": "ok"
       }
     ],
+    "content_type": "text/html; charset=utf-8",
     "file": "page-cra-implementation.html",
     "text_file": "page-cra-implementation.txt",
     "source_url": "https://digital-strategy.ec.europa.eu/en/factpages/cyber-resilience-act-implementation",
-    "retrieved_at": "2026-11-29T13:05:50+00:00",
+    "retrieved_at": "2026-11-29T13:07:42+00:00",
     "bytes": 57783,
     "sha256": "aa7c666722c7673b6c7c6485b90d0dbf8908ad3ea51ae52ccb00c7b0288ca3bb"
+  },
+  "cra-impl-2025-2392-it-html": {
+    "title": "Regolamento di esecuzione (UE) 2025/2392 sulla descrizione tecnica delle categorie di prodotti importanti e critici (CELEX 32025R2392), italiano, HTML",
+    "attempts": [
+      {
+        "url": "https://publications.europa.eu/resource/celex/32025R2392",
+        "result": "ok"
+      }
+    ],
+    "content_type": "application/xhtml+xml;charset=UTF-8",
+    "file": "impl-2025-2392-it.html",
+    "text_file": "impl-2025-2392-it.txt",
+    "source_url": "https://publications.europa.eu/resource/celex/32025R2392",
+    "retrieved_at": "2026-11-29T13:07:43+00:00",
+    "bytes": 83939,
+    "sha256": "8fd0eb3f7eee3b15dfe698087b0dee63306bd4524115957308f7149077b72acc"
   }
 }
