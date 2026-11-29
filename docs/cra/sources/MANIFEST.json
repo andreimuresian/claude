@@ -1,0 +1,31 @@
+{
+  "cra-reg-2024-2847-it-html": {
+    "title": "Regolamento (UE) 2024/2847 (Cyber Resilience Act), testo in italiano, HTML",
+    "attempts": [
+      {
+        "url": "https://publications.europa.eu/resource/celex/32024R2847",
+        "result": "ok"
+      }
+    ],
+    "file": "reg-2024-2847-it.html",
+    "text_file": "reg-2024-2847-it.txt",
+    "source_url": "https://publications.europa.eu/resource/celex/32024R2847",
+    "retrieved_at": "2026-11-29T13:02:02+00:00",
+    "bytes": 743211,
+    "sha256": "c545dfacd04be16112595c2de51b35c6d6d0329b565b393de581c77b63659f5b"
+  },
+  "cra-reg-2024-2847-it-pdf": {
+    "title": "Regolamento (UE) 2024/2847 (Cyber Resilience Act), testo in italiano, PDF della Gazzetta ufficiale",
+    "attempts": [
+      {
+        "url": "https://eur-lex.europa.eu/legal-content/IT/TXT/PDF/?uri=OJ:L_202402847",
+        "result": "status 202"
+      },
+      {
+        "url": "https://publications.europa.eu/resource/celex/32024R2847",
+        "result": "status 404"
+      }
+    ],
+    "file": null
+  }
+}
