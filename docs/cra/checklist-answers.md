@@ -109,9 +109,27 @@ Stato: **[TESTO]** = confermato dal testo; **[GUIDA]** = confermato da guida/FAQ
 4. Perimetro: **hardware connesso con firmware e software**, non software in generale (C1, C3).
 5. Urgenza: art. 14 già attivo, anche per prodotti vecchi (D2); Reg. macchine dal 20 gennaio 2027 (C4).
 
+## E. Autorità e vigilanza in Italia
+
+Fonte ufficiale: comunicato stampa del Consiglio dei ministri n. 191, 2 ottobre 2026 (governo.it, sezione "Cibersicurezza dei prodotti digitali"). Stato: **schema di decreto legislativo in esame preliminare**, non ancora legge. All'esame delle Commissioni parlamentari (bollettino Camera del 28 ottobre e convocazione del 5 novembre 2026). Delega: legge di delegazione europea 2025 (art. 10 del testo in esame). Testo definitivo **[APERTO]**.
+
+- **ACN** è autorità di notifica degli organismi di valutazione della conformità (valutazione e controllo affidati all'ente di accreditamento, cioè Accredia) e **autorità di vigilanza del mercato**; può avvalersi della Guardia di finanza.
+- Altre autorità nei propri ambiti: autorità IA per i prodotti che sono anche sistemi IA ad alto rischio; Banca d'Italia, CONSOB, IVASS per i soggetti finanziari vigilati; Garante privacy per i suoi profili.
+- Sanzioni: applicate da ciascuna autorità con le proprie procedure. Reclami dei consumatori e segnalazioni al CSIRT Italia.
+- **Per le micro, piccole e medie imprese e le start-up:** canale di consulenza dedicato (definito da ACN e MIMIT), tariffe proporzionate per la valutazione della conformità e una sandbox (Sandbox-CRA) sotto la supervisione di ACN.
+- Lo stesso Consiglio ha approvato in esame preliminare il decreto sul **Regolamento macchine** (UE) 2023/1230: vigilanza al MIMIT e al Ministero del lavoro, con possibile ricorso a INL, INAIL e altri enti anche per macchine con requisiti di cybersicurezza; sanzioni irrogate dalle Camere di commercio.
+- Effetto sul progetto: i fabbricanti hanno un interlocutore pubblico unico (ACN) e ricevono già assistenza pubblica di base. Il consulente privato non compete sulla consulenza generale, ma sul lavoro tecnico (pipeline, SBOM, processi), che lo Stato non fa.
+- ACN coordina il progetto europeo **SECURE** (cofinanziamento al 50 % dei costi ammissibili per PMI, finalizzato alla conformità CRA; seconda call da 11,5 milioni dal 1 ottobre, fonte: sito ACN). Condizioni, periodo e se i costi di consulenti esterni siano ammissibili: **[APERTO]**, da leggere sul bando.
+
+## B4 (aggiornamento). Norme armonizzate
+
+- Nella ricerca su EUR-Lex non risulta una decisione di esecuzione che pubblichi riferimenti di norme armonizzate CRA nella Gazzetta ufficiale. Le decisioni trovate riguardano altri regolamenti (IA, DPI, passaporto digitale, RED).
+- La pagina della Commissione indica norme in sviluppo (richiesta M/606) con scadenze prorogate il 10 novembre 2026. Quindi **[stato: non ancora citate, da riconfermare]**.
+- Conseguenza: i prodotti di Classe I non possono ancora autocertificarsi tramite norme armonizzate (art. 32 par. 2). Per la categoria standard non cambia nulla.
+
 ## Da fare ancora
 
-- B4: stato delle norme armonizzate (Gazzetta ufficiale, CEN/CENELEC).
-- B5, E: autorità italiana di vigilanza e recepimento nazionale (ACN o altra).
+- F (cosa può vendere l'utente), G (contratto di lavoro, fisco, tempo), H (ATECO e costi).
+- B5: cosa può firmare un consulente secondo la normativa italiana (dipende dal testo definitivo del decreto).
 - A4, A5: interviste.
-- F, G, H: gruppi non ancora trattati.
+- Leggere il bando SECURE (ammissibilità consulenti).
