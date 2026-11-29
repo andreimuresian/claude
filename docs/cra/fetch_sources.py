@@ -47,7 +47,10 @@ def to_text(path, ext):
         open(txt_path, "w", encoding="utf-8").write(text)
         return txt_path
     if ext == ".pdf":
-        r = subprocess.run(["pdftotext", "-layout", path, txt_path], capture_output=True)
+        try:
+            r = subprocess.run(["pdftotext", "-layout", path, txt_path], capture_output=True)
+        except FileNotFoundError:
+            return None
         return txt_path if r.returncode == 0 else None
     return None
 
@@ -65,11 +68,16 @@ def main():
         for cand in s["candidates"]:
             headers = dict(BASE_HEADERS)
             headers.update(cand.get("headers", {}))
-            try:
-                resp = requests.get(cand["url"], headers=headers, timeout=90, allow_redirects=True)
-                ok, why = plausible(ext, resp, s.get("min_bytes"))
-            except Exception as e:  # rete, timeout
-                resp, ok, why = None, False, f"errore: {e}"
+            resp, ok, why = None, False, "non tentato"
+            for attempt in range(4):  # il WAF di EUR-Lex risponde a volte 202: si riprova
+                try:
+                    resp = requests.get(cand["url"], headers=headers, timeout=90, allow_redirects=True)
+                    ok, why = plausible(ext, resp, s.get("min_bytes"))
+                except Exception as e:  # rete, timeout
+                    resp, ok, why = None, False, f"errore: {e}"
+                if ok or (resp is not None and resp.status_code not in (202, 429, 500, 502, 503)):
+                    break
+                time.sleep(6)
             entry["attempts"].append({"url": cand["url"], "result": why})
             print(s["id"], cand["url"], why, flush=True)
             if ok:
