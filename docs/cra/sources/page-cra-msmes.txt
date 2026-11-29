@@ -1,0 +1,170 @@
+Cyber Resilience Act - Microenterprises and Small and Medium-sized enterprises (MSMEs) | Shaping Europe’s digital future
+Skip to main content
+en
+Select your language
+Close
+bg
+български
+es
+español
+cs
+čeština
+da
+dansk
+de
+Deutsch
+et
+eesti
+el
+ελληνικά
+en
+English
+fr
+français
+ga
+Gaeilge
+hr
+hrvatski
+it
+italiano
+lv
+latviešu
+lt
+lietuvių
+hu
+magyar
+mt
+Malti
+nl
+Nederlands
+pl
+polski
+pt
+português
+ro
+română
+sk
+slovenčina
+sl
+slovenščina
+fi
+suomi
+sv
+svenska
+Search
+Search
+Shaping Europe’s digital future
+Menu
+Close
+Menu
+Back
+Previous items
+Next items
+Home
+Policies
+Activities
+News
+Library
+Funding
+Calendar
+Consultations
+AI Office
+Home
+…
+Policies
+Cybersecurity
+EU cybersecurity policies
+Cyber Resilience Act
+Cyber Resilience Act - Microenterprises and Small and Medium-sized enterprises (MSMEs)
+Cyber Resilience Act - Microenterprises and Small and Medium-sized enterprises (MSMEs)
+It is important to provide support to microenterprises and small and medium-sized enterprises (MSMEs), including start-ups, in the implementation of the CRA to facilitate compliance.
+Special attention is needed as MSMEs may not yet have the necessary knowledge and expertise due to their relative market size.
+What are the main rules?
+The CRA foresees several measures to support MSEMs.
+In order to take into account the interests of manufacturers of products with digital elements that are MSMEs, Member States may develop initiatives that are targeted at those manufacturers, including training, awareness raising, information communication, testing and third-party conformity assessment activities, as well as the establishment of regulatory sandboxes.
+Furthermore, when preparing guidance for the implementation of the CRA, the Commission should also take into account the perspective of MSMEs. The Commission may also establish a simplified technical documentation form targeted at the needs of micro- and small enterprises to alleviate their administrative compliance burden.
+The EU Agency for Cybersecurity (ENISA) has published its
+Secure by Design and Default Playbook
+to support MSMEs with the application of these principles
+throughout the life cycle of a product.
+The European Union also provides funding through the
+Digital Europe Programme
+for financial and technical support that facilitates MSME’s ability to comply with the CRA and enables those enterprises to contribute to the strengthening of the level of cybersecurity in the Union. Those projects are managed by the
+European Cybersecurity Competence Centre
+.
+Relevant cooperation bodies
+MSMEs are members of the
+Expert group on the Cybersecurity of Products with Digital Elements
+(CRA Expert Group)
+European Cybersecurity Competence Centre
+Reference documents and links
+There are several projects receiving funding under the Digital Europe Programme that provide financial and technical support for MSMEs:
+OCCTET
+– ‘Open-source Compliance: Comprehensive Techniques and Essential Tools’
+CONFIRMATE
+– ‘Conformity assessment, metrics and compliance automation for the Cyber Resilience Act’
+CRACY
+– ‘CRA made Easy’
+CYBERFORT
+– ‘Strengthening  Cyber Defenses of SMEs for CRA Compliance’
+CURIUM
+– ‘Transformation into a Trustworthy Certified Digital Valley’
+OSCRAT
+– ‘Open-Source Cyber Resilience Act Tools’
+CRA-AI
+– ‘A European collaboration to drive CRA conformity for SMEs using AI Innovation’
+SECURE
+– ‘Strengthening EU SMEs Cyber Resilience’
+STAN4CR
+– ‘Standardization in support of the EU Cyber Resilience Act’
+CYBERSTAND
+- ‘Supporting EU experts
+in Cybersecurity standardisation activities’
+Quick Links
+Cyber Resilience Act - Legal text
+Cyber Resilience Act - Summary of the legal text
+Commission guidance on the CRA
+FAQs on the CRA
+ENISA Secure by Design and Default Playbook
+Follow us
+DigitalEU on Mastodon
+DigitalEU on LinkedIn
+DigitalEU on Facebook
+DigitalEU on YouTube
+DigitalEU on Instagram
+DigitalEU on X
+Related Content
+Big Picture
+Cyber Resilience Act
+The Cyber Resilience Act (CRA) aims to make sure all digital products are safe from cyber threats. This rulebook requires that devices and software are designed, updated, and maintained to protect users in our increasingly digital world.
+Last update
+23 November 2026
+Print as PDF
+Shaping Europe’s digital future
+This site is managed by:
+Directorate-General for Communications Networks, Content and Technology
+Digital EU on Mastadon
+Digital EU on LinkedIn
+Digital EU on Facebook
+Digital EU on Youtube
+Digital EU on Instagram
+Digital EU on X
+About us
+Privacy statement
+Copyright notice
+About Directorate-General CONNECT
+Language Policy
+Follow the European Commission
+Mastodon
+LinkedIn
+Bluesky
+Facebook
+Youtube
+Other
+Contact us
+Report an IT vulnerability
+Languages on our websites
+Cookies
+Privacy policy
+Legal notice
+Accessibility

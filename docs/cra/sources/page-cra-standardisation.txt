@@ -1,0 +1,165 @@
+Cyber Resilience Act - Standardisation | Shaping Europe’s digital future
+Skip to main content
+en
+Select your language
+Close
+bg
+български
+es
+español
+cs
+čeština
+da
+dansk
+de
+Deutsch
+et
+eesti
+el
+ελληνικά
+en
+English
+fr
+français
+ga
+Gaeilge
+hr
+hrvatski
+it
+italiano
+lv
+latviešu
+lt
+lietuvių
+hu
+magyar
+mt
+Malti
+nl
+Nederlands
+pl
+polski
+pt
+português
+ro
+română
+sk
+slovenčina
+sl
+slovenščina
+fi
+suomi
+sv
+svenska
+Search
+Search
+Shaping Europe’s digital future
+Menu
+Close
+Menu
+Back
+Previous items
+Next items
+Home
+Policies
+Activities
+News
+Library
+Funding
+Calendar
+Consultations
+AI Office
+Home
+…
+Policies
+Cybersecurity
+EU cybersecurity policies
+Cyber Resilience Act
+Cyber Resilience Act - Standardisation
+Cyber Resilience Act - Standardisation
+Technical standards play an important role in facilitating the CRA implementation.
+The work on standard development activities is led by the European Standardisation Organisations in close cooperation with industry representatives.
+What are the main rules?
+In order to facilitate assessment of conformity with the requirements laid down in the CRA, products with digital elements which are in conformity with
+harmonised standards
+benefit from a
+presumption of conformity
+with the CRA essential requirements. Harmonised standards translate the essential cybersecurity requirements set out in the CRA into detailed technical specifications and are adopted in accordance with the Standardisation Regulation (
+Regulation (EU) No 1025/2012
+). The standardisation process should ensure a balanced representation of interests and effective participation of civil society stakeholders, including consumer and open-source organisations.
+Standardisation request on CRA
+The European Commission has adopted a
+standardisation request M/606
+, containing a set of 41 standards in support of the CRA. The request includes both horizontal and vertical (or product-specific) standards, aiming to support manufacturers in implementing the essential cybersecurity requirements. On 10 November 2026, the standardisation request was
+amended
+to extend the deadline for the delivery of all vertical standards and some horizontal standards by 3 months.
+Horizontal standards
+provide a common a framework, promoting coherence and offer horizontal processes for compliance with the CRA, including on vulnerability handling.
+Vertical
+(also called product-specific)
+standards
+intend to provide presumption of conformity for product types considering the risks involved in their intended purpose or reasonably foreseeable use. The first CRA standardisation request prioritises the development of standards covering the
+important and critical product categories
+set out in CRA
+Annex III
+and
+IV
+.
+In addition, the
+European Standardisation Organisations
+are also developing a set of support deliverables covering aspects such as terminology, sectoral risk assessment methodology, and a common threat catalogue. Additional standards may be developed to further support manufacturers application of the CRA.
+How to get engaged in CRA standardisation ?
+CRA European standards | STAN4CR
+: website where the ESOs make information available on the CRA standards development activities.
+CYBERSTAND.eu
+aims to empower European stakeholders to engage in the development of standards and conformity in relation to the CRA.
+Reference documents and links
+CRA standardisation request:
+Register of Commission Documents - C(2025)618
+Quick Links
+Cyber Resilience Act - Legal text
+Cyber Resilience Act - Summary of the legal text
+Commission guidance on the CRA
+FAQs on the CRA
+Follow us
+DigitalEU on Mastodon
+DigitalEU on LinkedIn
+DigitalEU on Facebook
+DigitalEU on YouTube
+DigitalEU on Instagram
+DigitalEU on X
+Related Content
+Big Picture
+Cyber Resilience Act
+The Cyber Resilience Act (CRA) aims to make sure all digital products are safe from cyber threats. This rulebook requires that devices and software are designed, updated, and maintained to protect users in our increasingly digital world.
+Last update
+23 November 2026
+Print as PDF
+Shaping Europe’s digital future
+This site is managed by:
+Directorate-General for Communications Networks, Content and Technology
+Digital EU on Mastadon
+Digital EU on LinkedIn
+Digital EU on Facebook
+Digital EU on Youtube
+Digital EU on Instagram
+Digital EU on X
+About us
+Privacy statement
+Copyright notice
+About Directorate-General CONNECT
+Language Policy
+Follow the European Commission
+Mastodon
+LinkedIn
+Bluesky
+Facebook
+Youtube
+Other
+Contact us
+Report an IT vulnerability
+Languages on our websites
+Cookies
+Privacy policy
+Legal notice
+Accessibility

@@ -1,0 +1,206 @@
+Cyber Resilience Act - Manufacturers | Shaping Europe’s digital future
+Skip to main content
+en
+Select your language
+Close
+bg
+български
+es
+español
+cs
+čeština
+da
+dansk
+de
+Deutsch
+et
+eesti
+el
+ελληνικά
+en
+English
+fr
+français
+ga
+Gaeilge
+hr
+hrvatski
+it
+italiano
+lv
+latviešu
+lt
+lietuvių
+hu
+magyar
+mt
+Malti
+nl
+Nederlands
+pl
+polski
+pt
+português
+ro
+română
+sk
+slovenčina
+sl
+slovenščina
+fi
+suomi
+sv
+svenska
+Search
+Search
+Shaping Europe’s digital future
+Menu
+Close
+Menu
+Back
+Previous items
+Next items
+Home
+Policies
+Activities
+News
+Library
+Funding
+Calendar
+Consultations
+AI Office
+Home
+…
+Policies
+Cybersecurity
+EU cybersecurity policies
+Cyber Resilience Act
+Cyber Resilience Act - Manufacturers
+Cyber Resilience Act - Manufacturers
+The CRA acknowledges that manufacturers along the entire supply chain are responsible for security outcomes.
+This is why the CRA does not only addresses final products, such as smartphones or apps, but also components, such as chips and operating systems.
+What are the main rules?
+Businesses selling hardware and software products must ensure that hardware and software has been designed to be foundationally secure. This includes, for instance, requirements on security by default (no more “password” as default password), access control, the use of cryptography as well as automatic updates. In addition, manufacturers will be required to maintain their products for the time the product is expected to be in use.
+Before placing on the market
+The first step for the manufacturer is to carry out a
+risk assessment
+, on the basis of which it has to define how to implement the appropriate
+essential cybersecurity requirements
+.
+Harmonised
+standards
+may further support manufacturers with this task. The manufacturer will need to explain how it complies with adequate cybersecurity requirements in the
+technical documentation
+and carry out a
+conformity assessment procedure
+.
+At placement on the market
+At the end of the process, the manufacturer can
+affix the CE marking
+and attach a
+declaration of conformity
+to its products. Furthermore, the manufacturer needs to indicate the
+support period
+, i.e. how long the product will be supported, and provide
+information and instructions
+for the use of the product.
+After placement on the market
+The manufacturer has to
+handle vulnerabilities
+for the indicated support period, and
+report
+actively exploited vulnerabilities and severe incidents affecting the security of the product.
+The above illustration summarises the implementation steps of a manufacturer under the CRA
+Relevant cooperation bodies
+The Expert group on the Cybersecurity of Products with Digital Elements (
+CRA Expert group
+) advises the European Commission on the development of guidance and in the elaboration of implementing and delegated acts supporting the Cyber Resilience Act.
+Reference documents and links
+Frequently Asked Questions
+on the CRA implementation
+Commission guidance on the CRA
+ENISA Secure by Design and Default Playbook
+National resources on CRA implementation
+A non-exhaustive list of material published by Member States to support the CRA implementation includes:
+Belgium
+Information in
+Dutch
+,
+French
+and
+German
+Cyprus
+Information in
+English
+Germany
+Information in
+German
+(including
+technical guidelines
+) and in
+English
+(including
+technical guidelines
+)
+Netherlands
+Information in
+Dutch
+Poland
+Information in
+Polish
+Spain
+Information in
+Spanish
+and in
+English
+The Commission is not responsible for the accuracy of the information provided in the links above; Member States representatives are invited to get in touch if they wish to list their national resources by contacting
+cnect-cra@ec.europa.eu
+.
+Quick Links
+Cyber Resilience Act - Legal text
+Cyber Resilience Act - Summary of the legal text
+Commission guidance on the CRA
+FAQs on the CRA
+ENISA Secure by Design and Default Playbook
+Follow us
+DigitalEU on Mastodon
+DigitalEU on LinkedIn
+DigitalEU on Facebook
+DigitalEU on YouTube
+DigitalEU on Instagram
+DigitalEU on X
+Related Content
+Big Picture
+Cyber Resilience Act
+The Cyber Resilience Act (CRA) aims to make sure all digital products are safe from cyber threats. This rulebook requires that devices and software are designed, updated, and maintained to protect users in our increasingly digital world.
+Last update
+26 November 2026
+Print as PDF
+Shaping Europe’s digital future
+This site is managed by:
+Directorate-General for Communications Networks, Content and Technology
+Digital EU on Mastadon
+Digital EU on LinkedIn
+Digital EU on Facebook
+Digital EU on Youtube
+Digital EU on Instagram
+Digital EU on X
+About us
+Privacy statement
+Copyright notice
+About Directorate-General CONNECT
+Language Policy
+Follow the European Commission
+Mastodon
+LinkedIn
+Bluesky
+Facebook
+Youtube
+Other
+Contact us
+Report an IT vulnerability
+Languages on our websites
+Cookies
+Privacy policy
+Legal notice
+Accessibility

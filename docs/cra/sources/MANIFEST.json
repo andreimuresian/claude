@@ -10,7 +10,7 @@
     "file": "reg-2024-2847-it.html",
     "text_file": "reg-2024-2847-it.txt",
     "source_url": "https://publications.europa.eu/resource/celex/32024R2847",
-    "retrieved_at": "2026-11-29T13:02:02+00:00",
+    "retrieved_at": "2026-11-29T13:05:12+00:00",
     "bytes": 743211,
     "sha256": "c545dfacd04be16112595c2de51b35c6d6d0329b565b393de581c77b63659f5b"
   },
@@ -27,5 +27,180 @@
       }
     ],
     "file": null
+  },
+  "cra-delegated-2026-0881-it-html": {
+    "title": "Atto delegato (UE) 2026/881 collegato al CRA (CELEX 32026R0881), italiano, HTML",
+    "attempts": [
+      {
+        "url": "https://publications.europa.eu/resource/celex/32026R0881",
+        "result": "ok"
+      }
+    ],
+    "file": "delegated-2026-0881-it.html",
+    "text_file": "delegated-2026-0881-it.txt",
+    "source_url": "https://publications.europa.eu/resource/celex/32026R0881",
+    "retrieved_at": "2026-11-29T13:05:42+00:00",
+    "bytes": 30935,
+    "sha256": "65e14d3deb041a85a98f5109fb64304cda896e4b3dfeef03815021ecca1ed534"
+  },
+  "cra-commission-guidance-pdf": {
+    "title": "Orientamenti pratici della Commissione sul CRA (pubblicati il 27/07/2026), PDF dal sito della Commissione",
+    "attempts": [
+      {
+        "url": "https://ec.europa.eu/newsroom/dae/redirection/document/131455",
+        "result": "ok"
+      }
+    ],
+    "file": "commission-guidance-2026-07-27.pdf",
+    "text_file": "commission-guidance-2026-07-27.txt",
+    "source_url": "https://ec.europa.eu/newsroom/dae/redirection/document/131455",
+    "retrieved_at": "2026-11-29T13:05:44+00:00",
+    "bytes": 2709282,
+    "sha256": "40ca76caeb0108f5b97c8f373a95f590b453fe92bd45a483addf3326e48c1dc2"
+  },
+  "cra-faq-123307-pdf": {
+    "title": "FAQ della Commissione sull'attuazione del CRA, documento 123307",
+    "attempts": [
+      {
+        "url": "https://ec.europa.eu/newsroom/dae/redirection/document/123307",
+        "result": "non e' un PDF"
+      }
+    ],
+    "file": null
+  },
+  "cra-faq-122331-pdf": {
+    "title": "FAQ della Commissione sull'attuazione del CRA, documento 122331",
+    "attempts": [
+      {
+        "url": "https://ec.europa.eu/newsroom/dae/redirection/document/122331",
+        "result": "ok"
+      }
+    ],
+    "file": "commission-faq-122331.pdf",
+    "text_file": "commission-faq-122331.txt",
+    "source_url": "https://ec.europa.eu/newsroom/dae/redirection/document/122331",
+    "retrieved_at": "2026-11-29T13:05:48+00:00",
+    "bytes": 599159,
+    "sha256": "43cd3da1d98a96733a2ab49457dd9d28a766ff71f8dc4f063a16c1092806b54a"
+  },
+  "cra-page-summary": {
+    "title": "Commissione: sintesi del testo legislativo del CRA",
+    "attempts": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-summary",
+        "result": "ok"
+      }
+    ],
+    "file": "page-cra-summary.html",
+    "text_file": "page-cra-summary.txt",
+    "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-summary",
+    "retrieved_at": "2026-11-29T13:05:48+00:00",
+    "bytes": 126014,
+    "sha256": "1d7377b5eb42bae5ca91a59dbcb5fa61d90d7ca367575063b242b703631fcab1"
+  },
+  "cra-page-manufacturers": {
+    "title": "Commissione: CRA, produttori",
+    "attempts": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-manufacturers",
+        "result": "ok"
+      }
+    ],
+    "file": "page-cra-manufacturers.html",
+    "text_file": "page-cra-manufacturers.txt",
+    "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-manufacturers",
+    "retrieved_at": "2026-11-29T13:05:49+00:00",
+    "bytes": 56619,
+    "sha256": "bbda11da710ebdf18da8a785b6a66110c973f5a080d74cd2e18cac08bedd97d3"
+  },
+  "cra-page-conformity": {
+    "title": "Commissione: CRA, valutazione della conformità",
+    "attempts": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-conformity-assessment",
+        "result": "ok"
+      }
+    ],
+    "file": "page-cra-conformity-assessment.html",
+    "text_file": "page-cra-conformity-assessment.txt",
+    "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-conformity-assessment",
+    "retrieved_at": "2026-11-29T13:05:49+00:00",
+    "bytes": 56856,
+    "sha256": "0bb26b73644ba6f704f69ebc525dc6a2ca7258dd9ef6610789b145ea2ddee7c5"
+  },
+  "cra-page-msmes": {
+    "title": "Commissione: CRA, microimprese e PMI",
+    "attempts": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-msmes",
+        "result": "ok"
+      }
+    ],
+    "file": "page-cra-msmes.html",
+    "text_file": "page-cra-msmes.txt",
+    "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-msmes",
+    "retrieved_at": "2026-11-29T13:05:50+00:00",
+    "bytes": 54920,
+    "sha256": "4d9c7df093d57eb98c5be8d9f46608bcf1d863bfc15823b986dcfd362e10ca92"
+  },
+  "cra-page-standardisation": {
+    "title": "Commissione: CRA, normazione",
+    "attempts": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-standardisation",
+        "result": "ok"
+      }
+    ],
+    "file": "page-cra-standardisation.html",
+    "text_file": "page-cra-standardisation.txt",
+    "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-standardisation",
+    "retrieved_at": "2026-11-29T13:05:50+00:00",
+    "bytes": 55180,
+    "sha256": "c27370536fe393d40eb61a0884d4a2fad855bc196da7c71b6c9b40dde671df55"
+  },
+  "cra-page-reporting": {
+    "title": "Commissione: CRA, obblighi di segnalazione",
+    "attempts": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-reporting",
+        "result": "ok"
+      }
+    ],
+    "file": "page-cra-reporting.html",
+    "text_file": "page-cra-reporting.txt",
+    "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-reporting",
+    "retrieved_at": "2026-11-29T13:05:50+00:00",
+    "bytes": 55835,
+    "sha256": "d5cbacfd5df9678198be606ed11eca7edd6ac2831bf6fb2542d1587d3dd09107"
+  },
+  "cra-page-member-states": {
+    "title": "Commissione: CRA, Stati membri e vigilanza del mercato",
+    "attempts": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-member-states",
+        "result": "ok"
+      }
+    ],
+    "file": "page-cra-member-states.html",
+    "text_file": "page-cra-member-states.txt",
+    "source_url": "https://digital-strategy.ec.europa.eu/en/policies/cra-member-states",
+    "retrieved_at": "2026-11-29T13:05:50+00:00",
+    "bytes": 51072,
+    "sha256": "e4d8d29791e652caf4586dc7cd0af71ea1d496a71d0508ba23e45909a584d420"
+  },
+  "cra-page-implementation": {
+    "title": "Commissione: CRA, pagina sull'attuazione",
+    "attempts": [
+      {
+        "url": "https://digital-strategy.ec.europa.eu/en/factpages/cyber-resilience-act-implementation",
+        "result": "ok"
+      }
+    ],
+    "file": "page-cra-implementation.html",
+    "text_file": "page-cra-implementation.txt",
+    "source_url": "https://digital-strategy.ec.europa.eu/en/factpages/cyber-resilience-act-implementation",
+    "retrieved_at": "2026-11-29T13:05:50+00:00",
+    "bytes": 57783,
+    "sha256": "aa7c666722c7673b6c7c6485b90d0dbf8908ad3ea51ae52ccb00c7b0288ca3bb"
   }
 }
