@@ -141,23 +141,38 @@ Fonti ufficiali dove possibile. **Non è consulenza legale/fiscale**: va conferm
 **G1. Lavoro dipendente e seconda attività**
 - Art. 2105 c.c.: il lavoratore non deve trattare affari in concorrenza con il datore né divulgare notizie sull'organizzazione e sui metodi di produzione.
 - D.lgs. 104/2022 art. 8 (Normattiva): il datore non può vietare altra attività fuori dall'orario concordato, salvo l'obbligo ex art. 2105; sono previste eccezioni per conflitto di interessi.
-- Da leggere nel contratto: clausole di esclusiva, di non concorrenza, obbligo di comunicazione di incarichi esterni, CCNL applicato, proprietà intellettuale. **[APERTO: dipende dal tuo contratto e dal settore del datore]**.
+- **Il tuo contratto (AFR Milan S.r.l., CCNL Metalmeccanica, RAL 35.000 € su 13 mensilità):**
+  - Art. 14 "Esclusività": senza **autorizzazione scritta della Società** ti impegni a non intraprendere altre attività. Se gli obblighi non sono rispettati il contratto è considerato "annullato" per atto grave (di fatto: rischio di licenziamento per giusta causa).
+  - Art. 11 Riservatezza: informazioni su clienti, tecnologia, strategie e attività del contratto; resta valida anche dopo la fine del rapporto (art. 11.7) e si estende alle società affiliate (11.8).
+  - Art. 13: non puoi pubblicare articoli, documenti o scritti **senza consenso scritto** della Società. Vale anche per post, blog e LinkedIn di marketing del tuo servizio.
+  - Art. 12: non interferire con rapporti tra la Società e personale, clienti, fornitori senza approvazione scritta.
+  - Non ho trovato una clausola di non concorrenza post-contratto.
+  - Conflitto con l'art. 8 D.lgs. 104/2022 (il datore non può vietare altra attività fuori orario, salvo art. 2105 e conflitto di interessi): se una clausola di esclusiva totale sia valida va valutato da un avvocato del lavoro **[APERTO]**.
+  - **Passo pratico:** chiedere per iscritto l'autorizzazione di cui all'art. 14.2, descrivendo l'attività (consulenza di conformità CRA, fuori orario, senza uso di mezzi o informazioni aziendali, nessun cliente dell'azienda). Non aprire la partita IVA prima della risposta.
 - Rischio specifico: se il datore (o suoi clienti) sono fabbricanti di apparati connessi, offrire consulenza CRA a loro concorrenti o clienti può essere letto come concorrenza o conflitto.
 
-**G2. Regime fiscale**
-- Forfetario: ricavi/compensi fino a 85.000 € (Agenzia delle Entrate, scheda "Regime forfetario").
-- Causa ostativa: attività prevalentemente verso datori di lavoro con cui c'è o c'è stato un rapporto di lavoro nei due anni precedenti (Agenzia Entrate, risposta a interpello n. 103/2020, art. 1 c. 57 lett. d-bis L. 190/2014). Quindi **non fatturare al tuo datore di lavoro**.
-- Soglia di 30.000 € di reddito da lavoro dipendente: compare solo nella scheda archiviata. **[DA VERIFICARE se ancora in vigore]**. Il tuo reddito è circa 35.000 €.
-- Aliquote e requisiti 2027 (agevolazione 5 % per i primi anni): **[DA VERIFICARE]** sulla scheda corrente.
+**G2. Fisco (aggiornato il 30 novembre 2026)**
+- Oggi (fino al 31 dicembre 2026) il limite del forfetario è 85.000 € (Agenzia delle Entrate).
+- **Proposta in corso, non ancora legge:** il disegno di legge di bilancio 2027 (CdM n. 195 del 28 ottobre 2026; A.C. 3174-bis, art. 9) porta il limite a **100.000 €** per le imposte dirette; per l'esenzione IVA resta 85.000 € in attesa del via libera UE. Uscita immediata dal regime sopra 115.000 € (IRPEF). Il testo è in esame parlamentare (voto previsto a dicembre).
+- **Limite sul reddito da lavoro dipendente:** la regola prevede 30.000 €, portati a 35.000 € per il 2026 (L. 199/2025). L'art. 9 del disegno di legge li porta a 35.000 € anche per il 2027. **Il tuo stipendio è esattamente 35.000 € lordi, più un bonus del 5 % della RAL (art. 6 del contratto).** Se il reddito di lavoro dipendente 2026 supera 35.000 €, nel 2027 non potresti usare il forfetario. Da calcolare con il commercialista sulla tua CU 2026 (la regola guarda all'anno precedente, e se il rapporto è cessato nell'anno prima il limite non vale). **[APERTO, CRITICO]**
+- Causa ostativa: attività prevalentemente verso datori di lavoro con cui c'è o c'è stato rapporto nei due anni precedenti (interpello 103/2020). Non fatturare ad AFR.
 
 **G3. Previdenza**
 - Consulenti con partita IVA senza cassa propria: iscrizione alla Gestione Separata INPS (guida INPS). Aliquote 2026 nella circolare INPS n. 8 del 3 febbraio 2026. Se l'ATECO scelto porta invece a Commercianti, cambia: **[DA VERIFICARE]**.
 
 **G4. Tempo**: il lavoro full time lascia poche ore. Da stimare con il numero di clienti raggiungibili.
 
+## H. Dati e costi dell'elenco ATECO
+
+- **H1. Codici (proposta):** partire da **28.4** (macchine per la formatura dei metalli e macchine utensili, i codici 28.41.00 e 28.42.00 visti su Telemaco), perché è il segmento dei dati UCIMU già raccolti e dei prodotti in categoria standard (B1). Gli altri codici del gruppo 28 e il commercio all'ingrosso (46) solo dopo le interviste. I codici ATECO 2025 esatti vanno confermati sul selettore di Telemaco. **[APERTO: decisione dell'utente]**
+- **H2. Limiti [Telemaco]:** solo sedi legali, contatti in meno del 10 % delle imprese, massimo 10 codici e 10.000 risultati. Siti web ed email si trovano a parte.
+- **H3. Costo:** 5 € + 0,02 € a posizione (Indirizzi) oppure + 0,12 € (Esteso, con addetti). Esempi: 500 imprese = 15 € (Indirizzi) o 65 € (Esteso); 2.000 imprese = 45 € o 245 €. Il numero reale e il preventivo si leggono con la ricerca gratuita **[DA FARE]**; l'acquisto richiede la tua conferma esplicita.
+- **H4. Addetti:** l'elenco Esteso li include. Scartare le imprese molto piccole (non pagano) e molto grandi (hanno già compliance); soglie da fissare con le interviste.
+- **H5. Uso dei dati:** il contratto Telemaco vieta rivendita e diffusione. L'uso per contattare imprese (B2B) deve rispettare privacy e marketing diretto **[DA VERIFICARE su fonti del Garante]**.
+
 ## Da fare ancora
 
-- H: ATECO e costi (dipende da F e dalla decisione 28.4 vs gruppo 28).
-- G1: lettura del tuo contratto (lo fai tu, io non lo vedo).
-- Verifiche fiscali di G2/G3 sulle schede correnti.
-- B5, A4, A5, bando SECURE (come sopra).
+- Decisione dell'utente: ambito ATECO (solo 28.4 o più codici) e tipo di elenco. Poi ricerca gratuita per leggere numero e preventivo.
+- Autorizzazione scritta di AFR (art. 14.2) e verifica con un avvocato del lavoro.
+- Calcolo della soglia 35.000 € con il commercialista (CU 2026).
+- B5, A4, A5, bando SECURE, privacy B2B.
