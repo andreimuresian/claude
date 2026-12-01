@@ -16,7 +16,7 @@ for v in range(15):
 ax.axvline(3.0,color="0.5",ls=":",lw=1)
 ax.set_xticks(tp,tl); ax.set_xlabel("termination variant"); ax.set_ylabel("R (Ω)"); ax.grid(axis="y",alpha=.3)
 for w in WC: ax.plot([],[],"s",color=WC[w],ms=8,label=w)
-ax.plot([],[],"o",color="0.3",ms=4,label="fields 0, 10, 14"); ax.plot([],[],"o",color="0.3",mfc="none",ms=4,label="fields 2, 5, 7, 8 (contact problems)")
+ax.plot([],[],"o",color="0.3",ms=4,label="fields 0, 10, 14"); ax.plot([],[],"o",color="0.3",mfc="none",ms=4,label="fields 2, 5, 7, 8 (10 mA: barrier not broken)")
 ax.legend(loc="upper left",fontsize=9); ax.set_xlim(-0.2,tp[-1]+1.3)
 ax.set_title("TiN terminations: 3-point DC probe, 7 fields per wafer",fontsize=10.5)
 ax.set_yticks(range(40,141,10)); ax.set_ylim(40,142)
@@ -32,7 +32,7 @@ for j,w in enumerate(["6LS0004","6LS0005"]):
     ax.axvline(1.8,color="0.5",ls=":",lw=1); ax.set_xticks(tp,tl); ax.set_xlim(0.4,tp[-1]+0.9)
     ax.set_yticks(range(40,141,10)); ax.set_ylim(40,142); ax.grid(axis="y",alpha=.3)
     ax.set_xlabel("termination variant"); ax.set_ylabel("R (Ω)")
-    ax.plot([],[],"o" if j==0 else "s",color=WC[w],ms=4,label="fields 0, 10, 14"); ax.plot([],[],"o" if j==0 else "s",color=WC[w],mfc="none",ms=4,label="fields 2, 5, 7, 8 (contact problems)")
+    ax.plot([],[],"o" if j==0 else "s",color=WC[w],ms=4,label="fields 0, 10, 14"); ax.plot([],[],"o" if j==0 else "s",color=WC[w],mfc="none",ms=4,label="fields 2, 5, 7, 8 (10 mA: barrier not broken)")
     ax.legend(loc="upper left",fontsize=9); ax.set_title(f"{w}: TiN terminations, 7 fields, median values labelled",fontsize=10.5)
     fig.tight_layout(); fig.savefig(f"box_{w}.png",dpi=200)
 # 2) per-measurement sheet resistance
