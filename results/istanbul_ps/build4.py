@@ -40,14 +40,19 @@ table(s, rows, 7.2, 1.8, 5.7, [2.4, 1.1, 1.1, 1.1], size=12, highlight=(1,))
 box(s, 0.6, 4.1, 12.3, 2.1, [("A / k ≈ 214 µm on both masks: the width-sweep line behaves as a ΔL ≈ 214 µm structure, consistent across masks", B),
     ("Target ΔL = R · w / k; e.g. 190 Ω at w = 12.0 µm → ΔL ≈ 166 µm; field-to-field ±3 %", B),
     ("Current (10 vs 100 mA) not needed to explain the data: after scaling all wafers agree within ≈ 3 %", B)])
-D9 = json.load(open(C + "d190.json")); k12, k3 = d4["IS1+2"]["k0"], d4["6IS0003"]["k0"]
-s = new("Geometry for R = 190 Ω", f"Iso-ΔL curves R = k·ΔL / w · k = {k12:.2f} Ω (6IS0001/2), {k3:.2f} Ω (6IS0003)")
-image(s, C + "R_w_190.png", 0.3, 1.65, w=9.4)
-ks = list(D9.keys()); rows = [["w (µm)", "ΔL old mask", "ΔL 6IS0003"]]
-for wv in ("9.6", "10.4", "11.2", "12.0", "12.8", "13.3"): rows.append([wv, f"{D9[ks[0]][wv]:.1f}", f"{D9[ks[1]][wv]:.1f}"])
-table(s, rows, 9.9, 1.75, 3.0, [0.8, 1.1, 1.1], size=11, row_h=0.3)
-box(s, 9.9, 4.0, 3.0, 2.4, [H("Validity"), ("ΔL dependence: length sweep (161–217 µm)", {"size": 10.5, "space": 3}), ("1/w dependence: width sweep (9.6–13.3 µm, δ ≈ 0)", {"size": 10.5, "space": 3}),
-    ("Same layout and TiN; k per wafer group (±3 % field-to-field)", {"size": 10.5, "space": 3})])
+S5 = json.load(open(C + "simple.json")); cc = S5["c"]; c0 = (cc["w"] + cc["w12"] + cc["w128"]) / 3
+s = new("Measured characteristics R(w) and R(ΔL)", "Medians: 6IS0001 + 6IS0002 pooled, 6IS0003 separate · fits only over the measured range")
+image(s, C + "simple_Rw_RL.png", 0.3, 1.65, w=12.7)
+text(s, 0.6, 6.5, 12.2, 0.8, [(f"Check points measured in both sweeps: (12.0 µm, 217 µm) {S5['M']['IS1+2'][3]:.1f} vs {S5['M']['IS1+2'][7]:.1f} Ω · (12.8 µm, 217 µm) {S5['M']['IS3'][2]:.1f} vs {S5['M']['IS3'][7]:.1f} Ω: agree within 0.4 %", {"size": 11.5})])
+s = new("One formula R(w, ΔL)", "Physical form of a uniform film strip: R = c · ΔL / w")
+table(s, [["Source", "c = ", "c (Ω)"], ["Width sweep, R = A / w at ΔL = 217 µm", "A / 217", f"{cc['w']:.2f}"], ["Length sweep, w = 12.0 µm", "12.0 × slope", f"{cc['w12']:.2f}"],
+          ["Length sweep, w = 12.8 µm", "12.8 × slope", f"{cc['w128']:.2f}"], ["Mean", "", f"{c0:.2f}"]], 0.6, 1.8, 7.0, [3.6, 1.6, 1.8], size=12, highlight=(4,))
+rows = [["R = 190 Ω", "w = 12.0 µm", "w = 12.8 µm"], ["ΔL from R = c·ΔL/w", f"{190*12.0/c0:.1f} µm", f"{190*12.8/c0:.1f} µm"],
+        ["ΔL from own length fit", f"{(190-S5['lin']['IS1+2'][1])/S5['lin']['IS1+2'][0]:.1f} µm", f"{(190-S5['lin']['IS3'][1])/S5['lin']['IS3'][0]:.1f} µm"]]
+table(s, rows, 8.0, 1.8, 4.9, [2.1, 1.4, 1.4], size=12)
+box(s, 0.6, 4.1, 12.3, 2.3, [(f"The three independent sweeps give the same c within ±1.6 %: one formula describes all data, R(w, ΔL) = {c0:.2f} · ΔL / w (Ω, µm)", B),
+    ("Validity: w 9.6–13.3 µm, ΔL 161–217 µm (measured ranges); accuracy ±2 % plus field-to-field ±3 %", B),
+    ("The ±1.6 % spread is the 6IS0003 vs 6IS0001/2 sheet-resistance difference (≈ 3 %): for wafer-specific numbers use the own length fit", B)])
 s = new("Conclusions", "Istanbul V1 phase shifters, 3 wafers")
 box(s, 0.6, 1.8, 12.2, 2.4, [("6IS0003 used a different mask (wider lines): the earlier discrepancy was geometric, not current-related", B),
     ("With actual widths: R ∝ 1/w (no width loss) and R ∝ ΔL/w on all wafers", B),
