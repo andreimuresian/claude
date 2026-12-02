@@ -40,6 +40,14 @@ table(s, rows, 7.2, 1.8, 5.7, [2.4, 1.1, 1.1, 1.1], size=12, highlight=(1,))
 box(s, 0.6, 4.1, 12.3, 2.1, [("A / k ≈ 214 µm on both masks: the width-sweep line behaves as a ΔL ≈ 214 µm structure, consistent across masks", B),
     ("Target ΔL = R · w / k; e.g. 190 Ω at w = 12.0 µm → ΔL ≈ 166 µm; field-to-field ±3 %", B),
     ("Current (10 vs 100 mA) not needed to explain the data: after scaling all wafers agree within ≈ 3 %", B)])
+D9 = json.load(open(C + "d190.json")); k12, k3 = d4["IS1+2"]["k0"], d4["6IS0003"]["k0"]
+s = new("Geometry for R = 190 Ω", f"Iso-ΔL curves R = k·ΔL / w · k = {k12:.2f} Ω (6IS0001/2), {k3:.2f} Ω (6IS0003)")
+image(s, C + "R_w_190.png", 0.3, 1.65, w=9.4)
+ks = list(D9.keys()); rows = [["w (µm)", "ΔL old mask", "ΔL 6IS0003"]]
+for wv in ("9.6", "10.4", "11.2", "12.0", "12.8", "13.3"): rows.append([wv, f"{D9[ks[0]][wv]:.1f}", f"{D9[ks[1]][wv]:.1f}"])
+table(s, rows, 9.9, 1.75, 3.0, [0.8, 1.1, 1.1], size=11, row_h=0.3)
+box(s, 9.9, 4.0, 3.0, 2.4, [H("Validity"), ("ΔL dependence: length sweep (161–217 µm)", {"size": 10.5, "space": 3}), ("1/w dependence: width sweep (9.6–13.3 µm, δ ≈ 0)", {"size": 10.5, "space": 3}),
+    ("Same layout and TiN; k per wafer group (±3 % field-to-field)", {"size": 10.5, "space": 3})])
 s = new("Conclusions", "Istanbul V1 phase shifters, 3 wafers")
 box(s, 0.6, 1.8, 12.2, 2.4, [("6IS0003 used a different mask (wider lines): the earlier discrepancy was geometric, not current-related", B),
     ("With actual widths: R ∝ 1/w (no width loss) and R ∝ ΔL/w on all wafers", B),
