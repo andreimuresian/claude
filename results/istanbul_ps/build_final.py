@@ -1,0 +1,67 @@
+import sys, os, shutil, json
+os.makedirs("/tmp/deck5", exist_ok=True)
+C = "/home/user/claude/results/istanbul_ps/"
+shutil.copy(C + "user_v/user.pptx", "/tmp/deck5/meeting.pptx")   # base = user's modified deck
+sys.path.insert(0, "/home/user/claude/results/final_deck/src")
+from head5 import *
+J = json.load(open(C + "fit3.json")); F4 = json.load(open(C + "fit4.json"))
+B = {"size": 12, "space": 4}; H = lambda t: (t, {"size": 15, "bold": True, "color": NAVY, "space": 8})
+KEEP = 3; n0 = len(prs.slides)
+# title slide (moved to the front at the end)
+t = prs.slides.add_slide(L_TITLE)
+text(t, 1.4, 2.35, 10.5, 2.2, [("Istanbul V1: phase-shifter DC resistance", {"size": 30, "bold": True, "space": 6}),
+                               ("Width and length sweeps on wafers 6IS0001, 6IS0002, 6IS0003", {"size": 20, "bold": True, "space": 6}),
+                               ("2-point DC measurements · 13 fields per wafer · boxplots, field map, scaling and fits", {"size": 15, "color": MUT})], align=PP_ALIGN.CENTER)
+m = J["med"]
+s = new("Width sweep R1–R4: 3 wafers", "IS1, IS2, IS3 = wafers 6IS0001, 6IS0002, 6IS0003 · ΔL = 217 µm · boxes: median, Q1–Q3, whiskers 1.5 × IQR")
+image(s, C + "box_width_clean.png", 0.35, 1.7, w=12.6)
+s = new("Length sweep R5–R8: 3 wafers", "IS1, IS2, IS3 = wafers 6IS0001, 6IS0002, 6IS0003 · w = 12.0 µm (IS1, IS2), 12.8 µm (IS3)")
+image(s, C + "box_dL_clean.png", 0.35, 1.7, w=12.6)
+s = new("Impact of field position (3 wafers)", "Field offset = median of R / wafer median, all 8 patterns · fields 0, 4 not measured")
+image(s, C + "field_map3.png", 0.3, 1.65, w=9.3)
+box(s, 9.8, 1.75, 3.1, 4.0, [H("Median"), (f"Field spread {100*J['ff_std']:.1f} % (1σ)", B), ("Field 1 lowest (−5.9 %), right column low", B), ("Fields 6, 7 (centre) highest (+3 … +4.4 %)", B),
+    H("Variability"), (f"Same field across wafers: {100*J['w_rms']:.1f} % rms → systematic deposition map", B)])
+E = json.load(open(C + "eq.json")); S5 = json.load(open(C + "simple.json")); M5 = S5["M"]
+FS = json.load(open(C + "rw_fitstats.json")); B13 = {"size": 13, "space": 6}
+s = new("R(w): width sweep", "Medians · 6IS0001 + 6IS0002 pooled, 6IS0003 separate · ΔL = 217 µm (no tongues)")
+image(s, C + "g_Rw.png", 0.4, 1.7, w=7.4)
+image(s, C + "eq_Rw.png", 8.4, 1.75, w=3.6)
+text(s, 8.5, 3.1, 4.3, 0.4, [("R in Ω, w in µm", {"size": 12, "color": MUT})])
+box(s, 8.0, 3.6, 5.0, 3.0, [("Model: R = A / w  (R ∝ ΔL / w, ΔL fixed)", B13), ("Data: 8 medians, both masks together", B13), ("Least squares on R, one parameter:", B13)])
+image(s, C + "eq_A.png", 8.15, 4.72, w=4.2)
+text(s, 8.15, 6.0, 4.8, 0.5, [(f"Residuals: rms {FS['rms']:.1f} Ω, max {FS['maxpct']:.1f} %", {"size": 13, "bold": True, "color": NAVY})])
+s = new("R(ΔL): length sweep", "Medians · two widths: 12.0 µm (6IS0001 + 6IS0002), 12.8 µm (6IS0003)")
+image(s, C + "g_RL.png", 0.4, 1.7, w=7.6)
+image(s, C + "eq_RL.png", 8.2, 2.2, w=4.9)
+text(s, 8.3, 3.7, 4.6, 0.6, [("R in Ω, ΔL in µm", {"size": 14, "color": MUT})])
+table(s, [["Check: same (w, ΔL)", "width sweep", "length sweep"], ["12.0 µm, 217 µm", f"{M5['IS1+2'][3]:.1f} Ω", f"{M5['IS1+2'][7]:.1f} Ω"], ["12.8 µm, 217 µm", f"{M5['IS3'][2]:.1f} Ω", f"{M5['IS3'][7]:.1f} Ω"]],
+      8.3, 4.5, 4.6, [2.0, 1.3, 1.3], size=12)
+s = new("General formula R(w, ΔL)", "One constant c, obtained from each of the three fits and averaged")
+image(s, C + "eq_gen.png", 0.6, 1.75, w=4.6)
+image(s, C + "eq_c.png", 0.6, 3.15, w=5.6)
+image(s, C + "eq_final.png", 7.0, 1.9, w=5.6)
+image(s, C + "eq_190.png", 7.2, 3.45, w=4.0)
+table(s, [["R = 190 Ω", "w = 12.0 µm", "w = 12.8 µm"], ["ΔL", f"{190*12.0/E['c']:.1f} µm", f"{190*12.8/E['c']:.1f} µm"]], 7.2, 4.9, 5.4, [1.8, 1.8, 1.8], size=13)
+text(s, 7.2, 5.85, 5.6, 0.7, [("Valid for w 9.6–13.3 µm, ΔL 161–217 µm · ±2 %, field-to-field ±3 %", {"size": 12, "color": MUT})])
+import numpy as np
+s = new("ΔL for R = 190 Ω across the width range", "From R(w, ΔL) = 13.86 · ΔL / w · 10 points, w = 9.6–13.3 µm")
+rows = [["w (µm)", "ΔL (µm)"]] + [[f"{wv:.2f}", f"{190*wv/E['c']:.1f}" + (" *" if 190*wv/E['c'] < 161 else "")] for wv in np.linspace(9.6, 13.3, 10)]
+table(s, rows, 0.6, 1.8, 4.4, [2.2, 2.2], size=13, row_h=0.4)
+image(s, C + "eq_190.png", 5.6, 2.0, w=4.4)
+text(s, 5.6, 3.6, 7.2, 1.2, [("* ΔL below 161 µm: shorter than the shortest measured structure (extrapolation in ΔL)", {"size": 13, "color": MUT})])
+bx = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(5.6), Inches(4.4), Inches(6.9), Inches(1.45))
+bx.fill.solid(); bx.fill.fore_color.rgb = RGBColor(0xFD, 0xED, 0xEC); bx.line.color.rgb = RGBColor(0xC0, 0x39, 0x2B); bx.line.width = Pt(2)
+text(s, 5.85, 4.55, 6.5, 1.3, [("Suggested correction (IS3 mask, w = 12.8 µm)", {"size": 15, "bold": True, "color": RGBColor(0xC0, 0x39, 0x2B), "space": 8}),
+    (f"w = 12.8 µm  →  ΔL = {190*12.8/E['c']:.1f} µm", {"size": 26, "bold": True, "space": 6}), ("current design: ΔL = 217 µm → 238 Ω measured", {"size": 13, "color": MUT})])
+s = new("Conclusions", "Istanbul V1 phase shifters, 3 wafers")
+box(s, 0.6, 1.8, 12.2, 2.4, [("6IS0003 used a different mask (wider lines): the earlier discrepancy was geometric, not current-related", B),
+    ("With actual widths: R ∝ 1/w (no width loss) and R ∝ ΔL/w on all wafers", B),
+    ("6IS0003 sheet resistance ≈ 3 % higher than 6IS0001/2, same order as the field map (2.5 %)", B),
+    ("Reproducible field map: centre fields 6, 7 high, right column low → deposition non-uniformity", B)])
+# order: title, user slides 1-3, new slides; drop the rest of the user's slides
+ids = list(prs.slides._sldIdLst)
+title_id = ids[n0]; new_ids = ids[n0 + 1:]
+for sid in ids[KEEP:n0]:
+    prs.part.drop_rel(sid.rId); prs.slides._sldIdLst.remove(sid)
+prs.slides._sldIdLst.remove(title_id); prs.slides._sldIdLst.insert(0, title_id)
+out = C + "LAB_Istanbul_V1_MTX_PS_resistance_final.pptx"; prs.save(out); print("saved", out, len(prs.slides))
