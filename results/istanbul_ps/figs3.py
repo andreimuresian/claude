@@ -21,7 +21,7 @@ def boxfig(idx,labels,fname,title,ylim,yt):
     for f in FIELDS: ax.scatter([],[],color=col[f],label=f"{f:02d}")
     ax.legend(title="field",fontsize=8,title_fontsize=8,loc="center left",bbox_to_anchor=(1.0,.5),frameon=False)
     ax.set_title(title,fontsize=10.5); fig.tight_layout(); fig.savefig(fname,dpi=200)
-boxfig(range(0,4),[f"R{i+1} · w {a} / {b} µm" for i,(a,b) in enumerate(zip([9.6,10.4,11.2,12.0],[11.8,12.3,12.8,13.3]))],"box_width3.png","Width family (R1–R4) · w: 6IS0001/2 / 6IS0003 · wafers 6IS0001 (o), 6IS0002 (s), 6IS0003 (△)",(200,330),range(200,331,10))
+boxfig(range(0,4),[f"R{i+1} · w {a} / {b} µm" for i,(a,b) in enumerate(zip([9.6,10.4,11.2,12.0],[11.8,12.3,12.8,13.3]))],"box_width3.png","Width family (R1–R4) · w: 6IS0001/2 / 6IS0003 · wafers 6IS0001 (o), 6IS0002 (s), 6IS0003 (△)",(160,330),range(160,331,10))
 boxfig(range(4,8),[f"R{i+5} · ΔL {DL[i]:.0f}" for i in range(4)],"box_dL3.png","ΔL family (R5–R8) · w = 12.0 µm (6IS0001/2), 12.8 µm (6IS0003) · wafers 6IS0001 (o), 6IS0002 (s), 6IS0003 (△) · 13 fields",(160,270),range(160,271,10))
 # field map
 fig,ax=plt.subplots(1,4,figsize=(15,5.2),gridspec_kw=dict(width_ratios=[1,1,1,1.6]))
