@@ -21,8 +21,8 @@ def boxfig(idx,labels,fname,title,ylim,yt):
     for f in FIELDS: ax.scatter([],[],color=col[f],label=f"{f:02d}")
     ax.legend(title="field",fontsize=8,title_fontsize=8,loc="center left",bbox_to_anchor=(1.0,.5),frameon=False)
     ax.set_title(title,fontsize=10.5); fig.tight_layout(); fig.savefig(fname,dpi=200)
-boxfig(range(0,4),[f"R{i+1} · w {W[i]}" for i in range(4)],"box_width3.png","Width family (R1–R4) · wafers 6IS0001 (o), 6IS0002 (s), 6IS0003 (△) · 13 fields",(200,330),range(200,331,10))
-boxfig(range(4,8),[f"R{i+5} · ΔL {DL[i]:.0f}" for i in range(4)],"box_dL3.png","ΔL family (R5–R8, w = 12.8 µm) · wafers 6IS0001 (o), 6IS0002 (s), 6IS0003 (△) · 13 fields",(160,270),range(160,271,10))
+boxfig(range(0,4),[f"R{i+1} · w {a} / {b} µm" for i,(a,b) in enumerate(zip([9.6,10.4,11.2,12.0],[11.8,12.3,12.8,13.3]))],"box_width3.png","Width family (R1–R4) · w: 6IS0001/2 / 6IS0003 · wafers 6IS0001 (o), 6IS0002 (s), 6IS0003 (△)",(200,330),range(200,331,10))
+boxfig(range(4,8),[f"R{i+5} · ΔL {DL[i]:.0f}" for i in range(4)],"box_dL3.png","ΔL family (R5–R8) · w = 12.0 µm (6IS0001/2), 12.8 µm (6IS0003) · wafers 6IS0001 (o), 6IS0002 (s), 6IS0003 (△) · 13 fields",(160,270),range(160,271,10))
 # field map
 fig,ax=plt.subplots(1,4,figsize=(15,5.2),gridspec_kw=dict(width_ratios=[1,1,1,1.6]))
 for a,w in zip(ax[:3],WL):
@@ -37,34 +37,3 @@ a.bar(range(len(fs)),[100*(ff[str(f)]-1) for f in fs],color=[col[f] for f in fs]
 a.set_xticks(range(len(fs)),[str(f) for f in fs]); a.set_xlabel("field (sorted)"); a.set_ylabel("field offset, mean of 3 wafers (%)"); a.grid(axis="y",alpha=.3)
 a.set_title("Bars: mean offset · error bars: 1σ across wafers",fontsize=9.5)
 fig.savefig("field_map3.png",dpi=170,bbox_inches="tight")
-# width fit per wafer
-WC={"6IS0001":"#1f4e9c","6IS0002":"#d0601a","6IS0003":"#2e8b3a"}
-fig,ax=plt.subplots(figsize=(8.5,5.2)); xx=np.linspace(11.6,13.5,100)
-for w in WL:
-    q=J["width"][w]
-    for f in FIELDS:
-        for i in range(4):
-            if ok(w,f,i): ax.scatter(W[i]+{"6IS0001":-0.04,"6IS0002":0,"6IS0003":0.04}[w],D[(w,f)][i],color=WC[w],marker=MK[w],s=14,alpha=.7)
-    ax.plot(xx,q["A"]/(xx-q["d"]),color=WC[w],lw=1.8,label=f"{w}: R = {q['A']:.0f} / (w − {q['d']:.2f})")
-ax.set_xlabel("resistive-line width w (µm)"); ax.set_ylabel("R (Ω)"); ax.grid(alpha=.3); ax.legend(fontsize=9)
-ax.set_title("Width family: least squares per wafer",fontsize=10); fig.tight_layout(); fig.savefig("fit_width3.png",dpi=200)
-# dL fit
-fig,ax=plt.subplots(figsize=(8.5,5.2)); xx=np.linspace(140,225,100); q=J["dL"]["all"]
-for w in WL:
-    for f in FIELDS:
-        for i in range(4,8):
-            if ok(w,f,i): ax.scatter(DL[i-4]+{"6IS0001":-1.5,"6IS0002":0,"6IS0003":1.5}[w],D[(w,f)][i],color=WC[w],marker=MK[w],s=14,alpha=.7)
-    p=J["dL"][w]; ax.plot(xx,p["k"]*xx+p["R0"],color=WC[w],lw=1,ls="--")
-ax.plot(xx,q["k"]*xx+q["R0"],"k-",lw=1.8,label=f"all wafers: R = {q['k']:.4f}·ΔL {q['R0']:+.2f} Ω")
-for t in (175,190,205):
-    d=q["dL"][str(t)]; ax.plot([140,d],[t,t],"k:",lw=1); ax.plot([d,d],[150,t],"k:",lw=1); ax.plot(d,t,"o",color="C3")
-ax.axvspan(140,161,color="C3",alpha=.05); ax.set_xlim(140,225); ax.set_ylim(150,270)
-tk=[140]+[q["dL"][str(t)] for t in (175,190,205)]+[200,220]; ax.set_xticks(tk,[f"{v:.1f}" if v%1 else f"{v:.0f}" for v in tk])
-for lbl,v in zip(ax.get_xticklabels(),tk):
-    if v%1: lbl.set_color("C3"); lbl.set_rotation(45)
-ty=[150,175,190,205,225,250]; ax.set_yticks(ty)
-for lbl,v in zip(ax.get_yticklabels(),ty):
-    if v in (175,190,205): lbl.set_color("C3")
-for w in WL: ax.plot([],[],MK[w],color=WC[w],label=f"{w} (dashed: own fit)")
-ax.set_xlabel("ΔL (µm)"); ax.set_ylabel("R (Ω)"); ax.grid(alpha=.3); ax.legend(fontsize=8.5,loc="lower right")
-ax.set_title("ΔL family (w = 12.8 µm): least squares, 3 wafers",fontsize=10); fig.tight_layout(); fig.savefig("fit_dL3.png",dpi=200)
