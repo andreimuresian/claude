@@ -14,8 +14,7 @@ for n in range(4):
         p=n*4+j+1; pos.append(p); lab.append(f"IS{w[-1]}\n{WW[w][n]:.1f} µm")
         y=[D[(w,f)][n] for f in FIELDS if ok(w,f,n)]
         cur=(w,n) in CUR
-        if cur: ax.axvspan(p-0.45,p+0.45,color="#fff6cc",zorder=0)
-        ax.boxplot([y],positions=[p],widths=.62,whis=1.5,showfliers=False,boxprops=dict(color="k",lw=2.2 if cur else 1),medianprops=K,whiskerprops=K,capprops=K)
+        ax.boxplot([y],positions=[p],widths=.62,whis=1.5,showfliers=False,boxprops=dict(color=("#2e8b3a" if w=="6IS0003" else "#1f4e9c") if cur else "k",lw=2.4 if cur else 1),medianprops=K,whiskerprops=K,capprops=K)
         for f in FIELDS:
             v=D[(w,f)][n]
             if ok(w,f,n): ax.scatter(p,v,color=col[f],edgecolor="w",lw=.5,s=28,zorder=3,marker=MK[w])
@@ -23,8 +22,9 @@ for n in range(4):
         m=np.median(y); ax.text(p+.36,m,f"{m:.0f}",va="center",fontsize=10)
     if n<3: ax.axvline(n*4+4,color="0.85",lw=1)
 ax.set_xticks(pos,lab,fontsize=10.5); ax.set_xlim(0,pos[-1]+1.2); ax.set_ylim(160,330); ax.set_yticks(range(160,331,20))
-ax.set_ylabel("R (Ω)"); ax.set_xlabel("wafer (IS1 = 6IS0001, …) · line width w · all structures ΔL = 217 µm"); ax.grid(axis="y",alpha=.3)
+ax.set_ylabel("R (Ω)"); ax.grid(axis="y",alpha=.3)
 from matplotlib.patches import Patch
-h=[Patch(facecolor="#fff6cc",label="current design"),plt.Line2D([],[],ls="",marker="x",color="r",label="excluded")]
-ax.legend(handles=h,loc="upper right",fontsize=10.5,frameon=True)
+ax.annotate("nominal\nIS1, IS2",xy=(13.5,258),xytext=(13.5,292),ha="center",fontsize=12,color="#1f4e9c",fontweight="bold",arrowprops=dict(arrowstyle="-[,widthB=1.9",color="#1f4e9c",lw=1.5))
+ax.annotate("nominal\nIS3",xy=(11,248),xytext=(11,292),ha="center",fontsize=12,color="#2e8b3a",fontweight="bold",arrowprops=dict(arrowstyle="-[,widthB=0.9",color="#2e8b3a",lw=1.5))
+ax.legend(handles=[plt.Line2D([],[],ls="",marker="x",color="r",label="excluded")],loc="lower left",fontsize=10.5)
 fig.tight_layout(); fig.savefig("box_width_clean.png",dpi=200)
