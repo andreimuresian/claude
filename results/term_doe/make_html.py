@@ -1,0 +1,49 @@
+import json
+F=json.load(open("fit.json"))
+html=r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Termination Predictor</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1d2733;--mut:#5f6b7a;--navy:#1f4e9c;--red:#c0392b;--line:#d5dde6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11161d;--card:#1a212b;--ink:#e6edf3;--mut:#9aa7b4;--navy:#7fb2e5;--line:#2c3644;--red:#ff7b6b}}
+:root[data-theme="dark"]{--bg:#11161d;--card:#1a212b;--ink:#e6edf3;--mut:#9aa7b4;--navy:#7fb2e5;--line:#2c3644;--red:#ff7b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}h1{font-size:22px;margin:0}.sub{color:var(--mut);margin:2px 0 16px}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:16px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+label{display:flex;justify-content:space-between;font-weight:600;margin-top:10px}label span{color:var(--navy);font-variant-numeric:tabular-nums}input[type=range]{width:100%}
+.out{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.lab{color:var(--mut);font-size:12px}
+.ci{color:var(--mut);font-size:12px}table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+.eq{font-size:15px;margin:6px 0}.warn{color:var(--red);font-size:13px;margin-top:8px}
+</style></head><body><main>
+<h1>TiN cross-termination predictor</h1><p class="sub">Fitted on 25 measured structures (2 fields each) · arm length 26 µm · valid for ws, wg = 9.75–70 µm · runs offline</p>
+<div class="grid"><div class="card">
+<b>Geometry</b>
+<label>ws (signal arm)<span id="lws"></span></label><input id="ws" type="range" min="9.75" max="70" step="0.05" value="40.8">
+<label>wg (ground arms)<span id="lwg"></span></label><input id="wg" type="range" min="9.75" max="70" step="0.05" value="15.6">
+<p class="sub" style="margin-top:12px">Default = REF design (ws 40.8, wg 15.6 µm), measured 52.1 Ω.</p>
+<hr style="border:0;border-top:1px solid var(--line)"><b>Reverse: target Rtot</b>
+<label>Target<span id="lt"></span></label><input id="tg" type="range" min="20" max="90" step="0.5" value="50">
+<label>fixed ws for the wg solution<span id="lfs"></span></label><input id="fs" type="range" min="9.75" max="70" step="0.05" value="40.8">
+</div><div>
+<div class="out"><div class="card"><div class="lab">Rtot (Ω)</div><div class="big" id="rt"></div><div class="ci" id="rtci"></div></div>
+<div class="card"><div class="lab">Rs (Ω)</div><div class="big" id="rs"></div><div class="ci">signal arm</div></div>
+<div class="card"><div class="lab">Rg (Ω)</div><div class="big" id="rg"></div><div class="ci">each ground arm (enters as Rg/2)</div></div></div>
+<div class="card"><b>Reverse solution</b><div id="rev" style="margin-top:6px"></div></div>
+<div class="card" style="margin-top:14px"><b>Model</b>
+<div class="eq">R<sub>tot</sub> = R<sub>s</sub> + R<sub>g</sub>/2 + R<sub>0</sub></div>
+<div class="eq">R<sub>s</sub> = __A__ / (w<sub>s</sub> − __D__) &nbsp; · &nbsp; R<sub>g</sub> = __2B__ / (w<sub>g</sub> − __D__) &nbsp; · &nbsp; R<sub>0</sub> = __R0__ Ω</div>
+<p class="ci">Least squares on 50 values · residual σ = __SIG__ Ω per measurement · band shown is ±2σ (field-to-field). Below ~9.5 µm the measured structures did not behave as resistors (excluded).</p></div>
+</div></div></main><script>
+const A=__A__,B=__B__,R0=__R0__,D=__D__,SIG=__SIG__;const g=i=>document.getElementById(i);
+const Rs=w=>A/(w-D),Rg=w=>2*B/(w-D),Rt=(ws,wg)=>Rs(ws)+Rg(wg)/2+R0;
+function upd(){const ws=+g("ws").value,wg=+g("wg").value,t=+g("tg").value,fs=+g("fs").value;
+g("lws").textContent=ws.toFixed(2)+" µm";g("lwg").textContent=wg.toFixed(2)+" µm";g("lt").textContent=t.toFixed(1)+" Ω";g("lfs").textContent=fs.toFixed(2)+" µm";
+const r=Rt(ws,wg);g("rt").textContent=r.toFixed(1);g("rtci").textContent=`±${(2*SIG).toFixed(1)} Ω (2σ)`;g("rs").textContent=Rs(ws).toFixed(1);g("rg").textContent=Rg(wg).toFixed(1);
+const rest=t-R0-Rs(fs);let s="";
+if(rest>0){const w=2*B/(2*rest)+D;s+=`<p>With ws = ${fs.toFixed(2)} µm → <b>wg = ${w.toFixed(2)} µm</b>${w<9.75||w>70?' <span class="warn">(outside fitted range)</span>':''}</p>`}else s+=`<p class="warn">ws = ${fs.toFixed(2)} µm alone already exceeds ${t} Ω: use a wider ws.</p>`;
+s+="<table><tr><th>ws (µm)</th><th>wg (µm) for "+t.toFixed(1)+" Ω</th></tr>";
+for(let w=10;w<=70;w+=5){const rr=t-R0-Rs(w);if(rr<=0){s+=`<tr><td>${w}</td><td>—</td></tr>`;continue}const x=2*B/(2*rr)+D;s+=`<tr><td>${w}</td><td>${x>=9.75&&x<=70?x.toFixed(2):'out of range'}</td></tr>`}
+g("rev").innerHTML=s+"</table>"}
+["ws","wg","tg","fs"].forEach(i=>g(i).addEventListener("input",upd));upd();
+</script></body></html>"""
+for k,v in {"__A__":f"{F['a']:.1f}","__2B__":f"{2*F['b']:.1f}","__B__":f"{F['b']:.1f}","__R0__":f"{F['R0']:.2f}","__D__":f"{F['d']:.3f}","__SIG__":f"{F['sigma']:.2f}"}.items(): html=html.replace(k,v)
+open("termination_predictor.html","w").write(html); print("ok")
