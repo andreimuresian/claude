@@ -34,6 +34,17 @@ s = new("Cross-check: Istanbul cross variants 6–10", "Same cross layout (L = 2
 image(s, C + "istcmp/ist_vs_doe.png", 0.5, 1.65, w=12.2)
 text(s, 0.6, 6.6, 12.2, 0.7, [(f"Istanbul reads {100*(X['k23']-1):.1f} % higher than the DOE wafer, the same on every variant (6IS0002/3) → one scale factor; after it: within ±3 %. "
     "6IS0001 scatters high (low-current barrier)", {"size": 12.5})])
+s = new("Proposed Istanbul cross terminations: 40 Ω and 50 Ω", "Istanbul ratio kept: ws / wg = 2.62 · arm length 28 µm")
+table(s, [["Target", "Method", "ws (µm)", "wg (µm)"],
+          ["50 Ω", "Istanbul data fit (3 wafers)", "45.1", "17.2"], ["50 Ω", "DOE predictor × 1.075", "44.4", "16.9"],
+          ["40 Ω", "Istanbul data fit (3 wafers)", "56.3", "21.5"], ["40 Ω", "DOE predictor × 1.075", "55.7", "21.2"]],
+      0.6, 1.9, 8.0, [1.3, 3.5, 1.6, 1.6], size=15, row_h=0.5)
+box(s, 9.0, 1.9, 3.9, 2.9, [("Istanbul fit: R = 974 · (1/ws + 1/(2 wg))", {"size": 13, "space": 6}),
+    ("DOE: R = 1.075 · [871/(ws−1.31) + 369/(wg−1.31) + 2.7]", {"size": 13, "space": 6}),
+    ("Methods agree within 0.7 µm", {"size": 13, "bold": True, "space": 6}),
+    ("50 Ω: inside the Istanbul measured range", {"size": 13, "space": 6}),
+    ("40 Ω: ws 56 µm beyond Istanbul data (max 50.1 µm) → prefer the DOE value", {"size": 13, "space": 6}),
+    ("±3 % field-to-field ≈ ±0.5 µm in wg", {"size": 13, "color": MUT})])
 s = new("Conclusions", "")
 box(s, 0.6, 1.8, 12.2, 2.6, [("Closed-form model fits 25 structures within σ = 1.4 Ω per measurement: no GP needed", B),
     (f"R_sh ≈ {F['Rsh_s']:.1f} Ω/sq (signal) and {F['Rsh_g']:.1f} Ω/sq (ground), width loss δ ≈ {F['d']:.1f} µm", B),
