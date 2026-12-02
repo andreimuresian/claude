@@ -41,6 +41,12 @@ image(s, C + "eq_final.png", 7.0, 1.9, w=5.6)
 image(s, C + "eq_190.png", 7.2, 3.45, w=4.0)
 table(s, [["R = 190 Ω", "w = 12.0 µm", "w = 12.8 µm"], ["ΔL", f"{190*12.0/E['c']:.1f} µm", f"{190*12.8/E['c']:.1f} µm"]], 7.2, 4.9, 5.4, [1.8, 1.8, 1.8], size=13)
 text(s, 7.2, 5.85, 5.6, 0.7, [("Valid for w 9.6–13.3 µm, ΔL 161–217 µm · ±2 %, field-to-field ±3 %", {"size": 12, "color": MUT})])
+import numpy as np
+s = new("ΔL for R = 190 Ω across the width range", "From R(w, ΔL) = 13.86 · ΔL / w · 10 points, w = 9.6–13.3 µm")
+rows = [["w (µm)", "ΔL (µm)"]] + [[f"{wv:.2f}", f"{190*wv/E['c']:.1f}" + (" *" if 190*wv/E['c'] < 161 else "")] for wv in np.linspace(9.6, 13.3, 10)]
+table(s, rows, 0.6, 1.8, 4.4, [2.2, 2.2], size=13, row_h=0.4)
+image(s, C + "eq_190.png", 5.6, 2.0, w=4.4)
+text(s, 5.6, 3.6, 7.2, 1.2, [("* ΔL below 161 µm: shorter than the shortest measured structure (extrapolation in ΔL)", {"size": 13, "color": MUT})])
 s = new("Conclusions", "Istanbul V1 phase shifters, 3 wafers")
 box(s, 0.6, 1.8, 12.2, 2.4, [("6IS0003 used a different mask (wider lines): the earlier discrepancy was geometric, not current-related", B),
     ("With actual widths: R ∝ 1/w (no width loss) and R ∝ ΔL/w on all wafers", B),
