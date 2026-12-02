@@ -19,12 +19,12 @@ for n in range(4):
             v=D[(w,f)][n+4]
             if ok(w,f,n+4): ax.scatter(p,v,color=col[f],edgecolor="w",lw=.5,s=28,zorder=3,marker=MK[w])
             else: ax.scatter(p,v,color="r",marker="x",s=40,zorder=4)
-        m=np.median(y); ax.text(p+.36,m,f"{m:.0f}",va="center",fontsize=10)
+        m=np.median(y); q1,q3=np.percentile(y,[25,75]); top=max([v for v in y if v<=q3+1.5*(q3-q1)]+[q3]); ax.text(p,top+2,f"{m:.0f}",ha="center",va="bottom",fontsize=10,fontweight="bold",bbox=dict(boxstyle="round,pad=0.12",fc="white",ec="none",alpha=.85),zorder=6)
     if n<3: ax.axvline(n*4+4,color="0.85",lw=1)
-ax.set_xticks(pos,lab,fontsize=10.5); ax.set_xlim(0,pos[-1]+1.2); ax.set_ylim(160,290); ax.set_yticks(range(160,291,20))
+ax.set_xticks(pos,lab,fontsize=10.5); ax.set_xlim(0,pos[-1]+1.2); ax.set_ylim(160,295); ax.set_yticks(range(160,291,20))
 ax.set_ylabel("R (Ω)"); ax.set_xlabel("wafer  ·  ΔL", fontsize=13, labelpad=8); ax.grid(axis="y",alpha=.3)
 from matplotlib.patches import Patch
-ax.annotate("nominal\nIS1, IS2",xy=(13.5,264),xytext=(13.5,278),ha="center",fontsize=12,color="#1f4e9c",fontweight="bold",arrowprops=dict(arrowstyle="-[,widthB=1.9",color="#1f4e9c",lw=1.5))
-ax.annotate("nominal\nIS3",xy=(15,256),xytext=(15,278),ha="center",fontsize=12,color="#2e8b3a",fontweight="bold",arrowprops=dict(arrowstyle="-[,widthB=0.9",color="#2e8b3a",lw=1.5))
+ax.annotate("nominal\nIS1, IS2",xy=(13.5,272),xytext=(13.5,281),ha="center",fontsize=12,color="#1f4e9c",fontweight="bold",arrowprops=dict(arrowstyle="-[,widthB=1.9",color="#1f4e9c",lw=1.5))
+ax.annotate("nominal\nIS3",xy=(15,262),xytext=(15,281),ha="center",fontsize=12,color="#2e8b3a",fontweight="bold",arrowprops=dict(arrowstyle="-[,widthB=0.9",color="#2e8b3a",lw=1.5))
 ax.legend(handles=[plt.Line2D([],[],ls="",marker="x",color="r",label="excluded")],loc="lower left",fontsize=10.5)
 fig.tight_layout(); fig.savefig("box_dL_clean.png",dpi=200)
