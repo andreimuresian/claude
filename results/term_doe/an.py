@@ -9,8 +9,8 @@ X=np.r_[WG[ok],WG[ok]]; S=np.r_[WS[ok],WS[ok]]; Y=np.r_[R1[ok],R2[ok]]   # both 
 s=least_squares(lambda q:m(q,X,S)-Y,[800,400,0,1]); J=s.jac; cov=np.linalg.inv(J.T@J)*np.sum(s.fun**2)/(len(Y)-4)
 q=s.x; se=np.sqrt(np.diag(cov)); res_med=RM[ok]-m(q,WG[ok],WS[ok]); sig=float(np.std(s.fun,ddof=4))
 out=dict(a=q[0],b=q[1],R0=q[2],d=q[3],se=se.tolist(),cov=cov.tolist(),sigma=sig,rms_med=float(res_med.std()),max_med=float(np.abs(res_med).max()),
- n=int(ok.sum()),bad=[N[i] for i in np.where(bad)[0]],ref=dict(meas=float(RM[isref][0]),pred=float(m(q,15.6,40.8))),L=26,
- Rsh_s=q[0]/26,Rsh_g=2*q[1]/26,ratio=q[1]/q[0])
+ n=int(ok.sum()),bad=[N[i] for i in np.where(bad)[0]],ref=dict(meas=float(RM[isref][0]),pred=float(m(q,15.6,40.8))),L=28,
+ Rsh_s=q[0]/28,Rsh_g=2*q[1]/28,ratio=q[1]/q[0])
 json.dump(out,open("fit.json","w"),indent=1,default=float); print({k:v for k,v in out.items() if k not in("cov",)})
 C="#1f4e9c"; cb="#c0392b"; plt.rcParams.update({"font.size":12})
 # 1 DOE map

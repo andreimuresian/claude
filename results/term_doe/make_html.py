@@ -14,7 +14,7 @@ label{display:flex;justify-content:space-between;font-weight:600;margin-top:10px
 .ci{color:var(--mut);font-size:12px}table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
 .vis{display:grid;grid-template-columns:1.45fr 1fr;gap:10px;margin-bottom:14px}@media(max-width:820px){.vis{grid-template-columns:1fr}}svg,canvas{width:100%;height:auto;display:block}.eq{font-size:15px;margin:6px 0}.warn{color:var(--red);font-size:13px;margin-top:8px}
 </style></head><body><main>
-<h1>TiN cross-termination predictor</h1><p class="sub">Fitted on 25 measured structures (2 fields each) · arm length 26 µm · valid for ws, wg = 9.75–70 µm · runs offline</p>
+<h1>TiN cross-termination predictor</h1><p class="sub">Fitted on 25 measured structures (2 fields each) · arm length 28 µm · valid for ws, wg = 9.75–70 µm · runs offline</p>
 <div class="grid"><div class="card">
 <b>Geometry</b>
 <label>ws (signal arm)<span id="lws"></span></label><input id="ws" type="range" min="9.75" max="70" step="0.05" value="40.8">
@@ -45,7 +45,7 @@ if(rest>0){const w=2*B/(2*rest)+D;s+=`<p>With ws = ${fs.toFixed(2)} µm → <b>w
 s+="<table><tr><th>ws (µm)</th><th>wg (µm) for "+t.toFixed(1)+" Ω</th></tr>";
 for(let w=10;w<=70;w+=5){const rr=t-R0-Rs(w);if(rr<=0){s+=`<tr><td>${w}</td><td>—</td></tr>`;continue}const x=2*B/(2*rr)+D;s+=`<tr><td>${w}</td><td>${x>=9.75&&x<=70?x.toFixed(2):'out of range'}</td></tr>`}
 g("rev").innerHTML=s+"</table>";geo(ws,wg);map(ws,wg,t)}
-function geo(ws,wg){const k=1.3,L=26,P=80,GP=55,ox=30,oy=18;  // one scale for all dimensions (px/µm)
+function geo(ws,wg){const k=1.3,L=28,P=80,GP=55,ox=30,oy=18;  // one scale for all dimensions (px/µm)
  const r=(x,y,w,h,f,st)=>`<rect x="${ox+x*k}" y="${oy+y*k}" width="${w*k}" height="${h*k}" fill="${f}" stroke="${st}" stroke-width="1"/>`;
  const yN=GP+L, xS=P+L; let s="";
  s+=r(0,0,P,GP,"#2a5aa8","#14325e")+r(0,yN+P+L,P,GP,"#2a5aa8","#14325e")+r(0,yN,P,P,"#2a5aa8","#14325e")+r(xS,yN,P,P,"#2a5aa8","#14325e");
