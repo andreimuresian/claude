@@ -22,7 +22,7 @@ for n in range(4):
         m=np.median(y); ax.text(p+.36,m,f"{m:.0f}",va="center",fontsize=10)
     if n<3: ax.axvline(n*4+4,color="0.85",lw=1)
 ax.set_xticks(pos,lab,fontsize=10.5); ax.set_xlim(0,pos[-1]+1.2); ax.set_ylim(160,330); ax.set_yticks(range(160,331,20))
-ax.set_ylabel("R (Ω)"); ax.grid(axis="y",alpha=.3)
+ax.set_ylabel("R (Ω)"); ax.set_xlabel("wafer  ·  line width w", fontsize=13, labelpad=8); ax.grid(axis="y",alpha=.3)
 from matplotlib.patches import Patch
 ax.annotate("nominal\nIS1, IS2",xy=(13.5,258),xytext=(13.5,292),ha="center",fontsize=12,color="#1f4e9c",fontweight="bold",arrowprops=dict(arrowstyle="-[,widthB=1.9",color="#1f4e9c",lw=1.5))
 ax.annotate("nominal\nIS3",xy=(11,248),xytext=(11,292),ha="center",fontsize=12,color="#2e8b3a",fontweight="bold",arrowprops=dict(arrowstyle="-[,widthB=0.9",color="#2e8b3a",lw=1.5))
