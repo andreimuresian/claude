@@ -8,23 +8,23 @@ cm=plt.cm.viridis(np.linspace(0,.95,len(FIELDS))); col=dict(zip(FIELDS,cm)); K=d
 plt.rcParams.update({"font.size":12})
 fig,ax=plt.subplots(figsize=(12.5,5.6)); pos=[];lab=[]
 ax.axhspan(175,205,color="#f4b6b6",alpha=.45,zorder=0); ax.axhline(190,color="#c0392b",ls=":",lw=1.6,zorder=1)
-ax.text(4.3,190,"target 190 Ω",color="#c0392b",va="bottom",fontsize=11); ax.text(4.3,176,"spec 175–205 Ω",color="#c0392b",va="bottom",fontsize=10)
+ax.text(5.7,190,"target 190 Ω",color="#c0392b",va="bottom",fontsize=11); ax.text(5.7,176,"spec 175–205 Ω",color="#c0392b",va="bottom",fontsize=10)
 for n in range(4):
     for j,w in enumerate(WL):
-        p=n*4+j+1; pos.append(p); lab.append(f"IS{w[-1]}\n{DL[n]:.0f} µm")
+        p=n*5.2+j*1.5+1; pos.append(p); lab.append(f"IS{w[-1]}\n{DL[n]:.0f} µm")
         y=[D[(w,f)][n+4] for f in FIELDS if ok(w,f,n+4)]
         cur=(w,n+4) in CUR
-        ax.boxplot([y],positions=[p],widths=.62,whis=1.5,showfliers=False,boxprops=dict(color=("#2e8b3a" if w=="6IS0003" else "#1f4e9c") if cur else "k",lw=2.4 if cur else 1),medianprops=K,whiskerprops=K,capprops=K)
+        ax.boxplot([y],positions=[p],widths=.6,whis=1.5,showfliers=False,boxprops=dict(color=("#2e8b3a" if w=="6IS0003" else "#1f4e9c") if cur else "k",lw=2.4 if cur else 1),medianprops=K,whiskerprops=K,capprops=K)
         for f in FIELDS:
             v=D[(w,f)][n+4]
             if ok(w,f,n+4): ax.scatter(p,v,color=col[f],edgecolor="w",lw=.5,s=28,zorder=3,marker=MK[w])
             else: ax.scatter(p,v,color="r",marker="x",s=40,zorder=4)
-        m=np.median(y); q1,q3=np.percentile(y,[25,75]); top=max([v for v in y if v<=q3+1.5*(q3-q1)]+[q3]); ax.text(p,top+2,f"{m:.0f}",ha="center",va="bottom",fontsize=10,fontweight="bold",bbox=dict(boxstyle="round,pad=0.12",fc="white",ec="none",alpha=.85),zorder=6)
-    if n<3: ax.axvline(n*4+4,color="0.85",lw=1)
-ax.set_xticks(pos,lab,fontsize=10.5); ax.set_xlim(0,pos[-1]+1.2); ax.set_ylim(160,295); ax.set_yticks(range(160,291,20))
+        m=np.median(y); ax.text(p+.42,m,f"{m:.0f}",va="center",ha="left",fontsize=10.5,fontweight="bold",zorder=6)
+    if n<3: ax.axvline(n*5.2+4.6,color="0.85",lw=1)
+ax.set_xticks(pos,lab,fontsize=10.5); ax.set_xlim(0,pos[-1]+1.4); ax.set_ylim(160,295); ax.set_yticks(range(160,291,20))
 ax.set_ylabel("R (Ω)"); ax.set_xlabel("wafer  ·  ΔL", fontsize=13, labelpad=8); ax.grid(axis="y",alpha=.3)
 from matplotlib.patches import Patch
-ax.annotate("nominal\nIS1, IS2",xy=(13.5,272),xytext=(13.5,281),ha="center",fontsize=12,color="#1f4e9c",fontweight="bold",arrowprops=dict(arrowstyle="-[,widthB=1.9",color="#1f4e9c",lw=1.5))
-ax.annotate("nominal\nIS3",xy=(15,262),xytext=(15,281),ha="center",fontsize=12,color="#2e8b3a",fontweight="bold",arrowprops=dict(arrowstyle="-[,widthB=0.9",color="#2e8b3a",lw=1.5))
+ax.annotate("nominal\nIS1, IS2",xy=(17.35,266),xytext=(17.35,283),ha="center",fontsize=12,color="#1f4e9c",fontweight="bold",arrowprops=dict(arrowstyle="-[,widthB=2.6",color="#1f4e9c",lw=1.5))
+ax.annotate("nominal\nIS3",xy=(19.6,257),xytext=(19.6,283),ha="center",fontsize=12,color="#2e8b3a",fontweight="bold",arrowprops=dict(arrowstyle="-[,widthB=0.9",color="#2e8b3a",lw=1.5))
 ax.legend(handles=[plt.Line2D([],[],ls="",marker="x",color="r",label="excluded")],loc="lower left",fontsize=10.5)
 fig.tight_layout(); fig.savefig("box_dL_clean.png",dpi=200)
