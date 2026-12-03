@@ -21,9 +21,12 @@ Two fields of wafer S310004, lines 0-13 (two RF probes, 3-tip GSG). Layout and s
 | 7 (standard) | 12 | as line 9 (2 standard bends) | | pad + termination | S22 only |
 | 7 | 13 | 16.45 + 15.85 + 16.25 mm; 1 standard bend, 1 equalisation bend (longer straight); segment 3 lacks 2 tee periods (2 x 180 um) | | pad + termination | S22 only |
 
-Bends: radius 102.5 um. Standard bend: straight sections 224.34 um (layout ruler), 50 um ruler mark at the
-start; the equalisation bend of line 13 has 310.34 um straight sections (+86 um each), same radius. Bridged bend:
-standard bend plus integrated bridges.
+Bends: radius 102.5 um. A bend block includes the straight line on both sides that the straight lines do not have:
+50 um + 224.34 um before and after the arc (standard and bridged bends). Bridged bend: standard bend plus integrated
+bridges. Line 13, second (equalisation) bend: 50 + 224.34 um on the segment-2 side; on the segment-3 side the
+straight part is longer (it takes the length of the two tee periods missing from segment 3; exact value to be
+confirmed: the layout ruler shows 310.34 um, the description gives 400 + 50 + 224.34 um). Segment 3 of line 13 is
+modelled as shortened by that amount.
 
 ## Upload
 Place the touchstone files here, one folder per field:
