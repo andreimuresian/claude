@@ -21,18 +21,24 @@ Two fields of wafer S310004, lines 0-13 (two RF probes, 3-tip GSG). Layout and s
 | 7 (standard) | 12 | as line 9 (2 standard bends) | | pad + termination | S22 only |
 | 7 | 13 | 16.45 + 15.85 + 16.25 mm; 1 standard bend, 1 equalisation bend (longer straight); segment 3 lacks 2 tee periods (2 x 180 um) | | pad + termination | S22 only |
 
+Tee-free ends: every segment ends with a buried stretch without tees between the last tee and what follows (probe pad,
+termination or the 50 um transition of a bend block): 129.5 um in all lines except line 13, where it is 52 um, and
+400.75 um on the segment-3 side of its second bend (two tee periods missing). Segment lengths (5.675 mm etc.) run up to
+the start of the 50 um transition, so they include the tee-free stretch.
+
 Bends (radius 102.5 um): the bend block (grey in the layout, raised electrodes) is the arc plus, on each side, a 50 um
-transition and a raised straight. Between the last tee and the bend block the buried line has no tees for a short
-stretch (tee-free length).
+transition and a raised straight.
 
-| Bend | Raised straight (each side) | Tee-free buried length before the block |
+| Bend | Raised straight (each side) | Tee-free buried length on each side |
 |---|---|---|
-| standard (lines 8, 9, 12; line 13 bend 1) | 50 + 224.34 um | 129.5 um |
+| standard (lines 8, 9, 12) | 50 + 224.34 um | 129.5 um |
 | bridged (lines 10, 11) | 50 + 224.34 um, plus integrated bridges | 129.5 um |
-| line 13, bend 2 (equalisation) | 50 + 310.34 um | 52 um (segment-2 side), 400.75 um (segment-3 side, two tee periods missing) |
+| line 13, bend 1 (standard) | 50 + 224.34 um | 52 um |
+| line 13, bend 2 (equalisation) | 50 + 310.34 um | 52 um (segment-2 side), 400.75 um (segment-3 side) |
 
-Open: are the segment lengths (5.675 mm etc.) measured to the bend block, i.e. do they include the tee-free stretch?
-Is there a tee-free stretch at the pad / termination ends of the straight lines too?
+Modelling: the 129.5 um stretches at the pads are absorbed in the pad block (lines 0/2, 4/6); those at the bends in
+the bend block extracted from line 8 (10 for the bridged bend). Line 13 differs at every end (52 um, and 400.75 um
+at bend 2): corrected with the tee-free line parameters (from simulation) when its S22 is predicted.
 
 ## Upload
 Place the touchstone files here, one folder per field:
