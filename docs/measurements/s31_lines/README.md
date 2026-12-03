@@ -21,12 +21,18 @@ Two fields of wafer S310004, lines 0-13 (two RF probes, 3-tip GSG). Layout and s
 | 7 (standard) | 12 | as line 9 (2 standard bends) | | pad + termination | S22 only |
 | 7 | 13 | 16.45 + 15.85 + 16.25 mm; 1 standard bend, 1 equalisation bend (longer straight); segment 3 lacks 2 tee periods (2 x 180 um) | | pad + termination | S22 only |
 
-Bends: radius 102.5 um. A bend block includes the straight line on both sides that the straight lines do not have:
-50 um + 224.34 um before and after the arc (standard and bridged bends). Bridged bend: standard bend plus integrated
-bridges. Line 13, second (equalisation) bend: 50 + 224.34 um on the segment-2 side; on the segment-3 side the
-straight part is longer (it takes the length of the two tee periods missing from segment 3; exact value to be
-confirmed: the layout ruler shows 310.34 um, the description gives 400 + 50 + 224.34 um). Segment 3 of line 13 is
-modelled as shortened by that amount.
+Bends (radius 102.5 um): the bend block (grey in the layout, raised electrodes) is the arc plus, on each side, a 50 um
+transition and a raised straight. Between the last tee and the bend block the buried line has no tees for a short
+stretch (tee-free length).
+
+| Bend | Raised straight (each side) | Tee-free buried length before the block |
+|---|---|---|
+| standard (lines 8, 9, 12; line 13 bend 1) | 50 + 224.34 um | 129.5 um |
+| bridged (lines 10, 11) | 50 + 224.34 um, plus integrated bridges | 129.5 um |
+| line 13, bend 2 (equalisation) | 50 + 310.34 um | 52 um (segment-2 side), 400.75 um (segment-3 side, two tee periods missing) |
+
+Open: are the segment lengths (5.675 mm etc.) measured to the bend block, i.e. do they include the tee-free stretch?
+Is there a tee-free stretch at the pad / termination ends of the straight lines too?
 
 ## Upload
 Place the touchstone files here, one folder per field:
