@@ -19,10 +19,12 @@ for w in WAFERS:
     for fld in FIELDS:
         for ln in ("D1", "D2"):
             fp = os.path.join(DATA, w, f"{fld}_{ln}.s2p")
-            net0 = rf.Network(fp); s21dc = 20 * np.log10(abs(net0.s[2, 1, 0]))
-            r0 = dict(wafer=w, field=fld, line=ln, S21_0p1=s21dc, open=int(s21dc < -10))
-            if r0["open"]:
-                rows.append(r0); print(w, fld, ln, "OPEN (S21 %.0f dB at 0.1 GHz)" % s21dc); continue
+            # failed device: no DC transmission. Gamma at 40 MHz = -1 (Re < 0) -> short to ground; +1 -> open
+            net0 = rf.Network(fp); s21dc = 20 * np.log10(abs(net0.s[2, 1, 0])); g0 = net0.s[0, 0, 0]
+            failed = s21dc < -10
+            r0 = dict(wafer=w, field=fld, line=ln, S21_0p1=s21dc, short=int(failed and g0.real < 0), open=int(failed and g0.real >= 0))
+            if failed:
+                rows.append(r0); print(w, fld, ln, "SHORT" if r0["short"] else "OPEN", "(S21 %.0f dB at 0.1 GHz, Gamma(40 MHz) %.2f%+.2fj)" % (s21dc, g0.real, g0.imag)); continue
             fit = extract_line_fit(fp, 8.0)
             p = P.defaults(); p["L_target_mm"] = 8.0; p["Rt_R"] = 50.0; p["Zs_R"] = 50.0; p["f_max_GHz"] = 300.0; p["n_points"] = 3000
             eo = eo_response(fit, p)

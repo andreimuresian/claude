@@ -1,10 +1,10 @@
 """Lisboa v0: wafer-to-wafer vs field-to-field variation.
 Same design: 6IS0004 and 6IS0005 (200 nm SiO2 buffer, same mask). 6IS0001 (buffer-less, MTX v0.01 mask, other geometry)
 is a design variant, compared separately ("D1v", "D2v").
-Excluded: open devices (S21 < -10 dB at 0.1 GHz) and the two pairs of byte-identical files (6IS0001 9/10 D1,
+Excluded: shorted devices (S21 < -10 dB at 0.1 GHz, Gamma = -1 at 40 MHz) and the two pairs of byte-identical files (6IS0001 9/10 D1,
 6IS0005 2/4 D2: the true field of the copy is unknown, so both files of each pair are left out).
 D1: two-way ANOVA without replication (value = mean + wafer + field + residual), F tests, rank correlation of the
-within-wafer field deviations. D2 (buffered): 7 of 14 devices open on each wafer, 3 common working fields: field
+within-wafer field deviations. D2 (buffered): 7 of 14 devices shorted on each wafer, 3 common working fields: field
 recurrence cannot be tested; wafers compared with Welch's t test. Output: lis_anova.csv, printed table."""
 import os, csv, numpy as np
 from scipy import stats
@@ -12,8 +12,8 @@ H = os.path.dirname(os.path.abspath(__file__))
 R = list(csv.DictReader(open(os.path.join(H, "lis_params.csv"))))
 W = ("6IS0001", "6IS0004", "6IS0005"); FIELDS = [f for f in range(15) if f != 3]
 DUP = {("6IS0001", 9, "D1"), ("6IS0001", 10, "D1"), ("6IS0005", 2, "D2"), ("6IS0005", 4, "D2")}
-OPEN = {(r["wafer"], int(r["field"]), r["line"]) for r in R if r["open"] == "1"}
-BAD = OPEN | DUP
+SHORT = {(r["wafer"], int(r["field"]), r["line"]) for r in R if r["short"] == "1" or r["open"] == "1"}
+BAD = SHORT | DUP
 WSET = {"D1": ("6IS0004", "6IS0005"), "D2": ("6IS0004", "6IS0005"), "D1v": ("6IS0001",), "D2v": ("6IS0001",)}
 MET = {"S21_20": "|S21| 20 GHz (dB)", "S21_40": "|S21| 40 GHz (dB)", "S11_max": "max |S11| 1-50 GHz (dB)",
        "alpha_20": "alpha 20 GHz (dB/cm)", "alpha_40": "alpha 40 GHz (dB/cm)", "nm_20": "n_m 20 GHz", "Zc_20": "Re Zc 20 GHz (ohm)",
