@@ -67,8 +67,8 @@ def card(s, x, y, w, h, head, body, hc=NAVY, size=14, fill=CARD):
 
 def stat(s, x, y, w, h, big, small, col=NAVY, bsize=36):
     rect(s, x, y, w, h)
-    text(s, x, y + 0.12, w, 0.95, big, size=bsize, bold=True, color=col, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, x + 0.2, y + 1.1, w - 0.4, h - 1.15, small, size=13, color=INK, align=PP_ALIGN.CENTER)
+    text(s, x, y + 0.06, w, h * 0.52, big, size=bsize, bold=True, color=col, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, x + 0.15, y + h * 0.58, w - 0.3, h * 0.4, small, size=12, color=INK, align=PP_ALIGN.CENTER)
 
 def table(s, x, y, w, rows, col_w, size=12, row_h=0.4, hl=()):
     gt = s.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(w), Inches(row_h * len(rows))); tb = gt.table
