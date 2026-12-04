@@ -474,15 +474,17 @@ PARAMS: list[ParamSpec] = [
               help="DB = dB magnitude + angle in degrees (matches the plots). "
                    "MA = linear magnitude + angle. RI = real + imaginary."),
     ParamSpec("ts_content", "Touchstone content", "S11 + S21 (.s2p)", "Export",
-              kind="choice", choices=("S11 + S21 (.s2p)", "S11 + S21 + EO S21 (.s3p)"),
+              kind="choice", choices=("S11 + S21 (.s2p)", "S11 + EO S21 (.s2p)", "S11 + S21 + EO S21 (.s3p)"),
               affects="circuit",
               help="S11 + S21: the electrical two-port of the Response tab (S11, S21, "
-                   "S12, S22), a standard .s2p like a CST export. With EO S21: a .s3p "
-                   "whose port 3 is the optical output, S31 = EO S21; the EO path is "
-                   "unidirectional, so S13 = 0, and S23, S32, S33 are not modelled (0)."),
+                   "S12, S22), a standard .s2p like a CST export. S11 + EO S21: a .s2p "
+                   "whose port 2 is the optical output, S21 = EO S21 in place of the "
+                   "electrical S21; S12 = 0 (unidirectional) and S22 not modelled (0). "
+                   "S11 + S21 + EO S21: a .s3p whose port 3 is the optical output, "
+                   "S31 = EO S21; S13 = 0, and S23, S32, S33 are not modelled (0)."),
     ParamSpec("ts_normalised", "Export normalised EO S21", True, "Export",
               kind="bool", affects="circuit",
-              help="Only used by the .s3p export. On: the EO magnitude matches the plot (0 dB at the low-frequency "
+              help="Only used by the exports with EO S21. On: the EO magnitude matches the plot (0 dB at the low-frequency "
                    "reference). Off: the raw transfer function. The header records "
                    "the reference either way, so the two are interconvertible."),
 

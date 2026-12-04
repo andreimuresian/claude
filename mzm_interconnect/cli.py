@@ -24,7 +24,7 @@ import numpy as np
 from . import parameters as P
 from . import sweep as SW
 from .extractor import (DARK, LIGHT, bandwidth_spread, diagnostic_figure, eo_figure,
-                        export_lumerical_tables, export_touchstone,
+                        export_lumerical_tables, export_touchstone, touchstone_ext,
                         extraction_warnings)
 from .physics import device_response, link_metrics
 
@@ -104,7 +104,7 @@ def cmd_analyse(args):
         out = str(p["out_dir"])
         os.makedirs(out, exist_ok=True)
         stem = os.path.splitext(os.path.basename(str(p["s2p_path"])))[0]
-        ext = ".s3p" if "EO" in str(p["ts_content"]) else ".s2p"
+        ext = touchstone_ext(p["ts_content"])
         ts = os.path.join(out, f"{stem}_L{float(p['L_target_mm']):g}mm_"
                                f"Rt{float(p['Rt_R']):g}{ext}")
         info = export_touchstone(fit, res, p, ts)

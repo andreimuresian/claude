@@ -515,12 +515,18 @@ def export_touchstone(fit: LineFit, res: EOResult, p: dict, path: str) -> dict:
     S31 = EO S21. The EO phase is a genuine model output: ``eo_transfer`` is
     complex throughout, and its group delay is the optical transit n_g.L/c.
 
+    'S11 + EO S21 (.s2p)': a 2-port whose port 2 is the optical output:
+    S11 = electrical input reflection, S21 = EO S21 (in place of the electrical
+    S21). S12 = 0 (the EO path is unidirectional) and S22 (optical-port
+    reflection) is not modelled, written as 0.
+
     The whole parameter set that produced the file is written into the header,
     so a file can always be traced back to the settings behind it.
     """
     fmt = str(p.get("ts_format", "DB")).upper()
     content = str(p.get("ts_content", "S11 + S21 (.s2p)"))
-    with_eo = "EO" in content
+    mode = touchstone_mode(content)          # "elec", "eo3" or "eo2"
+    with_eo = mode != "elec"
     normalised = bool(p.get("ts_normalised", True))
     z_ref = float(p["z0_sys_ohm"])
     if len(getattr(res, "s21_elec", ())) != len(res.f_GHz):
@@ -539,9 +545,11 @@ def export_touchstone(fit: LineFit, res: EOResult, p: dict, path: str) -> dict:
             return np.abs(z), ang
         return 20.0 * np.log10(np.clip(np.abs(z), 1e-300, None)), ang
 
-    if with_eo:     # 3-port: one matrix row per line, row-major
+    if mode == "eo3":     # 3-port: one matrix row per line, row-major
         rows = [[s11, s12, zero], [s21, s22, zero], [s31, zero, zero]]
-    else:           # 2-port: the Touchstone special order S11 S21 S12 S22
+    elif mode == "eo2":   # 2-port, port 2 = optical output: S11 EO-S21 S12 S22
+        rows = [[s11, s31, zero, zero]]
+    else:                 # 2-port: the Touchstone special order S11 S21 S12 S22
         rows = [[s11, s21, s12, s22]]
     rows = [[pair(z) for z in r] for r in rows]
 
@@ -557,7 +565,7 @@ def export_touchstone(fit: LineFit, res: EOResult, p: dict, path: str) -> dict:
     A("COLUMNS")
     zt = (f"R = {float(p['Rt_R']):g} ohm, L = {float(p['Rt_L_pH']):g} pH, "
           f"C = {float(p['Rt_C_fF']):g} fF")
-    if with_eo:
+    if mode == "eo3":
         A(f"  3-port, each as {pair_name}: per frequency three lines,")
         A("  S11 S12 S13 / S21 S22 S23 / S31 S32 S33")
         A("  port 1 = RF input, port 2 = electrode termination, port 3 = optical output")
@@ -566,12 +574,23 @@ def export_touchstone(fit: LineFit, res: EOResult, p: dict, path: str) -> dict:
         A("  unidirectional. S23, S32, S33 are not modelled and written as 0.")
         A(f"  EO magnitude is {'NORMALISED to the low-frequency reference' if normalised else 'the RAW transfer function'}.")
         A("  EO phase is the model phase; its group delay is the optical transit n_g.L/c.")
+    elif mode == "eo2":
+        A(f"  2-port, standard order S11 S21 S12 S22, each as {pair_name}")
+        A("  port 1 = RF input, port 2 = optical output")
+        A("  S11 = electrical input reflection (z0_sys source, electrode terminated")
+        A(f"  in Z_T: {zt}).")
+        A("  S21 = EO S21 in place of the electrical S21: a mixed-domain transfer (RF")
+        A("  drive in, detected photocurrent out); its reference impedance is nominal.")
+        A("  S12 = 0: the EO path is unidirectional. S22 is not modelled, written as 0.")
+        A(f"  EO magnitude is {'NORMALISED to the low-frequency reference' if normalised else 'the RAW transfer function'}.")
+        A("  EO phase is the model phase; its group delay is the optical transit n_g.L/c.")
     else:
         A(f"  2-port, standard order S11 S21 S12 S22, each as {pair_name}")
-    A(f"  Electrical ports: port 1 referenced to {z_ref:g} ohm, port 2 to the")
-    A(f"  termination Z_T ({zt}), power waves.")
-    A("  S11 and S21 are the plotted traces (z0_sys source, Z_T load); when")
-    A("  Z_T = z0_sys this is the plain S-matrix of the line.")
+    if mode != "eo2":
+        A(f"  Electrical ports: port 1 referenced to {z_ref:g} ohm, port 2 to the")
+        A(f"  termination Z_T ({zt}), power waves.")
+        A("  S11 and S21 are the plotted traces (z0_sys source, Z_T load); when")
+        A("  Z_T = z0_sys this is the plain S-matrix of the line.")
     A(f"  Line data below {fit.f_min_sim_GHz:.3f} GHz held at that frequency; above")
     A(f"  {fit.f_max_sim_GHz:.3f} GHz the fitted forms are extrapolated.")
     A("")
@@ -642,7 +661,19 @@ def export_touchstone(fit: LineFit, res: EOResult, p: dict, path: str) -> dict:
                 lead = f"{f_GHz[i]:<14.9g}" if k == 0 else " " * 14
                 fh.write(lead + "".join(f" {a[i]:+.9e} {b[i]:+.9e}" for a, b in r) + "\n")
     return {"path": path, "points": len(f_GHz), "format": fmt, "content": content,
-            "normalised": normalised, "ports": 3 if with_eo else 2}
+            "normalised": normalised, "ports": 3 if mode == "eo3" else 2, "eo": with_eo}
+
+
+def touchstone_mode(content: str) -> str:
+    """'elec' (S11 + S21 .s2p), 'eo3' (S11 + S21 + EO S21 .s3p) or 'eo2' (S11 + EO S21 .s2p)."""
+    c = str(content)
+    if ".s3p" in c:
+        return "eo3"
+    return "eo2" if "EO" in c else "elec"
+
+
+def touchstone_ext(content: str) -> str:
+    return ".s3p" if touchstone_mode(content) == "eo3" else ".s2p"
 
 
 def _wrap(text: str, width: int) -> list:

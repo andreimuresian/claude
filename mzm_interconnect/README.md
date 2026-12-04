@@ -357,12 +357,15 @@ Three settings control the file, under **Export**:
   or `RI` (real + imaginary).
 * `ts_content` -- `S11 + S21 (.s2p)` writes the electrical two-port of the
   Response tab in the standard order S11 S21 S12 S22, like a CST export.
+  `S11 + EO S21 (.s2p)` writes a 2-port whose port 2 is the optical output:
+  S11 is the electrical input reflection and S21 = EO S21 in place of the
+  electrical S21; S12 = 0 (unidirectional) and S22 is not modelled (written as 0).
   `S11 + S21 + EO S21 (.s3p)` adds port 3 = optical output with S31 = EO S21;
   S13 = 0 because the EO path is unidirectional, and S23, S32, S33 are not
   modelled (written as 0). Port 1 is referenced to `z0_sys_ohm`, port 2 to the
   termination Z_T, so S11 and S21 are exactly the plotted traces; with
   Z_T = z0_sys this is the plain S-matrix of the extrapolated line.
-* `ts_normalised` -- (.s3p only) whether the EO magnitude matches the plot (0 dB at the
+* `ts_normalised` -- (exports with EO S21 only) whether the EO magnitude matches the plot (0 dB at the
   low-frequency reference) or is the raw transfer function. The header records
   the reference level either way, so the two are interconvertible.
 

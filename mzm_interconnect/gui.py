@@ -36,7 +36,8 @@ from . import parameters as P
 from . import sweep as SW
 from .extractor import (DARK as FIG_DARK, LIGHT as FIG_LIGHT, bandwidth_spread,
                         diagnostic_figure, eo_figure, export_lumerical_tables,
-                        export_touchstone, extraction_warnings, eye_figure)
+                        export_touchstone, extraction_warnings, eye_figure,
+                        touchstone_ext)
 from .physics import device_response, eo_response, link_metrics
 
 APP_TITLE = "MZM Studio  --  traveling-wave Mach-Zehnder modulator explorer"
@@ -587,8 +588,8 @@ class MZMStudio(tk.Tk):
         rbar.pack(fill="x", padx=8, pady=(8, 0))
         ttk.Button(rbar, text="Export Touchstone", style="Accent.TButton",
                    command=self.action_export_touchstone).pack(side="left")
-        ttk.Label(rbar, text="writes S11 and electrical S21 (.s2p), or also the EO S21 "
-                            "as port 3 (.s3p) -- set 'Touchstone content' under Export -- "
+        ttk.Label(rbar, text="writes S11 and electrical S21 (.s2p), S11 and EO S21 (.s2p), "
+                            "or both S21 with EO as port 3 (.s3p) -- set 'Touchstone content' under Export -- "
                             "at the settings currently in the sidebar, with every one of "
                             "them recorded in the header",
                   style="Muted.TLabel", wraplength=740, justify="left").pack(side="left", padx=12)
@@ -1391,7 +1392,7 @@ class MZMStudio(tk.Tk):
             self.log("Run 'Extract + analyse' first.", "warn")
             return
         stem = os.path.splitext(os.path.basename(str(p["s2p_path"])))[0]
-        ext = ".s3p" if "EO" in str(p["ts_content"]) else ".s2p"
+        ext = touchstone_ext(p["ts_content"])
         path = filedialog.asksaveasfilename(
             defaultextension=ext, initialdir=self._resolve_out_dir(p),
             initialfile=f"{stem}_L{float(p['L_target_mm']):g}mm_Rt{float(p['Rt_R']):g}{ext}",
@@ -1404,7 +1405,7 @@ class MZMStudio(tk.Tk):
             self.log(f"Touchstone written to {path}", "ok")
             self.log(f"  {info['points']} points, {info['format']} format, {info['content']}"
                      + (f", EO magnitude {'normalised' if info['normalised'] else 'raw'}."
-                        if info["ports"] == 3 else "."))
+                        if info["eo"] else "."))
             if (float(p["Rt_R"]) != float(p["z0_sys_ohm"]) or float(p["Rt_L_pH"])
                     or float(p["Rt_C_fF"])):
                 self.log("  Port 2 is referenced to the termination Z_T, not "
