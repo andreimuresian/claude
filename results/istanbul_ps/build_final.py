@@ -44,39 +44,19 @@ table(s, [["Check, ΔL = 217", "R(w) fit", "R(ΔL) fit", "Δ"],
           ["w = 12.8 µm", f"{A_/12.8:.1f} Ω", f"{k3*217:.1f} Ω", f"{100*(k3*217/(A_/12.8)-1):+.1f} %"]],
       8.3, 5.3, 4.7, [1.9, 1.0, 1.0, 0.8], size=12)
 AG = json.load(open(C + "agree.json"))
-s = new("Do the two fits agree? Statistical check", "Compare the gap between fits with its own uncertainty, not with the scatter of single measurements")
-text(s, 0.5, 1.7, 5.6, 0.4, [("1 · Lab variability (pooled over 16 geometries)", {"size": 15, "bold": True, "color": NAVY})])
-image(s, C + "eq_sp.png", 0.6, 2.1, w=3.4)
-text(s, 0.6, 3.4, 5.6, 0.9, [(f"s_p = {AG['sp']:.1f} Ω ({100*AG['sp_rel']:.1f} %): spread of one single measurement", {"size": 13, "space": 4}),
-    ("A fit averages 50–150 measurements → its uncertainty is only ≈ 1–2 Ω. The gap between fits is judged against that, not against s_p.", {"size": 12, "color": MUT})])
-text(s, 0.5, 4.3, 5.6, 0.4, [("2 · Test: normalised error, k = 2 (≈ 95 %)", {"size": 15, "bold": True, "color": NAVY})])
-image(s, C + "eq_En.png", 0.6, 4.7, w=3.0)
-text(s, 0.6, 5.75, 5.6, 0.9, [("ISO 13528 / GUM · u(Δ) from bootstrap over fields", {"size": 12, "color": MUT}),
-    ("(fields are shared by all structures → points are correlated)", {"size": 12, "color": MUT})])
-def row(lbl, m, key):
-    r = AG[m]; d = r["d" + key]; u = r["u_d" + key]; E = r["En_" + key]
-    return [lbl, f"{d:+.1f} Ω", f"{u:.1f} Ω", f"{E:.2f}", "agree" if E <= 1 else "disagree"]
-table(s, [["R(w) fit", "w", "Δ = R(ΔL) − R(w) at 217 µm", "u(Δ)", "En", ""],
-          ["one A, all wafers", "12.0", *row("", "12", "pool")[1:]],
-          ["", "12.8", *row("", "3", "pool")[1:]],
-          ["separate A per mask", "12.0", *row("", "12", "sep")[1:]],
-          ["", "12.8", *row("", "3", "sep")[1:]]],
-      6.5, 1.8, 6.4, [1.75, 0.55, 1.6, 0.75, 0.65, 1.1], size=12)
-text(s, 6.5, 4.4, 6.4, 1.9, [(f"A (IS1+IS2) = {AG['12']['Am']:.0f} · A (IS3) = {AG['3']['Am']:.0f} Ω·µm", {"size": 13, "bold": True, "space": 6}),
-    ("One A: IS3 gap 8.6 Ω is real → 6IS0003 R_sh ≈ 3 % higher", {"size": 13, "space": 4}),
-    ("Separate A: IS3 agrees; IS1+IS2 residual 3.4 Ω (1.4 %) = limit of the pure 1/w law", {"size": 13})])
-c12 = AG["12"]["c"]; c3 = AG["3"]["c"]; u12 = AG["12"]["u_c"]; u3 = AG["3"]["u_c"]
-s = new("General formula R(w, ΔL)", "One law for both sweeps; the constant c_m (∝ sheet resistance) belongs to the mask / wafer")
-image(s, C + "eq_gen_m.png", 0.6, 1.75, w=4.8)
-text(s, 0.7, 3.25, 5.6, 0.4, [("Fitted per mask on all points (width + length sweeps):", {"size": 13, "color": MUT})])
-image(s, C + "eq_cm.png", 0.6, 3.7, w=4.9)
-table(s, [["Mask", "c_m (Ω)", "± (95 %)"], ["IS1 + IS2 (6IS0001/2)", f"{c12:.2f}", f"{2*u12:.2f}"], ["IS3 (6IS0003)", f"{c3:.2f}", f"{2*u3:.2f}"]],
-      0.7, 5.3, 5.2, [2.6, 1.3, 1.3], size=13)
-image(s, C + "eq_190m.png", 7.2, 1.85, w=4.0)
-table(s, [["R = 190 Ω", "ΔL"], ["w = 12.0 µm, IS1+IS2 mask", f"{190*12.0/c12:.1f} µm"], ["w = 12.8 µm, IS3 mask", f"{190*12.8/c3:.1f} µm"]], 7.2, 3.4, 5.4, [3.4, 2.0], size=13)
-text(s, 7.2, 4.75, 5.6, 1.8, [(f"IS3 vs IS1+IS2: +{100*(c3/c12-1):.1f} % (En = {AG['dc']['En']:.2f}, significant)", {"size": 13, "bold": True, "color": NAVY, "space": 6}),
-    ("Model shape: within ±1.5 % · new / unknown wafer: add ±3 % (wafer-to-wafer)", {"size": 12, "color": MUT, "space": 4}),
-    ("Valid for w 9.6–13.3 µm, ΔL 161–217 µm", {"size": 12, "color": MUT})])
+c12 = AG["12"]["c"]; c3 = AG["3"]["c"]
+s = new("General formula R(w, ΔL)", "Resistive strip: R grows with length, falls with width")
+N1 = {"size": 16, "bold": True, "color": NAVY}
+text(s, 0.6, 1.75, 6.0, 0.4, [("1 · Model", N1)])
+image(s, C + "eq_gen_m.png", 0.7, 2.15, w=4.6)
+text(s, 0.6, 3.75, 6.0, 0.4, [("2 · Fit c_m on all measurements of each mask (m = mask)", N1)])
+table(s, [["Mask", "c_m (Ω)"], ["IS1 + IS2", f"{c12:.2f}"], ["IS3", f"{c3:.2f}"]], 0.7, 4.2, 4.0, [2.4, 1.6], size=14)
+text(s, 0.7, 5.5, 5.8, 0.8, [("IS3 is 3 % higher: higher TiN sheet resistance on 6IS0003", {"size": 13, "color": MUT})])
+text(s, 7.0, 1.75, 6.0, 0.4, [("3 · Check", N1)])
+text(s, 7.1, 2.2, 5.8, 0.8, [("The formula reproduces all 16 measured medians within 2 %", {"size": 15})])
+text(s, 7.0, 3.25, 6.0, 0.4, [("4 · Design for 190 Ω", N1)])
+image(s, C + "eq_190m.png", 7.1, 3.65, w=3.6)
+table(s, [["", "ΔL for 190 Ω"], ["w = 12.0 µm (IS1+IS2 mask)", f"{190*12.0/c12:.1f} µm"], ["w = 12.8 µm (IS3 mask)", f"{190*12.8/c3:.1f} µm"]], 7.1, 5.0, 5.6, [3.5, 2.1], size=14)
 import numpy as np
 s = new("ΔL for R = 190 Ω across the width range", "From R = c_m · ΔL / w · c = 13.60 Ω (IS1+IS2 mask), 13.99 Ω (IS3 mask) · 10 points, w = 9.6–13.3 µm")
 fm = lambda v: f"{v:.1f}" + (" *" if v < 161 else "")
