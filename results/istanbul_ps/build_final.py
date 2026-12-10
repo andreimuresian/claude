@@ -38,8 +38,11 @@ image(s, C + "eq_RL_all.png", 8.2, 1.75, w=4.9)
 text(s, 8.3, 3.15, 4.7, 0.6, [("R in Ω, ΔL in µm · least squares through origin", {"size": 12, "color": MUT}),
     (f"all points: N = {RL['IS1+2']['N']} (w 12.0) / {RL['IS3']['N']} (w 12.8), 1 outlier excluded", {"size": 12, "color": MUT})])
 image(s, C + "eq_k_all.png", 8.3, 3.75, w=2.8)
-table(s, [["Check: same (w, ΔL)", "width sweep", "length sweep"], ["12.0 µm, 217 µm", f"{M5['IS1+2'][3]:.1f} Ω", f"{M5['IS1+2'][7]:.1f} Ω"], ["12.8 µm, 217 µm", f"{M5['IS3'][2]:.1f} Ω", f"{M5['IS3'][7]:.1f} Ω"]],
-      8.3, 5.3, 4.6, [2.0, 1.3, 1.3], size=12)
+A_ = AP["A"]; k12 = RL["IS1+2"]["k"]; k3 = RL["IS3"]["k"]
+table(s, [["Check, ΔL = 217", "R(w) fit", "R(ΔL) fit", "Δ"],
+          ["w = 12.0 µm", f"{A_/12.0:.1f} Ω", f"{k12*217:.1f} Ω", f"{100*(k12*217/(A_/12.0)-1):+.1f} %"],
+          ["w = 12.8 µm", f"{A_/12.8:.1f} Ω", f"{k3*217:.1f} Ω", f"{100*(k3*217/(A_/12.8)-1):+.1f} %"]],
+      8.3, 5.3, 4.7, [1.9, 1.0, 1.0, 0.8], size=12)
 s = new("General formula R(w, ΔL)", "One constant c, obtained from each of the three fits and averaged")
 image(s, C + "eq_gen.png", 0.6, 1.75, w=4.6)
 image(s, C + "eq_c.png", 0.6, 3.15, w=5.6)
