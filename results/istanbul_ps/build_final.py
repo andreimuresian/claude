@@ -43,6 +43,28 @@ table(s, [["Check, ΔL = 217", "R(w) fit", "R(ΔL) fit", "Δ"],
           ["w = 12.0 µm", f"{A_/12.0:.1f} Ω", f"{k12*217:.1f} Ω", f"{100*(k12*217/(A_/12.0)-1):+.1f} %"],
           ["w = 12.8 µm", f"{A_/12.8:.1f} Ω", f"{k3*217:.1f} Ω", f"{100*(k3*217/(A_/12.8)-1):+.1f} %"]],
       8.3, 5.3, 4.7, [1.9, 1.0, 1.0, 0.8], size=12)
+AG = json.load(open(C + "agree.json"))
+s = new("Do the two fits agree? Statistical check", "Compare the gap between fits with its own uncertainty, not with the scatter of single measurements")
+text(s, 0.5, 1.7, 5.6, 0.4, [("1 · Lab variability (pooled over 16 geometries)", {"size": 15, "bold": True, "color": NAVY})])
+image(s, C + "eq_sp.png", 0.6, 2.1, w=3.4)
+text(s, 0.6, 3.4, 5.4, 0.8, [(f"s_p = {AG['sp']:.1f} Ω ({100*AG['sp_rel']:.1f} %) · scatter of one single measurement", {"size": 13}),
+    ("too large a yardstick: each fit averages 50–150 points", {"size": 12, "color": MUT})])
+text(s, 0.5, 4.3, 5.6, 0.4, [("2 · Test: normalised error, k = 2 (≈ 95 %)", {"size": 15, "bold": True, "color": NAVY})])
+image(s, C + "eq_En.png", 0.6, 4.7, w=3.0)
+text(s, 0.6, 5.75, 5.6, 0.9, [("ISO 13528 / GUM · u(Δ) from bootstrap over fields", {"size": 12, "color": MUT}),
+    ("(fields are shared by all structures → points are correlated)", {"size": 12, "color": MUT})])
+def row(lbl, m, key):
+    r = AG[m]; d = r["d" + key]; u = r["u_d" + key]; E = r["En_" + key]
+    return [lbl, f"{d:+.1f} Ω", f"{u:.1f} Ω", f"{E:.2f}", "agree" if E <= 1 else "disagree"]
+table(s, [["R(w) fit", "w", "Δ = R(ΔL) − R(w) at 217 µm", "u(Δ)", "En", ""],
+          ["one A, all wafers", "12.0", *row("", "12", "pool")[1:]],
+          ["", "12.8", *row("", "3", "pool")[1:]],
+          ["separate A per mask", "12.0", *row("", "12", "sep")[1:]],
+          ["", "12.8", *row("", "3", "sep")[1:]]],
+      6.5, 1.8, 6.4, [1.75, 0.55, 1.6, 0.75, 0.65, 1.1], size=12)
+text(s, 6.5, 4.4, 6.4, 1.9, [(f"A (IS1+IS2) = {AG['12']['Am']:.0f} · A (IS3) = {AG['3']['Am']:.0f} Ω·µm", {"size": 13, "bold": True, "space": 6}),
+    ("One A: IS3 gap 8.6 Ω is real → 6IS0003 R_sh ≈ 3 % higher", {"size": 13, "space": 4}),
+    ("Separate A: IS3 agrees; IS1+IS2 residual 3.4 Ω (1.4 %) = limit of the pure 1/w law", {"size": 13})])
 s = new("General formula R(w, ΔL)", "One constant c, obtained from each of the three fits and averaged")
 image(s, C + "eq_gen.png", 0.6, 1.75, w=4.6)
 image(s, C + "eq_c.png", 0.6, 3.15, w=5.6)
