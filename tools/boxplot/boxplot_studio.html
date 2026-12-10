@@ -195,7 +195,7 @@ function loadData(){
     const old=Object.fromEntries(S.series.map(s=>[s.key,s]));
     S.series=sKeys.map((k,i)=>old[k]||{key:k,label:k,color:PAL[i%PAL.length],show:true});
     S.boxes=[];
-    gKeys.forEach(g=>sKeys.forEach(s=>{const m=map.get(byA?s+'¦'+g:g+'¦'+s);if(m)S.boxes.push({id:s+'¦'+g,s,g,lab:s+'|'+g,vals:m.vals,show:true})}));
+    gKeys.forEach(g=>sKeys.forEach(s=>{const m=map.get(byA?s+'¦'+g:g+'¦'+s);if(m)S.boxes.push({id:byA?s+'¦'+g:g+'¦'+s,s,g,lab:s+'|'+g,vals:m.vals,show:true})}));
     S.nudge={};
     msg(`Loaded (${fmt} layout): ${S.boxes.length} boxes, ${S.series.length} colours, ${gKeys.length} x-labels.`,true);
     buildLists();draw();
