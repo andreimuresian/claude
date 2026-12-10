@@ -4,7 +4,7 @@
 <style>
 :root{--bg:#f4f5f7;--pan:#fff;--ink:#1d2330;--mut:#6b7385;--ln:#dde1e8;--acc:#1f6fd1}
 *{box-sizing:border-box}body{margin:0;font:13px/1.4 Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;height:100vh}
-#side{width:400px;min-width:400px;overflow:auto;background:var(--pan);border-right:1px solid var(--ln);padding:10px 12px}
+#side{width:460px;min-width:460px;overflow:auto;background:var(--pan);border-right:1px solid var(--ln);padding:10px 12px}
 #main{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 h1{font-size:16px;margin:2px 0 8px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:14px 0 6px;border-top:1px solid var(--ln);padding-top:10px}
 textarea{width:100%;height:100px;font:11px monospace;border:1px solid var(--ln);border-radius:4px;padding:4px}
@@ -17,7 +17,7 @@ button:hover{border-color:var(--acc)}.pri{background:var(--acc);color:#fff;borde
 .item:last-child{border-bottom:0}.item.drag{opacity:.4}.item.over{border-top:2px solid var(--acc)}
 .item .h{cursor:grab;color:var(--mut);padding:0 3px;user-select:none}
 .item button{padding:0 5px}.item input[type=color]{width:28px;height:22px;padding:0;border:0}
-.item select{width:70px}.item .g{flex:1;width:auto;min-width:60px}.item .n{color:var(--mut);font-size:11px;width:34px;text-align:right}
+.item select{width:62px}.item .g{flex:1;width:auto;min-width:50px}.item .bl{width:80px}.item .n{color:var(--mut);font-size:11px;width:34px;text-align:right}
 .item.off{background:#f3f3f3;opacity:.6}.item.newg{border-top:2px solid #999}
 .row{display:flex;gap:6px;flex-wrap:wrap}.hint{color:var(--mut);font-size:11px}
 #plotwrap{background:#fff;border:1px solid var(--ln);box-shadow:0 1px 4px rgba(0,0,0,.06)}
@@ -39,15 +39,28 @@ Every (label 1, label 2) pair becomes <b>one independent box</b>.</div>
 <div id="slist" class="list"></div>
 
 <h2>Boxes – placement</h2>
-<div class="hint">List order = left-to-right order on the plot. Consecutive boxes with the <b>same x-label</b> share one x-position group; type a new x-label to start a new group or join another one. Drag ⋮⋮ or use ▲▼. Use | in an x-label for a line break.</div>
+<div class="hint">Each row: show · colour · <b>tick label</b> (text under the box) · <b>group</b>. List order = left-to-right order. Adjacent boxes with the same group are packed together (gap between groups). Drag ⋮⋮ or use ▲▼. Use | in an x-label for a line break.</div>
 <div class="row" style="margin:4px 0"><button id="sortg">Sort by x-label</button><button id="sorts">Sort by colour</button><button id="allon">All on</button><button id="alloff">All off</button></div>
 <div id="blist" class="list"></div>
 <datalist id="glabels"></datalist>
 
+<h2>Specification</h2>
+<label><span>Show nominal line</span><input type="checkbox" id="snom"></label>
+<label><span>Nominal value</span><input type="number" id="nom" value="190" step="any"></label>
+<label><span>Show tolerance band</span><input type="checkbox" id="stol"></label>
+<label><span>Tolerance type</span><select id="tt"><option value="pct">± %</option><option value="abs">± absolute</option><option value="lim">Explicit limits</option></select></label>
+<label><span>Tolerance – (or lower limit)</span><input type="number" id="tlo" value="10" step="any"></label>
+<label><span>Tolerance + (or upper limit)</span><input type="number" id="thi" value="10" step="any"></label>
+<label><span>Spec colour</span><input type="color" id="scol" value="#2e9e5a"></label>
+<label><span>Band opacity (%)</span><input type="number" id="sop" value="12" min="0" max="100"></label>
+<label><span>Dashed limit lines</span><input type="checkbox" id="slim" checked></label>
+<label><span>Spec labels on the right</span><input type="checkbox" id="slab" checked></label>
+<label><span>Nominal label text</span><input type="text" id="snt" value="Nominal"></label>
 <h2>Text</h2>
 <label><span>Title</span><input type="text" id="title"></label>
 <label><span>Y-axis label</span><input type="text" id="ylab" value="R (Ω)"></label>
 <label><span>X-axis label</span><input type="text" id="xlab"></label>
+<label><span>Tick labels</span><select id="xm"><option value="box">One per box</option><option value="grp">One per group</option><option value="both">Per box + group below</option></select></label>
 <label><span>Font</span><select id="font"><option>Arial</option><option>Calibri</option><option>Helvetica</option><option>Times New Roman</option><option>Cambria</option></select></label>
 <label><span>Font size</span><input type="number" id="fs" value="14" min="6" max="40"></label>
 <label><span>Title size</span><input type="number" id="tfs" value="18" min="6" max="48"></label>
@@ -141,7 +154,7 @@ IS3					263	254.7	245.8	220.2
 IS3					265.2	253.3	245.2	233.8
 IS3					260.1	248.9	243.7	232.7
 IS3					256.2	247.3	235.6	227.2`;
-const CTRL=['colby','title','ylab','xlab','font','fs','tfs','W','H','bw','gg','leg','grid','sep','yauto','ymin','ymax','ystep','ml','dec','mlb','mlc','op','lw','wh','qm','out','mean','nlab','pts','pcm','pcc','pp','pjw','pr','pop','pol'];
+const CTRL=['snom','nom','stol','tt','tlo','thi','scol','sop','slim','slab','snt','xm','colby','title','ylab','xlab','font','fs','tfs','W','H','bw','gg','leg','grid','sep','yauto','ymin','ymax','ystep','ml','dec','mlb','mlc','op','lw','wh','qm','out','mean','nlab','pts','pcm','pcc','pp','pjw','pr','pop','pol'];
 function getCfg(){const c={};CTRL.forEach(k=>{const e=$(k);c[k]=e.type=='checkbox'?e.checked:(e.type=='number'?+e.value:e.value)});return c}
 function setCfg(c){CTRL.forEach(k=>{if(c[k]===undefined)return;const e=$(k);if(e.type=='checkbox')e.checked=c[k];else e.value=c[k]})}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -172,7 +185,7 @@ function loadData(){
     const old=Object.fromEntries(S.series.map(s=>[s.key,s]));
     S.series=sKeys.map((k,i)=>old[k]||{key:k,label:k,color:PAL[i%PAL.length],show:true});
     S.boxes=[];
-    gKeys.forEach(g=>sKeys.forEach(s=>{const m=map.get(byA?s+'¦'+g:g+'¦'+s);if(m)S.boxes.push({id:s+'¦'+g,s,g,vals:m.vals,show:true})}));
+    gKeys.forEach(g=>sKeys.forEach(s=>{const m=map.get(byA?s+'¦'+g:g+'¦'+s);if(m)S.boxes.push({id:s+'¦'+g,s,g,lab:s+'|'+g,vals:m.vals,show:true})}));
     S.nudge={};
     msg(`Loaded (${fmt} layout): ${S.boxes.length} boxes, ${S.series.length} colours, ${gKeys.length} x-labels.`,true);
     buildLists();draw();
@@ -213,8 +226,9 @@ function buildBoxes(){
     d.innerHTML=`<span class="h">⋮⋮</span><input type="checkbox" ${b.show?'checked':''} title="Show">`+
       `<span style="display:inline-block;width:12px;height:12px;background:${s.color};border:1px solid #0003"></span>`+
       `<select title="Colour / legend entry">${S.series.map(x=>`<option value="${esc(x.key)}" ${x.key===b.s?'selected':''}>${esc(x.label)}</option>`).join('')}</select>`+
-      `<input type="text" class="g" list="glabels" title="x-label (group)"><span class="n">n=${b.vals.length}</span><button>▲</button><button>▼</button>`;
+      `<input type="text" class="bl" title="Tick label under this box (| = line break)"><input type="text" class="g" list="glabels" title="Group (adjacent boxes with same group are packed together)"><span class="n">n=${b.vals.length}</span><button>▲</button><button>▼</button>`;
     const cb=d.querySelector('input[type=checkbox]'),sel=d.querySelector('select'),tx=d.querySelector('.g'),[up,dn]=d.querySelectorAll('button');
+    const bl=d.querySelector('.bl');bl.value=b.lab??(b.s+'|'+b.g);bl.oninput=()=>{b.lab=bl.value;draw()};
     tx.value=b.g;
     cb.onchange=()=>{b.show=cb.checked;buildBoxes();draw()};
     sel.onchange=()=>{b.s=sel.value;buildBoxes();draw()};
@@ -251,11 +265,16 @@ function draw0(){
   const usedS=S.series.filter(s=>B.some(b=>b.s===s.key));
   const F=c.font,fs=c.fs,W=c.W,H=c.H;
   let all=[];B.forEach(b=>all.push(...(c.out||c.wh==='mm'||c.pts?b.st.a:[b.st.lo,b.st.hi])));
+  let sp=null;if(c.snom||c.stol){const n=c.nom;let lo,hi;if(c.tt==='pct'){lo=n*(1-c.tlo/100);hi=n*(1+c.thi/100)}else if(c.tt==='abs'){lo=n-c.tlo;hi=n+c.thi}else{lo=c.tlo;hi=c.thi}
+    sp={n,lo,hi};if(c.snom)all.push(n);if(c.stol)all.push(lo,hi)}
   let ymin=c.ymin,ymax=c.ymax;
   if(c.yauto){const mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn)*.08||1;ymin=mn-pad;ymax=mx+pad;const t=nice(ymin,ymax,0);ymin=Math.floor(ymin/t)*t;ymax=Math.ceil(ymax/t)*t}
   const step=nice(ymin,ymax,c.ystep);
-  const legW=c.leg==='right'?Math.max(...usedS.map(s=>s.label.length))*fs*.6+50:0;
-  const maxLines=Math.max(1,...G.map(g=>g.g.split('|').length));
+  const spW=sp&&c.slab?fs*6:0;
+  const legW=spW+(c.leg==='right'?Math.max(...usedS.map(s=>s.label.length))*fs*.6+50:0);
+  const bL=b=>(b.lab??'').split('|'),gL=g=>g.g.split('|');
+  const boxLines=c.xm==='grp'?0:Math.max(1,...B.map(b=>bL(b).length)),grpLines=c.xm==='box'?0:Math.max(1,...G.map(g=>gL(g).length));
+  const maxLines=boxLines+grpLines+(c.xm==='both'?0.4:0);
   const mt=(c.title?c.tfs+20:12)+(c.leg==='top'?fs+16:0),mb=fs*1.25*maxLines+16+(c.xlab?fs+12:0)+(c.nlab?fs:0),ml=fs*3.2+(c.ylab?fs+10:0),mr=20+legW;
   const pw=W-ml-mr,ph=H-mt-mb;
   const Y=v=>mt+ph*(1-(v-ymin)/(ymax-ymin));
@@ -271,6 +290,12 @@ function draw0(){
   if(c.ylab)o.push(`<text transform="translate(${fs+2},${mt+ph/2}) rotate(-90)" text-anchor="middle" fill="#111">${esc(c.ylab)}</text>`);
   if(c.xlab)o.push(`<text x="${ml+pw/2}" y="${H-8}" text-anchor="middle" fill="#111">${esc(c.xlab)}</text>`);
   const gap=c.gg,ss=pw/(B.length+G.length*gap),bw=ss*c.bw/100,op=c.op/100,lw=c.lw;
+  if(sp){const sc=c.scol,fmt=v=>(+v.toFixed(2)).toString();
+    if(c.stol){o.push(`<rect x="${ml}" y="${Y(sp.hi)}" width="${pw}" height="${Y(sp.lo)-Y(sp.hi)}" fill="${sc}" fill-opacity="${c.sop/100}" clip-path="url(#cp)"/>`);
+      if(c.slim)[sp.lo,sp.hi].forEach(v=>o.push(`<line x1="${ml}" x2="${ml+pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${sc}" stroke-opacity=".7" stroke-dasharray="6 4" stroke-width="1.2"/>`));
+      if(c.slab){labs.push(`<text x="${ml+pw+6}" y="${Y(sp.hi)}" dominant-baseline="central" font-size="${fs*.8}" fill="${sc}">USL ${fmt(sp.hi)}</text>`,`<text x="${ml+pw+6}" y="${Y(sp.lo)}" dominant-baseline="central" font-size="${fs*.8}" fill="${sc}">LSL ${fmt(sp.lo)}</text>`)}}
+    if(c.snom){o.push(`<line x1="${ml}" x2="${ml+pw}" y1="${Y(sp.n)}" y2="${Y(sp.n)}" stroke="${sc}" stroke-width="2"/>`);
+      if(c.slab)labs.push(`<text x="${ml+pw+6}" y="${Y(sp.n)}" dominant-baseline="central" font-size="${fs*.8}" font-weight="bold" fill="${sc}">${esc(c.snt)} ${fmt(sp.n)}</text>`)}}
   o.push(`<g clip-path="url(#cp)">`);
   let gx=ml;
   G.forEach((grp,gi)=>{
@@ -291,15 +316,16 @@ function draw0(){
       if(c.ml!=='none'){const dy=S.nudge[b.id]||0,t=r.med.toFixed(c.dec);let x,y,a;
         if(c.ml==='right'){x=xl+bw+4;y=Y(r.med);a='start'}else if(c.ml==='left'){x=xl-4-(c.pts&&c.pp==='beside'?jw+3:0);y=Y(r.med);a='end'}else{x=cx;y=Y(r.hi)-6;a='middle'}
         labs.push(`<text class="ml" data-id="${esc(b.id)}" x="${x}" y="${y+dy}" text-anchor="${a}" ${c.ml==='top'?'':'dominant-baseline="central"'} font-size="${fs*.85}" ${c.mlb?'font-weight="bold"':''} fill="${c.mlc?col:'#111'}" style="cursor:pointer">${t}</text>`)}
+      if(c.xm!=='grp')bL(b).forEach((ln,k)=>labs.push(`<text x="${cx}" y="${mt+ph+fs*1.2+k*fs*1.25}" text-anchor="middle" fill="#111" font-size="${fs*.9}">${esc(ln)}</text>`));
       if(c.nlab)labs.push(`<text x="${cx}" y="${mt+ph+fs*1.25*maxLines+fs+6}" text-anchor="middle" font-size="${fs*.75}" fill="#666">n=${r.n}</text>`);
     });
-    grp.g.split('|').forEach((ln,k)=>labs.push(`<text x="${gx+gw/2}" y="${mt+ph+fs*1.2+k*fs*1.25}" text-anchor="middle" fill="#111">${esc(ln)}</text>`));
+    if(c.xm!=='box'){const y0=mt+ph+fs*1.2+(boxLines+(c.xm==='both'?0.4:0))*fs*1.25;gL(grp).forEach((ln,k)=>labs.push(`<text x="${gx+gw/2}" y="${y0+k*fs*1.25}" text-anchor="middle" fill="#111" ${c.xm==='both'?'font-weight="bold"':''}>${esc(ln)}</text>`))}
     gx+=gw;
   });
   o.push(`</g>`,...labs);
   const sw=(x,y,s)=>`<rect x="${x}" y="${y-fs*.4}" width="${fs*.9}" height="${fs*.8}" fill="${s.color}" fill-opacity="${Math.max(op,.5)}" stroke="${s.color}"/><text x="${x+fs*1.2}" y="${y}" dominant-baseline="central">${esc(s.label)}</text>`;
   if(c.leg==='top'){let x=ml;const y=(c.title?c.tfs+20:12)+fs/2+2;usedS.forEach(s=>{o.push(sw(x,y,s));x+=fs*2+s.label.length*fs*.6})}
-  if(c.leg==='right'){const x=ml+pw+20;usedS.forEach((s,i)=>o.push(sw(x,mt+10+i*fs*1.6,s)))}
+  if(c.leg==='right'){const x=ml+pw+20+spW;usedS.forEach((s,i)=>o.push(sw(x,mt+10+i*fs*1.6,s)))}
   o.push('</svg>');
   $('plotwrap').innerHTML=o.join('');
   $('plotwrap').querySelectorAll('.ml').forEach(t=>t.onclick=()=>{selL=t.dataset.id;t.setAttribute('fill','#d11')});
@@ -320,7 +346,7 @@ $('csv').onclick=()=>{let t='x_label,colour,n,lower_whisker,Q1,median,Q3,upper_w
   dl(new Blob([t],{type:'text/csv'}),'boxplot_stats.csv')};
 function project(){return {v:3,S:{series:S.series,boxes:S.boxes.map(({st,...b})=>b),nudge:S.nudge},cfg:getCfg(),raw:$('data').value}}
 function save(){try{localStorage.setItem('bpstudio3',JSON.stringify(project()))}catch(e){}}
-function restore(p){$('data').value=p.raw||'';setCfg(p.cfg||{});S=p.S;S.nudge=S.nudge||{};buildLists();draw()}
+function restore(p){$('data').value=p.raw||'';setCfg(p.cfg||{});S=p.S;S.boxes.forEach(b=>{if(b.lab==null)b.lab=b.s+'|'+b.g});S.nudge=S.nudge||{};buildLists();draw()}
 $('save').onclick=()=>dl(new Blob([JSON.stringify(project(),null,1)],{type:'application/json'}),'boxplot_project.json');
 $('open').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const p=JSON.parse(t);if(p.v!==3)throw 0;restore(p)}catch(x){msg('Not a project file from this version.')}})};
