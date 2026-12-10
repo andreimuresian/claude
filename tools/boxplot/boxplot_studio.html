@@ -4,7 +4,7 @@
 <style>
 :root{--bg:#f4f5f7;--pan:#fff;--ink:#1d2330;--mut:#6b7385;--ln:#dde1e8;--acc:#1f6fd1}
 *{box-sizing:border-box}body{margin:0;font:13px/1.4 Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;height:100vh}
-#side{width:460px;min-width:460px;overflow:auto;background:var(--pan);border-right:1px solid var(--ln);padding:10px 12px}
+#side{width:520px;min-width:520px;overflow:auto;background:var(--pan);border-right:1px solid var(--ln);padding:10px 12px}
 #main{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 h1{font-size:16px;margin:2px 0 8px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:14px 0 6px;border-top:1px solid var(--ln);padding-top:10px}
 textarea{width:100%;height:100px;font:11px monospace;border:1px solid var(--ln);border-radius:4px;padding:4px}
@@ -17,7 +17,7 @@ button:hover{border-color:var(--acc)}.pri{background:var(--acc);color:#fff;borde
 .item:last-child{border-bottom:0}.item.drag{opacity:.4}.item.over{border-top:2px solid var(--acc)}
 .item .h{cursor:grab;color:var(--mut);padding:0 3px;user-select:none}
 .item button{padding:0 5px}.item input[type=color]{width:28px;height:22px;padding:0;border:0}
-.item select{width:62px}.item .g{flex:1;width:auto;min-width:50px}.item .bl{width:80px}.item .n{color:var(--mut);font-size:11px;width:34px;text-align:right}
+.item select{width:62px}.item .g{flex:1;width:auto;min-width:50px}.item .bl{width:72px}.item .fl{width:64px}.item .n{color:var(--mut);font-size:11px;width:34px;text-align:right}
 .item.off{background:#f3f3f3;opacity:.6}.item.newg{border-top:2px solid #999}
 .row{display:flex;gap:6px;flex-wrap:wrap}.hint{color:var(--mut);font-size:11px}
 #plotwrap{background:#fff;border:1px solid var(--ln);box-shadow:0 1px 4px rgba(0,0,0,.06)}
@@ -39,11 +39,19 @@ Every (label 1, label 2) pair becomes <b>one independent box</b>.</div>
 <div id="slist" class="list"></div>
 
 <h2>Boxes – placement</h2>
-<div class="hint">Each row: show · colour · <b>tick label</b> (text under the box) · <b>group</b>. List order = left-to-right order. Adjacent boxes with the same group are packed together (gap between groups). Drag ⋮⋮ or use ▲▼. Use | in an x-label for a line break.</div>
+<div class="hint">Each row: show · colour · <b>flag</b> · <b>tick label</b> (text under the box) · <b>group</b>. List order = left-to-right order. Adjacent boxes with the same group are packed together (gap between groups). Drag ⋮⋮ or use ▲▼. Use | in an x-label for a line break.</div>
 <div class="row" style="margin:4px 0"><button id="sortg">Sort by x-label</button><button id="sorts">Sort by colour</button><button id="allon">All on</button><button id="alloff">All off</button></div>
 <div id="blist" class="list"></div>
 <datalist id="glabels"></datalist>
 
+<h2>Flags / highlights</h2>
+<div class="hint">Type a flag name (e.g. <i>On product</i>) in the <b>flag</b> field of any box in the placement list. Adjacent boxes with the same flag share one highlight.</div>
+<label><span>Highlight style</span><select id="fst"><option value="shade">Shaded column</option><option value="outline">Dashed outline</option><option value="both">Shade + outline</option><option value="tag">Tag only</option></select></label>
+<label><span>Flag colour</span><input type="color" id="fcol" value="#f2b705"></label>
+<label><span>Shade opacity (%)</span><input type="number" id="fop" value="18" min="0" max="100"></label>
+<label><span>Tag position</span><select id="fpos"><option value="top">Top of plot</option><option value="above">Above the boxes</option></select></label>
+<label><span>Tag text colour</span><input type="color" id="ftc" value="#7a5a00"></label>
+<label><span>Bold box outline when flagged</span><input type="checkbox" id="fbo"></label>
 <h2>Specification</h2>
 <label><span>Show nominal line</span><input type="checkbox" id="snom"></label>
 <label><span>Nominal value</span><input type="number" id="nom" value="190" step="any"></label>
@@ -154,7 +162,7 @@ IS3					263	254.7	245.8	220.2
 IS3					265.2	253.3	245.2	233.8
 IS3					260.1	248.9	243.7	232.7
 IS3					256.2	247.3	235.6	227.2`;
-const CTRL=['snom','nom','stol','tt','tlo','thi','scol','sop','slim','slab','snt','xm','colby','title','ylab','xlab','font','fs','tfs','W','H','bw','gg','leg','grid','sep','yauto','ymin','ymax','ystep','ml','dec','mlb','mlc','op','lw','wh','qm','out','mean','nlab','pts','pcm','pcc','pp','pjw','pr','pop','pol'];
+const CTRL=['fst','fcol','fop','fpos','ftc','fbo','snom','nom','stol','tt','tlo','thi','scol','sop','slim','slab','snt','xm','colby','title','ylab','xlab','font','fs','tfs','W','H','bw','gg','leg','grid','sep','yauto','ymin','ymax','ystep','ml','dec','mlb','mlc','op','lw','wh','qm','out','mean','nlab','pts','pcm','pcc','pp','pjw','pr','pop','pol'];
 function getCfg(){const c={};CTRL.forEach(k=>{const e=$(k);c[k]=e.type=='checkbox'?e.checked:(e.type=='number'?+e.value:e.value)});return c}
 function setCfg(c){CTRL.forEach(k=>{if(c[k]===undefined)return;const e=$(k);if(e.type=='checkbox')e.checked=c[k];else e.value=c[k]})}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -226,9 +234,9 @@ function buildBoxes(){
     d.innerHTML=`<span class="h">⋮⋮</span><input type="checkbox" ${b.show?'checked':''} title="Show">`+
       `<span style="display:inline-block;width:12px;height:12px;background:${s.color};border:1px solid #0003"></span>`+
       `<select title="Colour / legend entry">${S.series.map(x=>`<option value="${esc(x.key)}" ${x.key===b.s?'selected':''}>${esc(x.label)}</option>`).join('')}</select>`+
-      `<input type="text" class="bl" title="Tick label under this box (| = line break)"><input type="text" class="g" list="glabels" title="Group (adjacent boxes with same group are packed together)"><span class="n">n=${b.vals.length}</span><button>▲</button><button>▼</button>`;
+      `<input type="text" class="fl" placeholder="flag" title="Flag / highlight name (empty = none)"><input type="text" class="bl" title="Tick label under this box (| = line break)"><input type="text" class="g" list="glabels" title="Group (adjacent boxes with same group are packed together)"><span class="n">n=${b.vals.length}</span><button>▲</button><button>▼</button>`;
     const cb=d.querySelector('input[type=checkbox]'),sel=d.querySelector('select'),tx=d.querySelector('.g'),[up,dn]=d.querySelectorAll('button');
-    const bl=d.querySelector('.bl');bl.value=b.lab??(b.s+'|'+b.g);bl.oninput=()=>{b.lab=bl.value;draw()};
+    const fl=d.querySelector('.fl');fl.value=b.flag||'';fl.oninput=()=>{b.flag=fl.value;draw()};const bl=d.querySelector('.bl');bl.value=b.lab??(b.s+'|'+b.g);bl.oninput=()=>{b.lab=bl.value;draw()};
     tx.value=b.g;
     cb.onchange=()=>{b.show=cb.checked;buildBoxes();draw()};
     sel.onchange=()=>{b.s=sel.value;buildBoxes();draw()};
@@ -296,16 +304,16 @@ function draw0(){
       if(c.slab){labs.push(`<text x="${ml+pw+6}" y="${Y(sp.hi)}" dominant-baseline="central" font-size="${fs*.8}" fill="${sc}">USL ${fmt(sp.hi)}</text>`,`<text x="${ml+pw+6}" y="${Y(sp.lo)}" dominant-baseline="central" font-size="${fs*.8}" fill="${sc}">LSL ${fmt(sp.lo)}</text>`)}}
     if(c.snom){o.push(`<line x1="${ml}" x2="${ml+pw}" y1="${Y(sp.n)}" y2="${Y(sp.n)}" stroke="${sc}" stroke-width="2"/>`);
       if(c.slab)labs.push(`<text x="${ml+pw+6}" y="${Y(sp.n)}" dominant-baseline="central" font-size="${fs*.8}" font-weight="bold" fill="${sc}">${esc(c.snt)} ${fmt(sp.n)}</text>`)}}
-  o.push(`<g clip-path="url(#cp)">`);
+  o.push(`<g clip-path="url(#cp)">`);const flagAt=o.length;
   let gx=ml;
   G.forEach((grp,gi)=>{
     const gw=(grp.bx.length+gap)*ss,x0=gx+gap*ss/2;
     if(c.sep&&gi>0)o.push(`<line x1="${gx}" x2="${gx}" y1="${mt}" y2="${mt+ph}" stroke="#bbb" stroke-dasharray="4 3"/>`);
     grp.bx.forEach((b,si)=>{
-      const r=b.st,col=(SC[b.s]||{color:'#888'}).color,cx=x0+ss*(si+.5),xl=cx-bw/2;
+      const r=b.st,col=(SC[b.s]||{color:'#888'}).color,cx=x0+ss*(si+.5),xl=cx-bw/2;b._cx=cx;
       o.push(`<line x1="${cx}" x2="${cx}" y1="${Y(r.hi)}" y2="${Y(r.q3)}" stroke="${col}" stroke-width="${lw}"/><line x1="${cx}" x2="${cx}" y1="${Y(r.q1)}" y2="${Y(r.lo)}" stroke="${col}" stroke-width="${lw}"/>`);
       o.push(`<line x1="${cx-bw/4}" x2="${cx+bw/4}" y1="${Y(r.hi)}" y2="${Y(r.hi)}" stroke="${col}" stroke-width="${lw}"/><line x1="${cx-bw/4}" x2="${cx+bw/4}" y1="${Y(r.lo)}" y2="${Y(r.lo)}" stroke="${col}" stroke-width="${lw}"/>`);
-      o.push(`<rect x="${xl}" y="${Y(r.q3)}" width="${bw}" height="${Math.max(0,Y(r.q1)-Y(r.q3))}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="${lw}"/>`);
+      o.push(`<rect x="${xl}" y="${Y(r.q3)}" width="${bw}" height="${Math.max(0,Y(r.q1)-Y(r.q3))}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="${c.fbo&&b.flag?lw*2.2:lw}"/>`);
       o.push(`<line x1="${xl}" x2="${xl+bw}" y1="${Y(r.med)}" y2="${Y(r.med)}" stroke="${col}" stroke-width="${lw*2}"/>`);
       const jw=bw*c.pjw/100;
       if(c.pts){let seed=0;for(const ch of b.id)seed=(seed*31+ch.charCodeAt(0))>>>0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
@@ -322,6 +330,15 @@ function draw0(){
     if(c.xm!=='box'){const y0=mt+ph+fs*1.2+(boxLines+(c.xm==='both'?0.4:0))*fs*1.25;gL(grp).forEach((ln,k)=>labs.push(`<text x="${gx+gw/2}" y="${y0+k*fs*1.25}" text-anchor="middle" fill="#111" ${c.xm==='both'?'font-weight="bold"':''}>${esc(ln)}</text>`))}
     gx+=gw;
   });
+  // flags: runs of adjacent boxes with same non-empty flag
+  const fr=[];B.forEach(b=>{const f=(b.flag||'').trim();if(!f)return;const L=fr[fr.length-1];if(L&&L.f===f&&L.last===B.indexOf(b)-1){L.bx.push(b);L.last++}else fr.push({f,bx:[b],last:B.indexOf(b)})});
+  const fo=[];fr.forEach(R=>{const x1=R.bx[0]._cx-ss/2+2,x2=R.bx[R.bx.length-1]._cx+ss/2-2,w=x2-x1;
+    if(c.fst==='shade'||c.fst==='both')fo.push(`<rect x="${x1}" y="${mt}" width="${w}" height="${ph}" fill="${c.fcol}" fill-opacity="${c.fop/100}"/>`);
+    if(c.fst==='outline'||c.fst==='both')fo.push(`<rect x="${x1}" y="${mt+1}" width="${w}" height="${ph-2}" fill="none" stroke="${c.fcol}" stroke-width="2" stroke-dasharray="7 4" rx="4"/>`);
+    const ty=c.fpos==='top'?mt+fs*1.1:Math.max(mt+fs*1.1,Math.min(...R.bx.map(b=>Y(Math.max(b.st.hi,...(c.out?b.st.out:[0])))))-fs*0.9);
+    const tw=R.f.length*fs*.58+12;
+    labs.push(`<rect x="${(x1+x2)/2-tw/2}" y="${ty-fs*.8}" width="${tw}" height="${fs*1.3}" rx="${fs*.3}" fill="#fff" fill-opacity=".85" stroke="${c.fcol}" stroke-width="1.5"/><text x="${(x1+x2)/2}" y="${ty-fs*.15}" text-anchor="middle" dominant-baseline="central" font-size="${fs*.85}" font-weight="bold" fill="${c.ftc}">${esc(R.f)}</text>`)});
+  o.splice(flagAt,0,...fo);
   o.push(`</g>`,...labs);
   const sw=(x,y,s)=>`<rect x="${x}" y="${y-fs*.4}" width="${fs*.9}" height="${fs*.8}" fill="${s.color}" fill-opacity="${Math.max(op,.5)}" stroke="${s.color}"/><text x="${x+fs*1.2}" y="${y}" dominant-baseline="central">${esc(s.label)}</text>`;
   if(c.leg==='top'){let x=ml;const y=(c.title?c.tfs+20:12)+fs/2+2;usedS.forEach(s=>{o.push(sw(x,y,s));x+=fs*2+s.label.length*fs*.6})}
@@ -344,7 +361,7 @@ $('png').onclick=()=>{const s=svgText(),c=getCfg(),k=3,img=new Image();img.onloa
 $('csv').onclick=()=>{let t='x_label,colour,n,lower_whisker,Q1,median,Q3,upper_whisker,mean,outliers\n';
   (window._B||[]).forEach(b=>{const r=b.st,s=(S.series.find(x=>x.key===b.s)||{label:b.s}).label;t+=[b.g,s,r.n,r.lo,r.q1.toFixed(3),r.med.toFixed(3),r.q3.toFixed(3),r.hi,r.mean.toFixed(3),r.out.join(' ')].map(v=>`"${v}"`).join(',')+'\n'});
   dl(new Blob([t],{type:'text/csv'}),'boxplot_stats.csv')};
-function project(){return {v:3,S:{series:S.series,boxes:S.boxes.map(({st,...b})=>b),nudge:S.nudge},cfg:getCfg(),raw:$('data').value}}
+function project(){return {v:3,S:{series:S.series,boxes:S.boxes.map(({st,_cx,...b})=>b),nudge:S.nudge},cfg:getCfg(),raw:$('data').value}}
 function save(){try{localStorage.setItem('bpstudio3',JSON.stringify(project()))}catch(e){}}
 function restore(p){$('data').value=p.raw||'';setCfg(p.cfg||{});S=p.S;S.boxes.forEach(b=>{if(b.lab==null)b.lab=b.s+'|'+b.g});S.nudge=S.nudge||{};buildLists();draw()}
 $('save').onclick=()=>dl(new Blob([JSON.stringify(project(),null,1)],{type:'application/json'}),'boxplot_project.json');
