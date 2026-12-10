@@ -4,41 +4,46 @@
 <style>
 :root{--bg:#f4f5f7;--pan:#fff;--ink:#1d2330;--mut:#6b7385;--ln:#dde1e8;--acc:#1f6fd1}
 *{box-sizing:border-box}body{margin:0;font:13px/1.4 Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;height:100vh}
-#side{width:360px;min-width:360px;overflow:auto;background:var(--pan);border-right:1px solid var(--ln);padding:10px 12px}
+#side{width:400px;min-width:400px;overflow:auto;background:var(--pan);border-right:1px solid var(--ln);padding:10px 12px}
 #main{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 h1{font-size:16px;margin:2px 0 8px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:14px 0 6px;border-top:1px solid var(--ln);padding-top:10px}
-textarea{width:100%;height:110px;font:11px monospace;border:1px solid var(--ln);border-radius:4px;padding:4px}
+textarea{width:100%;height:100px;font:11px monospace;border:1px solid var(--ln);border-radius:4px;padding:4px}
 label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 0}
 label span{flex:1}input[type=number]{width:72px}input[type=text]{width:150px}select{width:150px}
 input,select,button{font:inherit}button{border:1px solid var(--ln);background:#fafbfc;border-radius:4px;padding:3px 8px;cursor:pointer}
 button:hover{border-color:var(--acc)}.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
-.list{border:1px solid var(--ln);border-radius:4px}
-.item{display:flex;align-items:center;gap:4px;padding:3px 4px;border-bottom:1px solid var(--ln);background:#fff}
+.list{border:1px solid var(--ln);border-radius:4px;max-height:420px;overflow:auto}
+.item{display:flex;align-items:center;gap:4px;padding:2px 4px;border-bottom:1px solid var(--ln);background:#fff}
 .item:last-child{border-bottom:0}.item.drag{opacity:.4}.item.over{border-top:2px solid var(--acc)}
-.item .h{cursor:grab;color:var(--mut);padding:0 3px}.item input[type=text]{flex:1;width:auto}
+.item .h{cursor:grab;color:var(--mut);padding:0 3px;user-select:none}
 .item button{padding:0 5px}.item input[type=color]{width:28px;height:22px;padding:0;border:0}
+.item select{width:70px}.item .g{flex:1;width:auto;min-width:60px}.item .n{color:var(--mut);font-size:11px;width:34px;text-align:right}
+.item.off{background:#f3f3f3;opacity:.6}.item.newg{border-top:2px solid #999}
 .row{display:flex;gap:6px;flex-wrap:wrap}.hint{color:var(--mut);font-size:11px}
 #plotwrap{background:#fff;border:1px solid var(--ln);box-shadow:0 1px 4px rgba(0,0,0,.06)}
-#matrix{overflow-x:auto}#matrix table{border-collapse:collapse;font-size:11px}#matrix td,#matrix th{border:1px solid var(--ln);padding:2px 4px;text-align:center;white-space:nowrap}#matrix td:first-child{text-align:left;max-width:120px;overflow:hidden;text-overflow:ellipsis}#matrix th{max-width:60px;overflow:hidden;text-overflow:ellipsis}
-#msg{color:#b3261e;font-size:12px}
+#msg{font-size:12px;margin-top:4px}
 </style></head><body>
 <div id="side">
 <h1>Boxplot Studio</h1>
 <h2>Data</h2>
-<div class="hint">Copy from Excel (incl. header row) and paste here. Two layouts are recognised automatically:<br>
-<b>Matrix</b> – column A = label 1 (e.g. wafer), header row = label 2 (e.g. width), cells = values. Your raw measurement sheet works as is; a title row above the header is skipped.<br>
-<b>Long</b> – 3 columns: Label 1 | Label 2 | Value (one measurement per row).<br>Empty cells ignored. Use <i>Swap</i> to choose which label goes on the x-axis.</div>
+<div class="hint">Copy from Excel (incl. header row), paste, click <b>Load data</b>. Recognised automatically:<br>
+<b>Matrix</b> – column A = label 1 (e.g. wafer), header row = label 2 (e.g. width), cells = values. Your raw sheet works as is (title rows above the header are skipped, empty cells ignored).<br>
+<b>Long</b> – 3 columns: Label 1 | Label 2 | Value.<br>
+Every (label 1, label 2) pair becomes <b>one independent box</b>.</div>
 <textarea id="data"></textarea>
-<div class="row" style="margin-top:4px"><button class="pri" id="load">Load data</button><button id="transpose" title="Swap: groups become series and vice versa (long format needed)">Swap groups/series</button></div>
+<label><span>Colour boxes by</span><select id="colby"><option value="a">Label 1 (column A)</option><option value="b">Label 2 (header)</option></select></label>
+<div class="row"><button class="pri" id="load">Load data</button></div>
 <div id="msg"></div>
 
-<h2>Groups (x-axis order)</h2><div class="hint">Drag ⋮⋮ or use ▲▼. Edit label; use | for line break. Untick to hide.</div>
-<div id="glist" class="list"></div>
-<h2>Series (order inside group)</h2>
+<h2>Colours / legend</h2>
 <div id="slist" class="list"></div>
 
-<h2>Boxes shown (group × series)</h2><div class="hint">Tick exactly which boxes appear. Hidden boxes leave no gap.</div>
-<div id="matrix"></div><div class="row" style="margin-top:4px"><button onclick="allBoxes(1)">All on</button><button onclick="allBoxes(0)">All off</button></div>
+<h2>Boxes – placement</h2>
+<div class="hint">List order = left-to-right order on the plot. Consecutive boxes with the <b>same x-label</b> share one x-position group; type a new x-label to start a new group or join another one. Drag ⋮⋮ or use ▲▼. Use | in an x-label for a line break.</div>
+<div class="row" style="margin:4px 0"><button id="sortg">Sort by x-label</button><button id="sorts">Sort by colour</button><button id="allon">All on</button><button id="alloff">All off</button></div>
+<div id="blist" class="list"></div>
+<datalist id="glabels"></datalist>
+
 <h2>Text</h2>
 <label><span>Title</span><input type="text" id="title"></label>
 <label><span>Y-axis label</span><input type="text" id="ylab" value="R (Ω)"></label>
@@ -48,10 +53,10 @@ button:hover{border-color:var(--acc)}.pri{background:var(--acc);color:#fff;borde
 <label><span>Title size</span><input type="number" id="tfs" value="18" min="6" max="48"></label>
 
 <h2>Size &amp; layout</h2>
-<label><span>Width (px)</span><input type="number" id="W" value="1000" step="20"></label>
-<label><span>Height (px)</span><input type="number" id="H" value="520" step="20"></label>
-<label><span>Box width (% of slot)</span><input type="number" id="bw" value="40" min="5" max="100"></label>
-<label><span>Gap between groups (%)</span><input type="number" id="gg" value="18" min="0" max="80"></label>
+<label><span>Width (px)</span><input type="number" id="W" value="1100" step="20"></label>
+<label><span>Height (px)</span><input type="number" id="H" value="540" step="20"></label>
+<label><span>Box width (% of slot)</span><input type="number" id="bw" value="45" min="5" max="100"></label>
+<label><span>Gap between groups (box slots)</span><input type="number" id="gg" value="0.8" step="0.1" min="0" max="5"></label>
 <label><span>Legend</span><select id="leg"><option value="top">Top</option><option value="right">Right</option><option value="none">None</option></select></label>
 <label><span>Grid lines</span><input type="checkbox" id="grid" checked></label>
 <label><span>Group separators</span><input type="checkbox" id="sep"></label>
@@ -67,158 +72,163 @@ button:hover{border-color:var(--acc)}.pri{background:var(--acc);color:#fff;borde
 <label><span>Median decimals</span><input type="number" id="dec" value="1" min="0" max="4"></label>
 <label><span>Median label bold</span><input type="checkbox" id="mlb" checked></label>
 <label><span>Median label colour = box</span><input type="checkbox" id="mlc"></label>
-<label><span>Box fill opacity (%)</span><input type="number" id="op" value="35" min="0" max="100"></label>
+<label><span>Box fill opacity (%)</span><input type="number" id="op" value="30" min="0" max="100"></label>
 <label><span>Line width</span><input type="number" id="lw" value="1.5" step="0.5" min="0.5"></label>
 <label><span>Whiskers</span><select id="wh"><option value="iqr">1.5 × IQR</option><option value="mm">Min–max</option></select></label>
 <label><span>Quartiles</span><select id="qm"><option value="inc">Inclusive (Excel default)</option><option value="exc">Exclusive</option></select></label>
-<label><span>Show outliers</span><input type="checkbox" id="out" checked></label>
-<label><span>Show points cloud (jitter)</span><input type="checkbox" id="pts" checked></label>
+<label><span>Show outliers (hollow)</span><input type="checkbox" id="out" checked></label>
+<label><span>Show mean (×)</span><input type="checkbox" id="mean"></label>
+<label><span>Show n under box</span><input type="checkbox" id="nlab"></label>
+
+<h2>Points cloud (jitter)</h2>
+<label><span>Show points cloud</span><input type="checkbox" id="pts" checked></label>
+<label><span>Point colour</span><select id="pcm"><option value="box">Box colour</option><option value="black">Black</option><option value="grey">Grey</option><option value="custom">Custom →</option></select></label>
+<label><span>Custom colour</span><input type="color" id="pcc" value="#000000"></label>
 <label><span>Cloud position</span><select id="pp"><option value="over">On the box</option><option value="beside">Beside the box</option></select></label>
 <label><span>Cloud width (% of box)</span><input type="number" id="pjw" value="70" min="0" max="200"></label>
 <label><span>Point size</span><input type="number" id="pr" value="3" step="0.5" min="0.5"></label>
 <label><span>Point opacity (%)</span><input type="number" id="pop" value="60" min="5" max="100"></label>
 <label><span>Point outline</span><input type="checkbox" id="pol"></label>
-<label><span>Show mean (×)</span><input type="checkbox" id="mean"></label>
-<label><span>Show n under box</span><input type="checkbox" id="nlab"></label>
 
 <h2>Export</h2>
 <div class="row"><button class="pri" id="png">PNG (3×)</button><button id="svg">SVG</button><button id="csv">Stats CSV</button></div>
 <div class="row" style="margin-top:6px"><button id="save">Save project</button><button id="open">Open project</button><input type="file" id="file" accept=".json" hidden></div>
-<div class="hint" style="margin:8px 0 20px">Everything auto-saves in this browser. SVG can be ungrouped and edited further in PowerPoint (Insert → Pictures, then Convert to Shape).</div>
+<div class="hint" style="margin:8px 0 20px">Auto-saves in this browser. SVG can be ungrouped in PowerPoint (Convert to Shape).</div>
 </div>
-<div id="main"><div id="plotwrap"></div><div class="hint">Tip: click a median label on the plot to nudge it (↑/↓ keys move it, Esc to finish).</div></div>
+<div id="main"><div id="plotwrap"></div><div class="hint">Click a median label on the plot, then ↑/↓ to nudge it, Esc to finish.</div></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const PAL=['#1f5fa8','#4fa3e0','#e07b22','#2e9e5a','#a8329e','#8c564b','#d62728','#7f7f7f','#bcbd22','#17becf'];
-let S={groups:[],series:[],data:{},nudge:{},off:{}};
-const SAMPLE=`Geometry	IS1	IS2	IS3
-G1 (9.6 / 11.8 µm)	285.6	283.7	232.8
-G1 (9.6 / 11.8 µm)	316.5	282.5	247.9
-G1 (9.6 / 11.8 µm)	206.1	293.9	247.7
-G1 (9.6 / 11.8 µm)	306.3	304.3	256.7
-G1 (9.6 / 11.8 µm)	311.1	308.6	264.5
-G1 (9.6 / 11.8 µm)	317.3	317.5	265.9
-G1 (9.6 / 11.8 µm)	308.2	307.1	250.6
-G1 (9.6 / 11.8 µm)	307.5	299.7	251.8
-G1 (9.6 / 11.8 µm)	303.1	292.1	250.6
-G1 (9.6 / 11.8 µm)	311.4	307.9	263
-G1 (9.6 / 11.8 µm)	315.1	304.3	265.2
-G1 (9.6 / 11.8 µm)	313.1	305.9	260.1
-G1 (9.6 / 11.8 µm)	305.5	297.9	256.2
-G2 (10.4 / 12.3 µm)	263.6	262.2	223.3
-G2 (10.4 / 12.3 µm)	274.1	315.4	240.2
-G2 (10.4 / 12.3 µm)	280.5	272.6	238.5
-G2 (10.4 / 12.3 µm)	280.6	272.6	248.3
-G2 (10.4 / 12.3 µm)	288.3	288.6	254.1
-G2 (10.4 / 12.3 µm)	294.8	294.5	246.4
-G2 (10.4 / 12.3 µm)	284.2	282.6	240
-G2 (10.4 / 12.3 µm)	283.2	277.2	248.5
-G2 (10.4 / 12.3 µm)	280.3	278.1	247.8
-G2 (10.4 / 12.3 µm)	290.1	288.2	254.7
-G2 (10.4 / 12.3 µm)	289.5	295.1	253.3
-G2 (10.4 / 12.3 µm)	288.8	291.8	248.9
-G2 (10.4 / 12.3 µm)	281.1	281.1	247.3
-G3 (11.2 / 12.8 µm)	244.9	242.3	215
-G3 (11.2 / 12.8 µm)	256.3	248.8	226.3
-G3 (11.2 / 12.8 µm)	254.1	251.5	227.8
-G3 (11.2 / 12.8 µm)	264.2	265.1	237
-G3 (11.2 / 12.8 µm)	273.3	268.1	245
-G3 (11.2 / 12.8 µm)	274.3	274.2	245.8
-G3 (11.2 / 12.8 µm)	265.9	264.1	231.4
-G3 (11.2 / 12.8 µm)	264.5	261.1	237.7
-G3 (11.2 / 12.8 µm)	262.8	262.1	239.8
-G3 (11.2 / 12.8 µm)	269.8	269.1	245.8
-G3 (11.2 / 12.8 µm)	272.1	262.3	245.2
-G3 (11.2 / 12.8 µm)	269.5	270.1	243.7
-G3 (11.2 / 12.8 µm)	262.2	263.3	235.6
-G4 (12.0 / 13.3 µm)	230.2	228.9	206.7
-G4 (12.0 / 13.3 µm)	240.4	230.6	217
-G4 (12.0 / 13.3 µm)	240.3	239.1	216.7
-G4 (12.0 / 13.3 µm)	244.9	237.8	229
-G4 (12.0 / 13.3 µm)	255.9	247.2	232.8
-G4 (12.0 / 13.3 µm)	254.1	255.1	235.1
-G4 (12.0 / 13.3 µm)	247.8	246.1	220.8
-G4 (12.0 / 13.3 µm)	244.1	240.1	227.4
-G4 (12.0 / 13.3 µm)	249.4	238.4	228.1
-G4 (12.0 / 13.3 µm)	251.7	251.5	220.2
-G4 (12.0 / 13.3 µm)	254.8	255.5	233.8
-G4 (12.0 / 13.3 µm)	253.1	253.2	232.7
-G4 (12.0 / 13.3 µm)	244.2	247.3	227.2`;
-const CTRL=['title','ylab','xlab','font','fs','tfs','W','H','bw','gg','leg','grid','sep','yauto','ymin','ymax','ystep','ml','dec','mlb','mlc','op','lw','wh','qm','out','pts','pp','pjw','pr','pop','pol','mean','nlab'];
+let S={series:[],boxes:[],nudge:{}};
+const SAMPLE=`wafer	9.6	10.4	11.2	12.0	11.8	12.3	12.8	13.3
+IS1	285.6	263.6	244.9	230.2				
+IS1	316.5	274.1	256.3	240.4				
+IS1	206.1	280.5	254.1	240.3				
+IS1	306.3	280.6	264.2	244.9				
+IS1	311.1	288.3	273.3	255.9				
+IS1	317.3	294.8	274.3	254.1				
+IS1	308.2	284.2	265.9	247.8				
+IS1	307.5	283.2	264.5	244.1				
+IS1	303.1	280.3	262.8	249.4				
+IS1	311.4	290.1	269.8	251.7				
+IS1	315.1	289.5	272.1	254.8				
+IS1	313.1	288.8	269.5	253.1				
+IS1	305.5	281.1	262.2	244.2				
+IS2	283.7	262.2	242.3	228.9				
+IS2	282.5	315.4	248.8	230.6				
+IS2	293.9	272.6	251.5	239.1				
+IS2	304.3	272.6	265.1	237.8				
+IS2	308.6	288.6	268.1	247.2				
+IS2	317.5	294.5	274.2	255.1				
+IS2	307.1	282.6	264.1	246.1				
+IS2	299.7	277.2	261.1	240.1				
+IS2	292.1	278.1	262.1	238.4				
+IS2	307.9	288.2	269.1	251.5				
+IS2	304.3	295.1	262.3	255.5				
+IS2	305.9	291.8	270.1	253.2				
+IS2	297.9	281.1	263.3	247.3				
+IS3					232.8	223.3	215	206.7
+IS3					247.9	240.2	226.3	217
+IS3					247.7	238.5	227.8	216.7
+IS3					256.7	248.3	237	229
+IS3					264.5	254.1	245	232.8
+IS3					265.9	246.4	245.8	235.1
+IS3					250.6	240	231.4	220.8
+IS3					251.8	248.5	237.7	227.4
+IS3					250.6	247.8	239.8	228.1
+IS3					263	254.7	245.8	220.2
+IS3					265.2	253.3	245.2	233.8
+IS3					260.1	248.9	243.7	232.7
+IS3					256.2	247.3	235.6	227.2`;
+const CTRL=['colby','title','ylab','xlab','font','fs','tfs','W','H','bw','gg','leg','grid','sep','yauto','ymin','ymax','ystep','ml','dec','mlb','mlc','op','lw','wh','qm','out','mean','nlab','pts','pcm','pcc','pp','pjw','pr','pop','pol'];
 function getCfg(){const c={};CTRL.forEach(k=>{const e=$(k);c[k]=e.type=='checkbox'?e.checked:(e.type=='number'?+e.value:e.value)});return c}
 function setCfg(c){CTRL.forEach(k=>{if(c[k]===undefined)return;const e=$(k);if(e.type=='checkbox')e.checked=c[k];else e.value=c[k]})}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function msg(t,ok){$('msg').style.color=ok?'#2e7d32':'#b3261e';$('msg').textContent=t}
 
+// ---------- import ----------
 function parse(txt){
   let lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='');
+  if(!lines.length)throw 'Nothing pasted.';
   const sep=lines.some(l=>l.includes('\t'))?'\t':(lines[0].includes(';')?';':',');
   let rows=lines.map(l=>l.split(sep).map(x=>x.trim()));
-  // drop title rows above the header (fewer than 2 filled cells)
   while(rows.length&&rows[0].filter(x=>x!=='').length<2)rows.shift();
   if(rows.length<2)throw 'Need a header row and at least one data row.';
-  const num=v=>{if(v==='')return NaN;if(sep!==','&&/^-?\d+,\d+$/.test(v))v=v.replace(',','.');return /^-?[\d.]+([eE][-+]?\d+)?$/.test(v)?parseFloat(v):NaN};
-  const hdr=rows[0],body=rows.slice(1);
-  const gOrder=[],sOrder=[],data={};
-  const add=(g,sr,x)=>{if(!data[g]){data[g]={};gOrder.push(g)}if(!sOrder.includes(sr))sOrder.push(sr);(data[g][sr]=data[g][sr]||[]).push(x)};
-  // LONG layout: col A text, col B text, col C number
-  const isLong=body.filter(r=>r[0]&&r[1]&&isNaN(num(r[1]))&&!isNaN(num(r[2]||''))).length>body.length*0.8;
-  if(isLong){for(const r of body){const x=num(r[2]||'');if(r[0]&&r[1]&&!isNaN(x))add(r[0],r[1],x)};return {gOrder,series:sOrder,data,fmt:'long'}}
-  // MATRIX layout: col A = label 1, header = label 2
-  for(const r of body){const g=r[0];if(!g)continue;
-    for(let j=1;j<hdr.length;j++){if(!hdr[j])continue;const x=num(r[j]||'');if(!isNaN(x))add(g,hdr[j],x)}}
-  const series=hdr.slice(1).filter(h=>h&&sOrder.includes(h));
-  if(!gOrder.length)throw 'No numeric values found.';
-  return {gOrder,series,data,fmt:'matrix'};
+  const num=v=>{if(v==null||v==='')return NaN;if(sep!==','&&/^-?\d+,\d+$/.test(v))v=v.replace(',','.');return /^-?\d*\.?\d+([eE][-+]?\d+)?$/.test(v)?parseFloat(v):NaN};
+  const hdr=rows[0],body=rows.slice(1),cells=[];
+  const isLong=hdr.filter(x=>x).length===3&&body.filter(r=>r[0]&&r[1]&&!isNaN(num(r[2]))).length>=body.length*0.8&&body.some(r=>isNaN(num(r[1])));
+  if(isLong){for(const r of body){const x=num(r[2]);if(r[0]&&r[1]&&!isNaN(x))cells.push([r[0],r[1],x])}}
+  else for(const r of body){if(!r[0])continue;for(let j=1;j<hdr.length;j++){if(!hdr[j])continue;const x=num(r[j]);if(!isNaN(x))cells.push([r[0],hdr[j],x])}}
+  if(!cells.length)throw 'No numeric values found.';
+  return {cells,fmt:isLong?'long':'matrix'};
 }
-function loadData(keep){
+function loadData(){
   try{
-    const p=parse($('data').value);$('msg').style.color='#b3261e';
-    const oldG=Object.fromEntries(S.groups.map(g=>[g.key,g])),oldS=Object.fromEntries(S.series.map(s=>[s.key,s]));
-    const ord=(arr,old,mk)=>{const kept=keep?S[old].map(x=>x.key).filter(k=>arr.includes(k)):[];return [...kept,...arr.filter(k=>!kept.includes(k))]};
-    S.groups=ord(p.gOrder,'groups').map(k=>keep&&oldG[k]?oldG[k]:{key:k,label:k,show:true});
-    S.series=ord(p.series,'series').map((k,i)=>keep&&oldS[k]?oldS[k]:{key:k,label:k,color:PAL[i%PAL.length],show:true});
-    S.data=p.data;if(!keep)S.off={};$('msg').style.color='#2e7d32';$('msg').textContent=`Loaded (${p.fmt} layout): ${p.gOrder.length} groups × ${p.series.length} series.`;buildLists();draw();
-  }catch(e){$('msg').textContent=String(e)}
-}
-function swap(){ // groups <-> series
-  const nd={};S.groups.forEach(g=>S.series.forEach(s=>{const a=(S.data[g.key]||{})[s.key];if(a){(nd[s.key]=nd[s.key]||{})[g.key]=a}}));
-  const g=S.series.map(s=>({key:s.key,label:s.label,show:s.show}));
-  const s=S.groups.map((x,i)=>({key:x.key,label:x.label,color:PAL[i%PAL.length],show:x.show}));
-  const no={};Object.keys(S.off||{}).forEach(k=>{const[a,b]=k.split('¦');no[b+'¦'+a]=1});S.off=no;S.groups=g;S.series=s;S.data=nd;S.nudge={};buildLists();draw();
+    const {cells,fmt}=parse($('data').value),byA=$('colby').value==='a';
+    const map=new Map(),aOrd=[],bOrd=[];
+    for(const [a,b,x] of cells){if(!aOrd.includes(a))aOrd.push(a);if(!bOrd.includes(b))bOrd.push(b);const k=a+'¦'+b;if(!map.has(k))map.set(k,{a,b,vals:[]});map.get(k).vals.push(x)}
+    const sKeys=byA?aOrd:bOrd,gKeys=byA?bOrd:aOrd;
+    const old=Object.fromEntries(S.series.map(s=>[s.key,s]));
+    S.series=sKeys.map((k,i)=>old[k]||{key:k,label:k,color:PAL[i%PAL.length],show:true});
+    S.boxes=[];
+    gKeys.forEach(g=>sKeys.forEach(s=>{const m=map.get(byA?s+'¦'+g:g+'¦'+s);if(m)S.boxes.push({id:s+'¦'+g,s,g,vals:m.vals,show:true})}));
+    S.nudge={};
+    msg(`Loaded (${fmt} layout): ${S.boxes.length} boxes, ${S.series.length} colours, ${gKeys.length} x-labels.`,true);
+    buildLists();draw();
+  }catch(e){msg(String(e))}
 }
 
-// ---------- order lists ----------
-function buildList(el,arr,isSeries){
-  el.innerHTML='';
-  arr.forEach((it,i)=>{
-    const d=document.createElement('div');d.className='item';d.draggable=true;
-    d.innerHTML=`<span class="h">⋮⋮</span><input type="checkbox" ${it.show?'checked':''}>`+
-      (isSeries?`<input type="color" value="${it.color}">`:'')+
-      `<input type="text"><button>▲</button><button>▼</button>`;
-    const [cb]=d.querySelectorAll('input[type=checkbox]'),tx=d.querySelector('input[type=text]'),[up,dn]=d.querySelectorAll('button');
-    tx.value=it.label;
-    cb.onchange=()=>{it.show=cb.checked;draw()};tx.oninput=()=>{it.label=tx.value;buildMatrix();draw()};
-    if(isSeries){const col=d.querySelector('input[type=color]');col.oninput=()=>{it.color=col.value;draw()}}
-    const mv=j=>{if(j<0||j>=arr.length)return;arr.splice(j,0,arr.splice(i,1)[0]);buildLists();draw()};
+// ---------- side lists ----------
+function dragify(d,arr,i,rebuild){
+  d.draggable=true;
+  d.ondragstart=e=>{e.dataTransfer.setData('text',i);d.classList.add('drag')};
+  d.ondragend=()=>d.classList.remove('drag');
+  d.ondragover=e=>{e.preventDefault();d.classList.add('over')};
+  d.ondragleave=()=>d.classList.remove('over');
+  d.ondrop=e=>{e.preventDefault();d.classList.remove('over');const f=+e.dataTransfer.getData('text');if(f===i||isNaN(f))return;arr.splice(i,0,arr.splice(f,1)[0]);rebuild();draw()};
+  d.querySelectorAll('input,select').forEach(x=>{x.draggable=false;x.ondragstart=e=>e.preventDefault()});
+}
+function buildSeries(){
+  const el=$('slist');el.innerHTML='';
+  S.series.forEach((it,i)=>{
+    const d=document.createElement('div');d.className='item';
+    d.innerHTML=`<span class="h">⋮⋮</span><input type="color" value="${it.color}"><input type="text" class="g"><button>▲</button><button>▼</button>`;
+    const col=d.querySelector('input[type=color]'),tx=d.querySelector('.g'),[up,dn]=d.querySelectorAll('button');
+    tx.value=it.label;tx.title='Legend label';
+    col.oninput=()=>{it.color=col.value;buildBoxes();draw()};tx.oninput=()=>{it.label=tx.value;buildBoxes();draw()};
+    const mv=j=>{if(j<0||j>=S.series.length)return;S.series.splice(j,0,S.series.splice(i,1)[0]);buildLists();draw()};
     up.onclick=()=>mv(i-1);dn.onclick=()=>mv(i+1);
-    d.ondragstart=e=>{e.dataTransfer.setData('text',i);d.classList.add('drag')};
-    d.ondragend=()=>d.classList.remove('drag');
-    d.ondragover=e=>{e.preventDefault();d.classList.add('over')};
-    d.ondragleave=()=>d.classList.remove('over');
-    d.ondrop=e=>{e.preventDefault();const f=+e.dataTransfer.getData('text');if(f===i)return;arr.splice(i,0,arr.splice(f,1)[0]);buildLists();draw()};
-    tx.onmousedown=e=>e.stopPropagation();d.querySelectorAll('input').forEach(x=>x.draggable=false);
-    el.appendChild(d);
+    dragify(d,S.series,i,buildLists);el.appendChild(d);
   });
 }
-function buildMatrix(){
-  const el=$('matrix');let h='<table><tr><th></th>'+S.series.map(s=>`<th title="${esc(s.label)}">${esc(s.label)}</th>`).join('')+'</tr>';
-  S.groups.forEach(g=>{h+=`<tr><td>${esc(g.label)}</td>`+S.series.map(s=>{const k=g.key+'¦'+s.key,has=(S.data[g.key]||{})[s.key];
-    return `<td>${has?`<input type="checkbox" data-k="${esc(k)}" ${S.off[k]?'':'checked'}>`:'<span class="hint">–</span>'}</td>`}).join('')+'</tr>'});
-  el.innerHTML=h+'</table>';
-  el.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{if(cb.checked)delete S.off[cb.dataset.k];else S.off[cb.dataset.k]=1;draw()});
+function buildBoxes(){
+  const el=$('blist');el.innerHTML='';
+  const gl=[...new Set(S.boxes.map(b=>b.g))];$('glabels').innerHTML=gl.map(g=>`<option value="${esc(g)}">`).join('');
+  let prevG=null;
+  S.boxes.forEach((b,i)=>{
+    const s=S.series.find(x=>x.key===b.s)||{color:'#888',label:b.s};
+    const d=document.createElement('div');d.className='item'+(b.show?'':' off')+(b.show&&prevG!==null&&prevG!==b.g?' newg':'');
+    if(b.show)prevG=b.g;
+    d.innerHTML=`<span class="h">⋮⋮</span><input type="checkbox" ${b.show?'checked':''} title="Show">`+
+      `<span style="display:inline-block;width:12px;height:12px;background:${s.color};border:1px solid #0003"></span>`+
+      `<select title="Colour / legend entry">${S.series.map(x=>`<option value="${esc(x.key)}" ${x.key===b.s?'selected':''}>${esc(x.label)}</option>`).join('')}</select>`+
+      `<input type="text" class="g" list="glabels" title="x-label (group)"><span class="n">n=${b.vals.length}</span><button>▲</button><button>▼</button>`;
+    const cb=d.querySelector('input[type=checkbox]'),sel=d.querySelector('select'),tx=d.querySelector('.g'),[up,dn]=d.querySelectorAll('button');
+    tx.value=b.g;
+    cb.onchange=()=>{b.show=cb.checked;buildBoxes();draw()};
+    sel.onchange=()=>{b.s=sel.value;buildBoxes();draw()};
+    tx.oninput=()=>{b.g=tx.value;draw()};tx.onchange=()=>buildBoxes();
+    const mv=j=>{if(j<0||j>=S.boxes.length)return;S.boxes.splice(j,0,S.boxes.splice(i,1)[0]);buildBoxes();draw()};
+    up.onclick=()=>mv(i-1);dn.onclick=()=>mv(i+1);
+    dragify(d,S.boxes,i,buildBoxes);el.appendChild(d);
+  });
 }
-function allBoxes(v){S.off={};if(!v)S.groups.forEach(g=>S.series.forEach(s=>S.off[g.key+'¦'+s.key]=1));buildMatrix();draw()}
-function buildLists(){buildList($('glist'),S.groups,false);buildList($('slist'),S.series,true);buildMatrix()}
+function buildLists(){buildSeries();buildBoxes()}
+$('sortg').onclick=()=>{const go=[...new Set(S.boxes.map(b=>b.g))],so=S.series.map(s=>s.key);S.boxes.sort((x,y)=>go.indexOf(x.g)-go.indexOf(y.g)||so.indexOf(x.s)-so.indexOf(y.s));buildBoxes();draw()};
+$('sorts').onclick=()=>{const go=[...new Set(S.boxes.map(b=>b.g))],so=S.series.map(s=>s.key);S.boxes.sort((x,y)=>so.indexOf(x.s)-so.indexOf(y.s)||go.indexOf(x.g)-go.indexOf(y.g));buildBoxes();draw()};
+$('allon').onclick=()=>{S.boxes.forEach(b=>b.show=true);buildBoxes();draw()};
+$('alloff').onclick=()=>{S.boxes.forEach(b=>b.show=false);buildBoxes();draw()};
 
 // ---------- stats ----------
 function q(a,p,m){const n=a.length;if(n===1)return a[0];let pos=m==='exc'?(n+1)*p-1:(n-1)*p;pos=Math.max(0,Math.min(n-1,pos));const lo=Math.floor(pos),hi=Math.ceil(pos);return a[lo]+(a[hi]-a[lo])*(pos-lo)}
@@ -227,33 +237,31 @@ function stats(arr,c){
   let lo,hi;if(c.wh==='mm'){lo=a[0];hi=a[a.length-1]}else{const L=q1-1.5*iqr,U=q3+1.5*iqr;lo=a.find(x=>x>=L);hi=[...a].reverse().find(x=>x<=U)}
   return {a,q1,med,q3,lo,hi,mean:a.reduce((s,x)=>s+x,0)/a.length,n:a.length,out:a.filter(x=>x<lo||x>hi)}
 }
-function nice(min,max,step){
-  if(step>0)return step;const r=(max-min)/6,m=Math.pow(10,Math.floor(Math.log10(r)));const f=r/m;return (f<1.5?1:f<3?2:f<7?5:10)*m}
+function nice(min,max,step){if(step>0)return step;const r=(max-min)/6,m=Math.pow(10,Math.floor(Math.log10(r)));const f=r/m;return (f<1.5?1:f<3?2:f<7?5:10)*m}
 
 // ---------- draw ----------
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function draw(){try{draw0()}catch(e){$('msg').style.color='#b3261e';$('msg').textContent='Draw error: '+e}}
+function draw(){try{draw0()}catch(e){msg('Draw error: '+e)}}
 function draw0(){
   const c=getCfg();save();
-  const on=(g,s)=>g.show&&s.show&&!S.off[g.key+'¦'+s.key]&&((S.data[g.key]||{})[s.key]||[]).length;
-  const G=S.groups.filter(g=>S.series.some(s=>on(g,s))),SR=S.series.filter(s=>S.groups.some(g=>on(g,s)));
+  const B=S.boxes.filter(b=>b.show&&b.vals.length);
+  if(!B.length){$('plotwrap').innerHTML='<div style="padding:30px">No boxes shown.</div>';return}
+  const SC=Object.fromEntries(S.series.map(s=>[s.key,s]));
+  // groups = runs of consecutive equal x-labels
+  const G=[];B.forEach(b=>{b.st=stats(b.vals,c);if(G.length&&G[G.length-1].g===b.g)G[G.length-1].bx.push(b);else G.push({g:b.g,bx:[b]})});
+  const usedS=S.series.filter(s=>B.some(b=>b.s===s.key));
   const F=c.font,fs=c.fs,W=c.W,H=c.H;
-  const st={};let all=[];
-  G.forEach(g=>{st[g.key]={};SR.forEach(s=>{const a=(S.data[g.key]||{})[s.key];if(on(g,s)){const r=stats(a,c);st[g.key][s.key]=r;all.push(...(c.out||c.wh==='mm'?r.a:[r.lo,r.hi]))}})});
-  if(!all.length){$('plotwrap').innerHTML='<div style="padding:30px">No data to plot.</div>';return}
+  let all=[];B.forEach(b=>all.push(...(c.out||c.wh==='mm'||c.pts?b.st.a:[b.st.lo,b.st.hi])));
   let ymin=c.ymin,ymax=c.ymax;
   if(c.yauto){const mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn)*.08||1;ymin=mn-pad;ymax=mx+pad;const t=nice(ymin,ymax,0);ymin=Math.floor(ymin/t)*t;ymax=Math.ceil(ymax/t)*t}
   const step=nice(ymin,ymax,c.ystep);
-  const legW=c.leg==='right'?Math.max(...SR.map(s=>s.label.length))*fs*.6+50:0;
-  const maxLines=Math.max(1,...G.map(g=>g.label.split('|').length));
+  const legW=c.leg==='right'?Math.max(...usedS.map(s=>s.label.length))*fs*.6+50:0;
+  const maxLines=Math.max(1,...G.map(g=>g.g.split('|').length));
   const mt=(c.title?c.tfs+20:12)+(c.leg==='top'?fs+16:0),mb=fs*1.25*maxLines+16+(c.xlab?fs+12:0)+(c.nlab?fs:0),ml=fs*3.2+(c.ylab?fs+10:0),mr=20+legW;
   const pw=W-ml-mr,ph=H-mt-mb;
   const Y=v=>mt+ph*(1-(v-ymin)/(ymax-ymin));
-  let o=[];
+  const o=[],labs=[];
   o.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${F}" font-size="${fs}">`);
-  o.push(`<rect width="${W}" height="${H}" fill="#fff"/>`);
-  o.push(`<defs><clipPath id="cp"><rect x="${ml}" y="${mt}" width="${pw}" height="${ph}"/></clipPath></defs>`);
-  // grid + ticks
+  o.push(`<rect width="${W}" height="${H}" fill="#fff"/><defs><clipPath id="cp"><rect x="${ml}" y="${mt}" width="${pw}" height="${ph}"/></clipPath></defs>`);
   const dp=Math.max(0,-Math.floor(Math.log10(step)+1e-9));
   for(let v=Math.ceil(ymin/step-1e-9)*step;v<=ymax+1e-9;v+=step){const y=Y(v);
     if(c.grid)o.push(`<line x1="${ml}" x2="${ml+pw}" y1="${y}" y2="${y}" stroke="#e3e6eb"/>`);
@@ -262,64 +270,63 @@ function draw0(){
   if(c.title)o.push(`<text x="${ml+pw/2}" y="${c.tfs+6}" text-anchor="middle" font-size="${c.tfs}" font-weight="bold" fill="#111">${esc(c.title)}</text>`);
   if(c.ylab)o.push(`<text transform="translate(${fs+2},${mt+ph/2}) rotate(-90)" text-anchor="middle" fill="#111">${esc(c.ylab)}</text>`);
   if(c.xlab)o.push(`<text x="${ml+pw/2}" y="${H-8}" text-anchor="middle" fill="#111">${esc(c.xlab)}</text>`);
-  // boxes
-  const gapU=c.gg/25,nb=G.map(g=>SR.filter(s=>st[g.key][s.key]).length),tot=nb.reduce((a,b)=>a+b,0);
-  const ss=pw/(tot+G.length*gapU),bw=ss*c.bw/100,op=c.op/100,lw=c.lw;
-  o.push(`<g clip-path="url(#cp)">`);const labs=[];let gx=ml;
-  G.forEach((g,gi)=>{
-    const gw=nb[gi]*ss+gapU*ss,x0=gx+gapU*ss/2,gc=gx+gw/2;let si=-1;
-    if(c.sep&&gi>0)o.push(`<line x1="${gx}" x2="${gx}" y1="${mt}" y2="${mt+ph}" stroke="#ccc" stroke-dasharray="4 3"/>`);
-    SR.forEach(s=>{const r=st[g.key][s.key];if(!r)return;si++;
-      const cx=x0+ss*(si+.5),xl=cx-bw/2,col=s.color;
+  const gap=c.gg,ss=pw/(B.length+G.length*gap),bw=ss*c.bw/100,op=c.op/100,lw=c.lw;
+  o.push(`<g clip-path="url(#cp)">`);
+  let gx=ml;
+  G.forEach((grp,gi)=>{
+    const gw=(grp.bx.length+gap)*ss,x0=gx+gap*ss/2;
+    if(c.sep&&gi>0)o.push(`<line x1="${gx}" x2="${gx}" y1="${mt}" y2="${mt+ph}" stroke="#bbb" stroke-dasharray="4 3"/>`);
+    grp.bx.forEach((b,si)=>{
+      const r=b.st,col=(SC[b.s]||{color:'#888'}).color,cx=x0+ss*(si+.5),xl=cx-bw/2;
       o.push(`<line x1="${cx}" x2="${cx}" y1="${Y(r.hi)}" y2="${Y(r.q3)}" stroke="${col}" stroke-width="${lw}"/><line x1="${cx}" x2="${cx}" y1="${Y(r.q1)}" y2="${Y(r.lo)}" stroke="${col}" stroke-width="${lw}"/>`);
       o.push(`<line x1="${cx-bw/4}" x2="${cx+bw/4}" y1="${Y(r.hi)}" y2="${Y(r.hi)}" stroke="${col}" stroke-width="${lw}"/><line x1="${cx-bw/4}" x2="${cx+bw/4}" y1="${Y(r.lo)}" y2="${Y(r.lo)}" stroke="${col}" stroke-width="${lw}"/>`);
       o.push(`<rect x="${xl}" y="${Y(r.q3)}" width="${bw}" height="${Math.max(0,Y(r.q1)-Y(r.q3))}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="${lw}"/>`);
       o.push(`<line x1="${xl}" x2="${xl+bw}" y1="${Y(r.med)}" y2="${Y(r.med)}" stroke="${col}" stroke-width="${lw*2}"/>`);
-      if(c.pts){let seed=(gi*97+si*31+7)>>>0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-        const jw=bw*c.pjw/100,bx=c.pp==='beside'?xl-jw/2-3:cx;
-        r.a.forEach(v=>{if(c.out&&(v<r.lo||v>r.hi))return;o.push(`<circle cx="${bx+(rnd()-.5)*jw}" cy="${Y(v)}" r="${c.pr}" fill="${col}" fill-opacity="${c.pop/100}" ${c.pol?'stroke="#fff" stroke-width="0.6"':''}/>`)})}
-      if(c.out)r.out.forEach(v=>o.push(`<circle cx="${cx}" cy="${Y(v)}" r="${fs*.22}" fill="#fff" stroke="${col}" stroke-width="${lw}"/>`));
-      if(c.mean)o.push(`<text x="${cx}" y="${Y(r.mean)}" text-anchor="middle" dominant-baseline="central" fill="${col}" font-size="${fs}">×</text>`);
-      if(c.ml!=='none'){const id=g.key+'¦'+s.key,dy=S.nudge[id]||0,t=r.med.toFixed(c.dec);
-        let x,y,a;if(c.ml==='right'){x=xl+bw+4;y=Y(r.med);a='start'}else if(c.ml==='left'){x=xl-4-(c.pts&&c.pp==='beside'?bw*c.pjw/100+3:0);y=Y(r.med);a='end'}else{x=cx;y=Y(r.hi)-6;a='middle'}
-        labs.push(`<text class="ml" data-id="${esc(id)}" x="${x}" y="${y+dy}" text-anchor="${a}" ${c.ml==='top'?'':'dominant-baseline="central"'} font-size="${fs*.85}" ${c.mlb?'font-weight="bold"':''} fill="${c.mlc?col:'#111'}" style="cursor:pointer">${t}</text>`)}
+      const jw=bw*c.pjw/100;
+      if(c.pts){let seed=0;for(const ch of b.id)seed=(seed*31+ch.charCodeAt(0))>>>0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+        const pc=c.pcm==='box'?col:c.pcm==='black'?'#000':c.pcm==='grey'?'#666':c.pcc,bx=c.pp==='beside'?xl-jw/2-3:cx;
+        r.a.forEach(v=>{const isO=v<r.lo||v>r.hi;if(c.out&&isO)return;o.push(`<circle cx="${bx+(rnd()-.5)*jw}" cy="${Y(v)}" r="${c.pr}" fill="${pc}" fill-opacity="${c.pop/100}" ${c.pol?'stroke="#fff" stroke-width="0.6"':''}/>`)})}
+      if(c.out)r.out.forEach(v=>o.push(`<circle cx="${cx}" cy="${Y(v)}" r="${Math.max(c.pr,fs*.22)}" fill="#fff" stroke="${col}" stroke-width="${lw}"/>`));
+      if(c.mean)o.push(`<text x="${cx}" y="${Y(r.mean)}" text-anchor="middle" dominant-baseline="central" fill="${col}">×</text>`);
+      if(c.ml!=='none'){const dy=S.nudge[b.id]||0,t=r.med.toFixed(c.dec);let x,y,a;
+        if(c.ml==='right'){x=xl+bw+4;y=Y(r.med);a='start'}else if(c.ml==='left'){x=xl-4-(c.pts&&c.pp==='beside'?jw+3:0);y=Y(r.med);a='end'}else{x=cx;y=Y(r.hi)-6;a='middle'}
+        labs.push(`<text class="ml" data-id="${esc(b.id)}" x="${x}" y="${y+dy}" text-anchor="${a}" ${c.ml==='top'?'':'dominant-baseline="central"'} font-size="${fs*.85}" ${c.mlb?'font-weight="bold"':''} fill="${c.mlc?col:'#111'}" style="cursor:pointer">${t}</text>`)}
       if(c.nlab)labs.push(`<text x="${cx}" y="${mt+ph+fs*1.25*maxLines+fs+6}" text-anchor="middle" font-size="${fs*.75}" fill="#666">n=${r.n}</text>`);
     });
-    g.label.split('|').forEach((ln,k)=>labs.push(`<text x="${gc}" y="${mt+ph+fs*1.2+k*fs*1.25}" text-anchor="middle" fill="#111">${esc(ln)}</text>`));
+    grp.g.split('|').forEach((ln,k)=>labs.push(`<text x="${gx+gw/2}" y="${mt+ph+fs*1.2+k*fs*1.25}" text-anchor="middle" fill="#111">${esc(ln)}</text>`));
     gx+=gw;
   });
-  o.push(`</g>`);o.push(...labs);
-  // legend
-  if(c.leg==='top'){let x=ml;const y=(c.title?c.tfs+20:12)+fs/2+2;SR.forEach(s=>{o.push(`<rect x="${x}" y="${y-fs*.4}" width="${fs*.9}" height="${fs*.8}" fill="${s.color}" fill-opacity="${Math.max(op,.5)}" stroke="${s.color}"/><text x="${x+fs*1.2}" y="${y}" dominant-baseline="central">${esc(s.label)}</text>`);x+=fs*2+s.label.length*fs*.6})}
-  if(c.leg==='right'){const x=ml+pw+20;SR.forEach((s,i)=>{const y=mt+10+i*fs*1.6;o.push(`<rect x="${x}" y="${y-fs*.4}" width="${fs*.9}" height="${fs*.8}" fill="${s.color}" fill-opacity="${Math.max(op,.5)}" stroke="${s.color}"/><text x="${x+fs*1.2}" y="${y}" dominant-baseline="central">${esc(s.label)}</text>`)})}
+  o.push(`</g>`,...labs);
+  const sw=(x,y,s)=>`<rect x="${x}" y="${y-fs*.4}" width="${fs*.9}" height="${fs*.8}" fill="${s.color}" fill-opacity="${Math.max(op,.5)}" stroke="${s.color}"/><text x="${x+fs*1.2}" y="${y}" dominant-baseline="central">${esc(s.label)}</text>`;
+  if(c.leg==='top'){let x=ml;const y=(c.title?c.tfs+20:12)+fs/2+2;usedS.forEach(s=>{o.push(sw(x,y,s));x+=fs*2+s.label.length*fs*.6})}
+  if(c.leg==='right'){const x=ml+pw+20;usedS.forEach((s,i)=>o.push(sw(x,mt+10+i*fs*1.6,s)))}
   o.push('</svg>');
   $('plotwrap').innerHTML=o.join('');
-  window._st={st,G,SR,c};
-  $('plotwrap').querySelectorAll('.ml').forEach(t=>t.onclick=()=>{sel=t.dataset.id;t.setAttribute('fill','#d11')});
+  $('plotwrap').querySelectorAll('.ml').forEach(t=>t.onclick=()=>{selL=t.dataset.id;t.setAttribute('fill','#d11')});
+  window._B=B;
 }
-let sel=null;
-document.addEventListener('keydown',e=>{if(!sel)return;if(e.key==='Escape'){sel=null;draw();return}
-  if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();S.nudge[sel]=(S.nudge[sel]||0)+(e.key==='ArrowUp'?-2:2);const s=sel;draw();sel=s;
+let selL=null;
+document.addEventListener('keydown',e=>{if(!selL||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='Escape'){selL=null;draw();return}
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();S.nudge[selL]=(S.nudge[selL]||0)+(e.key==='ArrowUp'?-2:2);const s=selL;draw();selL=s;
     const t=[...$('plotwrap').querySelectorAll('.ml')].find(x=>x.dataset.id===s);if(t)t.setAttribute('fill','#d11')}});
 
-// ---------- export ----------
-function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-function svgText(){sel=null;draw();return $('plotwrap').innerHTML}
+// ---------- export / persistence ----------
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function svgText(){selL=null;draw();return $('plotwrap').innerHTML}
 $('svg').onclick=()=>dl(new Blob([svgText()],{type:'image/svg+xml'}),'boxplot.svg');
 $('png').onclick=()=>{const s=svgText(),c=getCfg(),k=3,img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=c.W*k;cv.height=c.H*k;const x=cv.getContext('2d');x.scale(k,k);x.drawImage(img,0,0);cv.toBlob(b=>dl(b,'boxplot.png'))};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)};
-$('csv').onclick=()=>{const {st,G,SR}=window._st;let t='group,series,n,min_whisker,Q1,median,Q3,max_whisker,mean,outliers\n';
-  G.forEach(g=>SR.forEach(s=>{const r=st[g.key][s.key];if(r)t+=[g.label,s.label,r.n,r.lo,r.q1.toFixed(3),r.med.toFixed(3),r.q3.toFixed(3),r.hi,r.mean.toFixed(3),r.out.join(' ')].map(v=>`"${v}"`).join(',')+'\n'}));
+$('csv').onclick=()=>{let t='x_label,colour,n,lower_whisker,Q1,median,Q3,upper_whisker,mean,outliers\n';
+  (window._B||[]).forEach(b=>{const r=b.st,s=(S.series.find(x=>x.key===b.s)||{label:b.s}).label;t+=[b.g,s,r.n,r.lo,r.q1.toFixed(3),r.med.toFixed(3),r.q3.toFixed(3),r.hi,r.mean.toFixed(3),r.out.join(' ')].map(v=>`"${v}"`).join(',')+'\n'});
   dl(new Blob([t],{type:'text/csv'}),'boxplot_stats.csv')};
-function project(){return {S,cfg:getCfg(),raw:$('data').value}}
-function save(){try{localStorage.setItem('bpstudio2',JSON.stringify(project()))}catch(e){}}
-function restore(p){$('data').value=p.raw||'';setCfg(p.cfg||{});S=p.S;S.nudge=S.nudge||{};S.off=S.off||{};buildLists();draw()}
+function project(){return {v:3,S:{series:S.series,boxes:S.boxes.map(({st,...b})=>b),nudge:S.nudge},cfg:getCfg(),raw:$('data').value}}
+function save(){try{localStorage.setItem('bpstudio3',JSON.stringify(project()))}catch(e){}}
+function restore(p){$('data').value=p.raw||'';setCfg(p.cfg||{});S=p.S;S.nudge=S.nudge||{};buildLists();draw()}
 $('save').onclick=()=>dl(new Blob([JSON.stringify(project(),null,1)],{type:'application/json'}),'boxplot_project.json');
 $('open').onclick=()=>$('file').click();
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{restore(JSON.parse(t))}catch(x){$('msg').textContent='Bad project file'}})};
-$('load').onclick=()=>loadData(true);$('transpose').onclick=swap;
-CTRL.forEach(k=>{$(k).addEventListener('input',draw);$(k).addEventListener('change',draw)});
-
-// init
-let p=null;try{p=JSON.parse(localStorage.getItem('bpstudio2'))}catch(e){}
-if(p&&p.S&&p.S.groups.length)restore(p);else{$('data').value=SAMPLE;loadData(false)}
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const p=JSON.parse(t);if(p.v!==3)throw 0;restore(p)}catch(x){msg('Not a project file from this version.')}})};
+$('load').onclick=loadData;
+$('colby').onchange=loadData;
+CTRL.filter(k=>k!=='colby').forEach(k=>{$(k).addEventListener('input',draw);$(k).addEventListener('change',draw)});
+let p=null;try{p=JSON.parse(localStorage.getItem('bpstudio3'))}catch(e){}
+if(p&&p.S&&p.S.boxes&&p.S.boxes.length)restore(p);else{$('data').value=SAMPLE;$('colby').value='a';loadData()}
 </script></body></html>
