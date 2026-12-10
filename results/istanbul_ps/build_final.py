@@ -65,23 +65,29 @@ table(s, [["R(w) fit", "w", "Δ = R(ΔL) − R(w) at 217 µm", "u(Δ)", "En", ""
 text(s, 6.5, 4.4, 6.4, 1.9, [(f"A (IS1+IS2) = {AG['12']['Am']:.0f} · A (IS3) = {AG['3']['Am']:.0f} Ω·µm", {"size": 13, "bold": True, "space": 6}),
     ("One A: IS3 gap 8.6 Ω is real → 6IS0003 R_sh ≈ 3 % higher", {"size": 13, "space": 4}),
     ("Separate A: IS3 agrees; IS1+IS2 residual 3.4 Ω (1.4 %) = limit of the pure 1/w law", {"size": 13})])
-s = new("General formula R(w, ΔL)", "One constant c, obtained from each of the three fits and averaged")
-image(s, C + "eq_gen.png", 0.6, 1.75, w=4.6)
-image(s, C + "eq_c.png", 0.6, 3.15, w=5.6)
-image(s, C + "eq_final.png", 7.0, 1.9, w=5.6)
-image(s, C + "eq_190.png", 7.2, 3.45, w=4.0)
-table(s, [["R = 190 Ω", "w = 12.0 µm", "w = 12.8 µm"], ["ΔL", f"{190*12.0/E['c']:.1f} µm", f"{190*12.8/E['c']:.1f} µm"]], 7.2, 4.9, 5.4, [1.8, 1.8, 1.8], size=13)
-text(s, 7.2, 5.85, 5.6, 0.7, [("Valid for w 9.6–13.3 µm, ΔL 161–217 µm · ±2 %, field-to-field ±3 %", {"size": 12, "color": MUT})])
+c12 = AG["12"]["c"]; c3 = AG["3"]["c"]; u12 = AG["12"]["u_c"]; u3 = AG["3"]["u_c"]
+s = new("General formula R(w, ΔL)", "One law for both sweeps; the constant c_m (∝ sheet resistance) belongs to the mask / wafer")
+image(s, C + "eq_gen_m.png", 0.6, 1.75, w=4.8)
+text(s, 0.7, 3.25, 5.6, 0.4, [("Fitted per mask on all points (width + length sweeps):", {"size": 13, "color": MUT})])
+image(s, C + "eq_cm.png", 0.6, 3.7, w=4.9)
+table(s, [["Mask", "c_m (Ω)", "± (95 %)"], ["IS1 + IS2 (6IS0001/2)", f"{c12:.2f}", f"{2*u12:.2f}"], ["IS3 (6IS0003)", f"{c3:.2f}", f"{2*u3:.2f}"]],
+      0.7, 5.3, 5.2, [2.6, 1.3, 1.3], size=13)
+image(s, C + "eq_190m.png", 7.2, 1.85, w=4.0)
+table(s, [["R = 190 Ω", "ΔL"], ["w = 12.0 µm, IS1+IS2 mask", f"{190*12.0/c12:.1f} µm"], ["w = 12.8 µm, IS3 mask", f"{190*12.8/c3:.1f} µm"]], 7.2, 3.4, 5.4, [3.4, 2.0], size=13)
+text(s, 7.2, 4.75, 5.6, 1.8, [(f"IS3 vs IS1+IS2: +{100*(c3/c12-1):.1f} % (En = {AG['dc']['En']:.2f}, significant)", {"size": 13, "bold": True, "color": NAVY, "space": 6}),
+    ("Model shape: within ±1.5 % · new / unknown wafer: add ±3 % (wafer-to-wafer)", {"size": 12, "color": MUT, "space": 4}),
+    ("Valid for w 9.6–13.3 µm, ΔL 161–217 µm", {"size": 12, "color": MUT})])
 import numpy as np
-s = new("ΔL for R = 190 Ω across the width range", "From R(w, ΔL) = 13.86 · ΔL / w · 10 points, w = 9.6–13.3 µm")
-rows = [["w (µm)", "ΔL (µm)"]] + [[f"{wv:.2f}", f"{190*wv/E['c']:.1f}" + (" *" if 190*wv/E['c'] < 161 else "")] for wv in np.linspace(9.6, 13.3, 10)]
-table(s, rows, 0.6, 1.8, 4.4, [2.2, 2.2], size=13, row_h=0.4)
-image(s, C + "eq_190.png", 5.6, 2.0, w=4.4)
-text(s, 5.6, 3.6, 7.2, 1.2, [("* ΔL below 161 µm: shorter than the shortest measured structure (extrapolation in ΔL)", {"size": 13, "color": MUT})])
-bx = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(5.6), Inches(4.4), Inches(6.9), Inches(1.45))
+s = new("ΔL for R = 190 Ω across the width range", "From R = c_m · ΔL / w · c = 13.60 Ω (IS1+IS2 mask), 13.99 Ω (IS3 mask) · 10 points, w = 9.6–13.3 µm")
+fm = lambda v: f"{v:.1f}" + (" *" if v < 161 else "")
+rows = [["w (µm)", "ΔL, c = %.2f" % c12, "ΔL, c = %.2f" % c3]] + [[f"{wv:.2f}", fm(190*wv/c12), fm(190*wv/c3)] for wv in np.linspace(9.6, 13.3, 10)]
+table(s, rows, 0.5, 1.8, 5.0, [1.4, 1.8, 1.8], size=13, row_h=0.4)
+image(s, C + "eq_190m.png", 5.9, 2.0, w=4.0)
+text(s, 5.9, 3.5, 7.0, 0.9, [("* ΔL below 161 µm: shorter than the shortest measured structure (extrapolation in ΔL)", {"size": 13, "color": MUT})])
+bx = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(5.9), Inches(4.4), Inches(6.9), Inches(1.6))
 bx.fill.solid(); bx.fill.fore_color.rgb = RGBColor(0xFD, 0xED, 0xEC); bx.line.color.rgb = RGBColor(0xC0, 0x39, 0x2B); bx.line.width = Pt(2)
-text(s, 5.85, 4.55, 6.5, 1.3, [("Suggested correction (IS3 mask, w = 12.8 µm)", {"size": 15, "bold": True, "color": RGBColor(0xC0, 0x39, 0x2B), "space": 8}),
-    (f"w = 12.8 µm  →  ΔL = {190*12.8/E['c']:.1f} µm", {"size": 26, "bold": True, "space": 6}), ("current design: ΔL = 217 µm → 238 Ω measured", {"size": 13, "color": MUT})])
+text(s, 6.15, 4.55, 6.5, 1.4, [("Suggested correction (IS3 mask, w = 12.8 µm)", {"size": 15, "bold": True, "color": RGBColor(0xC0, 0x39, 0x2B), "space": 8}),
+    (f"w = 12.8 µm  →  ΔL = {190*12.8/c3:.1f} µm", {"size": 26, "bold": True, "space": 6}), ("current design: ΔL = 217 µm → 238 Ω measured · ±3 % on another wafer", {"size": 13, "color": MUT})])
 s = new("Conclusions", "Istanbul V1 phase shifters, 3 wafers")
 box(s, 0.6, 1.8, 12.2, 2.4, [("6IS0003 used a different mask (wider lines): the earlier discrepancy was geometric, not current-related", B),
     ("With actual widths: R ∝ 1/w (no width loss) and R ∝ ΔL/w on all wafers", B),
