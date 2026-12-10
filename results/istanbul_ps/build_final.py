@@ -64,10 +64,12 @@ rows = [["w (µm)", "ΔL, c = %.2f" % c12, "ΔL, c = %.2f" % c3]] + [[f"{wv:.2f}
 table(s, rows, 0.5, 1.8, 5.0, [1.4, 1.8, 1.8], size=13, row_h=0.4)
 image(s, C + "eq_190m.png", 5.9, 2.0, w=4.0)
 text(s, 5.9, 3.5, 7.0, 0.9, [("* ΔL below 161 µm: shorter than the shortest measured structure (extrapolation in ΔL)", {"size": 13, "color": MUT})])
-bx = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(5.9), Inches(4.4), Inches(6.9), Inches(1.6))
+bx = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(5.9), Inches(4.15), Inches(6.9), Inches(2.25))
 bx.fill.solid(); bx.fill.fore_color.rgb = RGBColor(0xFD, 0xED, 0xEC); bx.line.color.rgb = RGBColor(0xC0, 0x39, 0x2B); bx.line.width = Pt(2)
-text(s, 6.15, 4.55, 6.5, 1.4, [("Suggested correction (IS3 mask, w = 12.8 µm)", {"size": 15, "bold": True, "color": RGBColor(0xC0, 0x39, 0x2B), "space": 8}),
-    (f"w = 12.8 µm  →  ΔL = {190*12.8/c3:.1f} µm", {"size": 26, "bold": True, "space": 6}), ("current design: ΔL = 217 µm → 238 Ω measured · ±3 % on another wafer", {"size": 13, "color": MUT})])
+text(s, 6.15, 4.28, 6.5, 2.1, [("Suggested correction: IS3 mask, w = 12.8 µm", {"size": 15, "bold": True, "color": RGBColor(0xC0, 0x39, 0x2B), "space": 4}),
+    (f"c_m = {c3:.2f} Ω (6IS0003 fit only) · R_design = 190 / 0.9 = 211.1 Ω (thicker TiN)", {"size": 12, "space": 6}),
+    (f"ΔL = 211.1 × 12.8 / {c3:.2f} = {211.1111*12.8/c3:.1f} µm", {"size": 26, "bold": True, "space": 6}),
+    (f"without thickness correction: {190*12.8/c3:.1f} µm · current design: 217 µm → 238 Ω measured", {"size": 12, "color": MUT})])
 s = new("Conclusions", "Istanbul V1 phase shifters, 3 wafers")
 box(s, 0.6, 1.8, 12.2, 2.4, [("6IS0003 used a different mask (wider lines): the earlier discrepancy was geometric, not current-related", B),
     ("With actual widths: R ∝ 1/w (no width loss) and R ∝ ΔL/w on all wafers", B),
