@@ -47,8 +47,8 @@ AG = json.load(open(C + "agree.json"))
 s = new("Do the two fits agree? Statistical check", "Compare the gap between fits with its own uncertainty, not with the scatter of single measurements")
 text(s, 0.5, 1.7, 5.6, 0.4, [("1 · Lab variability (pooled over 16 geometries)", {"size": 15, "bold": True, "color": NAVY})])
 image(s, C + "eq_sp.png", 0.6, 2.1, w=3.4)
-text(s, 0.6, 3.4, 5.4, 0.8, [(f"s_p = {AG['sp']:.1f} Ω ({100*AG['sp_rel']:.1f} %) · scatter of one single measurement", {"size": 13}),
-    ("too large a yardstick: each fit averages 50–150 points", {"size": 12, "color": MUT})])
+text(s, 0.6, 3.4, 5.6, 0.9, [(f"s_p = {AG['sp']:.1f} Ω ({100*AG['sp_rel']:.1f} %): spread of one single measurement", {"size": 13, "space": 4}),
+    ("A fit averages 50–150 measurements → its uncertainty is only ≈ 1–2 Ω. The gap between fits is judged against that, not against s_p.", {"size": 12, "color": MUT})])
 text(s, 0.5, 4.3, 5.6, 0.4, [("2 · Test: normalised error, k = 2 (≈ 95 %)", {"size": 15, "bold": True, "color": NAVY})])
 image(s, C + "eq_En.png", 0.6, 4.7, w=3.0)
 text(s, 0.6, 5.75, 5.6, 0.9, [("ISO 13528 / GUM · u(Δ) from bootstrap over fields", {"size": 12, "color": MUT}),
