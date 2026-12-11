@@ -295,6 +295,13 @@ driver -> [wire bonds] -> line (push-pull, 50 ohm differential source).
 * Line alone, same window start: identical to MZM Studio's own EO bandwidth (8 mm / 50 ohm 124.0 GHz,
   14 mm / 40 ohm 67.0 GHz, 18 mm / 70 ohm 46.5 GHz).
 
+### Standalone page
+
+`web/EO_BW_tuning.html`: the same window as a single HTML file (open it in any browser; offline, files stay in the
+browser). It carries the Lisboa 6LS0001 median lines and the MACOM driver; other .s2p / .s4p files can be loaded.
+The engine is a JavaScript port (`web/eo_bw_core.js`) checked against the Python one: `node web/check_core.js ref.json`
+(identical fits, bandwidths and levels on 32 cases). Rebuild after changes: `python web/build_eo_bw_html.py`.
+
 ## Adding a parameter
 
 Every knob lives in `parameters.py` as one `ParamSpec`. Add an entry and the

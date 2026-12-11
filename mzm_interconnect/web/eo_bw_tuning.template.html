@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EO BW tuning</title>
+<style>
+:root {
+  --bg: #12161d; --panel: #1a1f29; --card: #222936; --fg: #e6e9ef; --muted: #8f99aa; --line: #2e3646;
+  --accent: #4f9cf9; --acc2: #eb6834; --bad: #e2504a; --ref: #8a93a5; --entry: #10141a; --axes: #1e2430; --grid: #3a4356;
+}
+:root[data-theme="light"] {
+  --bg: #f3f5f8; --panel: #ffffff; --card: #f1f3f7; --fg: #1d2330; --muted: #5d6778; --line: #d8dde6;
+  --accent: #1f6fd6; --acc2: #d0561f; --bad: #c8322c; --ref: #7a8394; --entry: #ffffff; --axes: #fbfcfd; --grid: #cfd5df;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+  font: 13px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif; }
+#app { display: flex; height: 100vh; }
+#side { width: 430px; min-width: 360px; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; padding: 10px 12px 40px; }
+#main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+header .sub { color: var(--muted); font-size: 12px; flex: 1; }
+#plotwrap { flex: 1; position: relative; min-height: 320px; }
+#fig { position: absolute; inset: 0; width: 100%; height: 100%; }
+#readout { position: absolute; pointer-events: none; background: var(--card); border: 1px solid var(--line); padding: 4px 7px;
+  border-radius: 4px; font-size: 11px; display: none; white-space: pre; }
+#results { height: 190px; overflow: auto; margin: 0; padding: 8px 14px; background: var(--card); border-top: 1px solid var(--line);
+  font: 11.5px/1.4 Consolas, "SF Mono", monospace; white-space: pre; }
+#status { padding: 4px 14px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); background: var(--panel); }
+details { border: 1px solid var(--line); border-radius: 6px; margin: 8px 0; background: var(--panel); }
+summary { cursor: pointer; padding: 7px 10px; font-weight: 600; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+details > div { padding: 2px 10px 10px; }
+.row { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+.row label.l { width: 46%; color: var(--muted); }
+.row input[type=text], .row input[type=number], .row select { flex: 1; min-width: 0; background: var(--entry); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font: inherit; }
+.row input.sm { flex: 0 0 70px; }
+.note { color: var(--muted); font-size: 11.5px; margin: 4px 0; }
+.chk { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+button { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; font: inherit; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+input[type=range] { flex: 1; accent-color: var(--accent); }
+.val { width: 92px; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+progress { width: 100%; height: 6px; }
+@media (max-width: 900px) { #app { flex-direction: column; height: auto; } #side { width: 100%; } #plotwrap { height: 70vh; } }
+</style>
+</head>
+<body>
+<div id="app">
+<aside id="side">
+  <details open><summary>MZM line (electrode touchstone)</summary><div>
+    <div class="row"><label class="l">Line</label><select id="lineSel"></select></div>
+    <div class="row"><label class="l">Load a line (.s2p)</label><input type="file" id="lineFile" accept=".s2p,.S2P"></div>
+    <div class="row"><label class="l">Length in the touchstone (mm)</label><input type="number" id="Lmeas" value="8" step="0.1"></div>
+    <div class="note" id="lineInfo"></div>
+    <label class="chk"><input type="checkbox" id="matchNg" checked><span>Optical group index n<sub>g</sub> = n<sub>m</sub>(f) (no index mismatch)</span></label>
+    <div class="row"><label class="l">Fixed n<sub>g</sub> (when not matched)</label><input type="number" id="ng" value="2.27" step="0.01"></div>
+  </div></details>
+
+  <details open><summary>Structure</summary><div>
+    <label class="chk"><input type="radio" name="struct" value="line"> Line alone</label>
+    <label class="chk"><input type="radio" name="struct" value="drv" checked> Driver (+ wire bonds) + line</label>
+    <div class="row"><label class="l">Source R per line, line alone (Ω)</label><input type="number" id="Rs" value="50"></div>
+    <div class="note">Driver: 50 Ω differential source at its input (as measured); its outputs drive the two electrodes (push-pull), each terminated in RL.</div>
+    <div class="row"><label class="l">Driver</label><select id="drvSel"></select></div>
+    <div class="row"><label class="l">Load a driver (.s4p)</label><input type="file" id="drvFile" accept=".s4p,.S4P"></div>
+    <div class="row"><label class="l">Ports in P, in N, out P, out N</label><input type="text" id="drvPorts" placeholder="empty = detected"></div>
+    <div class="row"><label class="l">Driver data</label>
+      <label class="chk"><input type="radio" name="drvData" value="measured" checked> measured</label>
+      <label class="chk"><input type="radio" name="drvData" value="simulated"> simulated</label></div>
+    <label class="chk"><input type="checkbox" id="wb" checked> Wire bonds between driver and line</label>
+    <div class="row"><label class="l">Inductance per wire (pH)</label><input type="number" id="wbL" value="150"></div>
+    <div class="row"><label class="l">Resistance per wire (Ω)</label><input type="number" id="wbR" value="0" step="0.1"></div>
+    <label class="chk"><input type="checkbox" id="overlay" checked> Overlay the line alone (dashed) on the cascade curves</label>
+  </div></details>
+
+  <details open><summary>Normalisation, level, grid, mask</summary><div>
+    <label class="chk"><input type="radio" name="norm" value="plateau" checked> Plateau (one ripple period)</label>
+    <label class="chk"><input type="radio" name="norm" value="point"> Single frequency</label>
+    <div class="row"><label class="l">Normalisation frequency (GHz)</label><input type="number" id="fNorm" value="1" step="0.1"></div>
+    <div class="row"><label class="l">Bandwidth level (dB)</label><input type="number" id="level" value="-3" step="0.5"></div>
+    <div class="row"><label class="l">f max (GHz)</label><input type="number" id="fMax" value="200"></div>
+    <div class="row"><label class="l">Step (MHz)</label><input type="number" id="step" value="50"></div>
+    <div class="note" id="normInfo"></div>
+    <label class="chk"><input type="checkbox" id="maskOn" checked> Show and check the mask (normalised EO)</label>
+    <div class="row"><label class="l">Lower limit (GHz:dB, …)</label><input type="text" id="maskLo"></div>
+    <div class="row"><label class="l">Upper limit (GHz:dB, …)</label><input type="text" id="maskUp"></div>
+    <div class="btns"><button id="maskReset">Default mask</button></div>
+    <div class="note" id="maskInfo"></div>
+  </div></details>
+
+  <details open><summary>Predictor (live)</summary><div>
+    <div class="row"><label class="l">RL range (Ω)</label><input class="sm" type="number" id="RLmin" value="40"><input class="sm" type="number" id="RLmax" value="70"></div>
+    <div class="row"><label class="l">L range (mm)</label><input class="sm" type="number" id="Lmin" value="8"><input class="sm" type="number" id="Lmax" value="18"></div>
+    <div class="row"><label style="width:48px">RL</label><input type="range" id="RL" min="40" max="70" step="any" value="50"><span class="val" id="RLv"></span></div>
+    <div class="row"><label style="width:48px">L</label><input type="range" id="L" min="8" max="18" step="any" value="8"><span class="val" id="Lv"></span></div>
+    <div class="note">Click the map to jump to a geometry.</div>
+  </div></details>
+
+  <details open><summary>Optimiser</summary><div>
+    <div class="row"><label class="l">Objective</label><select id="objective"></select></div>
+    <div class="note">Maximise bandwidth: widest bandwidth (with n<sub>g</sub> = n<sub>m</sub> it tends to the shortest line: the efficiency gained with L is not counted). Longest line meeting a target: the most efficient electrode that still reaches the target. Maximise absolute EO at a frequency: largest modulation there, length and driver gain included (no normalisation).</div>
+    <div class="row"><label class="l">Bandwidth target (GHz)</label><input type="number" id="target" value="100"></div>
+    <div class="row"><label class="l">Frequency for absolute EO (GHz)</label><input type="number" id="fSpec" value="100"></div>
+    <div class="row"><label class="l">Grid steps RL (Ω), L (mm)</label><input class="sm" type="number" id="dRL" value="1" step="0.5"><input class="sm" type="number" id="dL" value="0.25" step="0.05"></div>
+    <label class="chk"><input type="checkbox" id="polish" checked> Polish the best grid point (Nelder–Mead / 1-D search)</label>
+    <label class="chk"><input type="checkbox" id="reqMask"> Accept only geometries inside the mask</label>
+    <div class="btns"><button class="primary" id="runOpt">Run grid + optimise</button><button id="goOpt">Go to optimum</button>
+      <button id="exportCsv">Export map (CSV)</button><button id="savePng">Save figure (PNG)</button></div>
+    <progress id="prog" value="0" max="1" style="display:none"></progress>
+  </div></details>
+  <div class="note">Same engine as MZM Studio (extract_line_fit, eo_transfer, bw_tuning), ported to JavaScript and checked
+    against it. Runs offline; files never leave the browser.</div>
+</aside>
+<section id="main">
+  <header><h1>EO BW tuning</h1><span class="sub">EO bandwidth versus termination RL and electrode length L: predictor and optimiser</span>
+    <button id="theme">Light theme</button></header>
+  <div id="plotwrap"><canvas id="fig"></canvas><div id="readout"></div></div>
+  <pre id="results"></pre>
+  <div id="status">Loading…</div>
+</section>
+</div>
+
+<script>/*__CORE__*/</script>
+<script type="text/plain" id="ts-d1" data-name="Lisboa_6LS0001_D1_median.s2p">/*__D1__*/</script>
+<script type="text/plain" id="ts-d2" data-name="Lisboa_6LS0001_D2_median.s2p">/*__D2__*/</script>
+<script type="text/plain" id="ts-macom" data-name="MAOM_25407_MaxGain_MaxPeaking_T90C.s4p">/*__MACOM__*/</script>
+<script>
+"use strict";
+const E = window.EOBW;
+const DEFAULT_MASK = /*__MASK__*/null;
+const $ = (id) => document.getElementById(id);
+const st = { lines: {}, drivers: {}, fits: {}, models: {}, opt: null, raf: 0, busy: false, mapRect: null, plots: [] };
+
+// ------------------------------------------------------------------ data sources
+function addSource(kind, label, text, name) {
+  const ts = E.parseTouchstone(text, name);
+  const bag = kind === "line" ? st.lines : st.drivers;
+  bag[label] = ts;
+  const sel = kind === "line" ? $("lineSel") : $("drvSel");
+  if (![...sel.options].some((o) => o.value === label)) sel.add(new Option(label, label));
+  sel.value = label;
+  return ts;
+}
+function embedded(id) { const el = $(id); return { text: el.textContent, name: el.dataset.name }; }
+const pts = (p) => p.map((q) => `${q[0]}:${q[1]}`).join(", ");
+function parsePts(txt) {
+  const out = txt.split(/[,;]/).map((s) => s.trim()).filter(Boolean).map((s) => s.split(":").map(Number));
+  if (out.length < 2 || out.some((p) => p.length !== 2 || p.some((v) => !isFinite(v))) || out.some((p, i) => i && p[0] <= out[i - 1][0]))
+    throw new Error("mask: at least two points, frequencies increasing (format GHz:dB, GHz:dB, ...)");
+  return out;
+}
+function getMask() {
+  const lo = parsePts($("maskLo").value), up = parsePts($("maskUp").value);
+  const same = JSON.stringify(lo) === JSON.stringify(DEFAULT_MASK.lower) && JSON.stringify(up) === JSON.stringify(DEFAULT_MASK.upper);
+  return { name: same ? DEFAULT_MASK.name : "custom mask (edited points)", lower: lo, upper: up };
+}
+
+// ------------------------------------------------------------------ settings and model
+const num = (id) => { const v = parseFloat($(id).value); if (!isFinite(v)) throw new Error(`invalid value: ${id}`); return v; };
+const radio = (name) => document.querySelector(`input[name=${name}]:checked`).value;
+function settings(driver) {
+  const lineTs = st.lines[$("lineSel").value], Lmeas = num("Lmeas");
+  const portsTxt = $("drvPorts").value.trim();
+  let ports = null;
+  if (portsTxt) { ports = portsTxt.split(/[,;\s]+/).filter(Boolean).map((v) => parseInt(v, 10) - 1); if (ports.length !== 4 || ports.some((v) => !(v >= 0 && v < 4))) throw new Error("driver ports: four numbers 1-4"); }
+  return { lineKey: $("lineSel").value, lineTs, L_meas_mm: Lmeas, match_ng: $("matchNg").checked, ng: num("ng"), Rs: num("Rs"),
+           use_driver: driver, drvKey: $("drvSel").value, drvTs: st.drivers[$("drvSel").value], drv_ports: ports,
+           drv_data: radio("drvData"), wb: $("wb").checked, wb_L_pH: num("wbL"), wb_R: num("wbR"), f_max: num("fMax"),
+           step_MHz: num("step"), norm: radio("norm"), f_norm: num("fNorm"), level: num("level") };
+}
+function getFit(s) {
+  const key = s.lineKey + "|" + s.L_meas_mm;
+  if (!st.fits[key]) st.fits[key] = E.extractLine(s.lineTs, s.L_meas_mm);
+  return st.fits[key];
+}
+function getModel(driver) {
+  const s = settings(driver);
+  s.fit = getFit(s);
+  const key = JSON.stringify(Object.assign({}, s, { lineTs: undefined, drvTs: undefined, fit: undefined }));
+  if (!st.models[key]) { if (Object.keys(st.models).length > 8) st.models = {}; st.models[key] = new E.Model(s); }
+  return st.models[key];
+}
+const cascade = () => radio("struct") === "drv";
+
+// ------------------------------------------------------------------ canvas drawing
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function niceTicks(lo, hi, n) {
+  const span = hi - lo, raw = span / Math.max(n, 1), mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) || 10 * mag;
+  const out = []; for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9 * step; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+function legendRows(ctx, items, width) {
+  ctx.font = "11px Segoe UI, system-ui, sans-serif";
+  const rows = [[]]; let x = 0;
+  for (const it of items) { const w = 30 + ctx.measureText(it.label).width + 16; if (x + w > width && rows[rows.length - 1].length) { rows.push([]); x = 0; } rows[rows.length - 1].push(Object.assign({ w }, it)); x += w; }
+  return rows;
+}
+function drawLegend(ctx, rows, x0, y0) {
+  ctx.font = "11px Segoe UI, system-ui, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+  rows.forEach((row, r) => {
+    let x = x0; const y = y0 + r * 16 + 8;
+    for (const it of row) {
+      ctx.save();
+      if (it.kind === "span") { ctx.globalAlpha = it.alpha || 0.3; ctx.fillStyle = it.color; ctx.fillRect(x, y - 5, 24, 10); }
+      else if (it.kind === "marker") { drawMarker(ctx, x + 12, y, it.marker, it.color); }
+      else { ctx.strokeStyle = it.color; ctx.lineWidth = it.width || 1.6; ctx.setLineDash(it.dash || []); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 24, y); ctx.stroke(); }
+      ctx.restore();
+      ctx.fillStyle = css("--fg"); ctx.fillText(it.label, x + 30, y); x += it.w;
+    }
+  });
+}
+function drawMarker(ctx, x, y, kind, color) {
+  ctx.save(); ctx.fillStyle = color; ctx.strokeStyle = "#000"; ctx.lineWidth = 1;
+  ctx.beginPath();
+  if (kind === "star") { for (let i = 0; i < 10; i++) { const r = i % 2 ? 4 : 9, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } ctx.closePath(); }
+  else ctx.arc(x, y, 5, 0, 2 * Math.PI);
+  ctx.fill(); ctx.stroke(); ctx.restore();
+}
+function axesFrame(ctx, r, xl, yl, xlabel, ylabel) {
+  const X = (v) => r.x + (v - xl[0]) / (xl[1] - xl[0]) * r.w, Y = (v) => r.y + r.h - (v - yl[0]) / (yl[1] - yl[0]) * r.h;
+  ctx.fillStyle = css("--axes"); ctx.fillRect(r.x, r.y, r.w, r.h);
+  ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1; ctx.font = "11px Segoe UI, system-ui, sans-serif"; ctx.fillStyle = css("--muted");
+  ctx.save(); ctx.globalAlpha = 0.45;
+  const xt = niceTicks(xl[0], xl[1], Math.max(3, Math.floor(r.w / 70))), yt = niceTicks(yl[0], yl[1], Math.max(3, Math.floor(r.h / 40)));
+  for (const v of xt) { ctx.beginPath(); ctx.moveTo(X(v), r.y); ctx.lineTo(X(v), r.y + r.h); ctx.stroke(); }
+  for (const v of yt) { ctx.beginPath(); ctx.moveTo(r.x, Y(v)); ctx.lineTo(r.x + r.w, Y(v)); ctx.stroke(); }
+  ctx.restore();
+  ctx.textAlign = "center"; ctx.textBaseline = "top"; for (const v of xt) ctx.fillText(String(v), X(v), r.y + r.h + 4);
+  ctx.textAlign = "right"; ctx.textBaseline = "middle"; for (const v of yt) ctx.fillText(String(v), r.x - 5, Y(v));
+  ctx.fillStyle = css("--fg"); ctx.textAlign = "center"; ctx.textBaseline = "top";
+  if (xlabel) ctx.fillText(xlabel, r.x + r.w / 2, r.y + r.h + 20);
+  if (ylabel) { ctx.save(); ctx.translate(r.x - 44, r.y + r.h / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = "bottom"; ctx.fillText(ylabel, 0, 0); ctx.restore(); }
+  ctx.strokeStyle = css("--grid"); ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+  return { X, Y };
+}
+function polyline(ctx, r, T, x, y, style) {
+  ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+  ctx.strokeStyle = style.color; ctx.lineWidth = style.width || 1.6; ctx.setLineDash(style.dash || []);
+  ctx.beginPath(); let pen = false;
+  for (let i = 0; i < x.length; i++) { if (!isFinite(y[i])) { pen = false; continue; } const px = T.X(x[i]), py = T.Y(y[i]); if (pen) ctx.lineTo(px, py); else { ctx.moveTo(px, py); pen = true; } }
+  ctx.stroke(); ctx.restore();
+}
+const VIRIDIS = [[68, 1, 84], [72, 40, 120], [62, 74, 137], [49, 104, 142], [38, 130, 142], [31, 158, 137], [53, 183, 121], [110, 206, 88], [181, 222, 43], [253, 231, 37]];
+function viridis(t) { t = Math.min(1, Math.max(0, t)) * (VIRIDIS.length - 1); const i = Math.min(Math.floor(t), VIRIDIS.length - 2), u = t - i; const c = VIRIDIS[i].map((v, k) => Math.round(v + (VIRIDIS[i + 1][k] - v) * u)); return `rgb(${c[0]},${c[1]},${c[2]})`; }
+function contourSegs(xs, ys, Z, lev) {           // marching squares on cell corners; returns segments in data units
+  const seg = [];
+  for (let i = 0; i < ys.length - 1; i++) for (let j = 0; j < xs.length - 1; j++) {
+    const c = [[xs[j], ys[i], Z[i][j]], [xs[j + 1], ys[i], Z[i][j + 1]], [xs[j + 1], ys[i + 1], Z[i + 1][j + 1]], [xs[j], ys[i + 1], Z[i + 1][j]]];
+    const p = [];
+    for (let e = 0; e < 4; e++) { const a = c[e], b = c[(e + 1) % 4]; if ((a[2] - lev) * (b[2] - lev) < 0) { const t = (lev - a[2]) / (b[2] - a[2]); p.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); } }
+    if (p.length === 2) seg.push(p); else if (p.length === 4) { seg.push([p[0], p[1]]); seg.push([p[2], p[3]]); }
+  }
+  return seg;
+}
+
+// ------------------------------------------------------------------ redraw
+function scheduleRedraw() { if (st.raf) cancelAnimationFrame(st.raf); st.raf = requestAnimationFrame(redraw); }
+function bwTxt(p) { return p.clipped ? `> ${p.bw.toFixed(0)}` : p.bw.toFixed(1); }
+function redraw() {
+  st.raf = 0;
+  $("RLv").textContent = (+$("RL").value).toFixed(2) + " Ω"; $("Lv").textContent = (+$("L").value).toFixed(3) + " mm";
+  let ml, mc, mask = null;
+  try {
+    const firstTime = !st.fits[$("lineSel").value + "|" + $("Lmeas").value];
+    if (firstTime && !st.extracting) { st.extracting = true; status("extracting the line parameters…"); setTimeout(() => { try { settings(false); getFit(Object.assign(settings(false))); } catch (e) {} st.extracting = false; scheduleRedraw(); }, 30); return; }
+    ml = getModel(false); mc = cascade() ? getModel(true) : null;
+  } catch (e) { status("error: " + e.message); return; }
+  try { mask = getMask(); $("maskInfo").textContent = `Mask: ${mask.name}. Applied to the normalised response: the verdict depends on the normalisation.`; }
+  catch (e) { $("maskInfo").textContent = e.message; }
+  const RL = +$("RL").value, L = +$("L").value, m = mc || ml;
+  const p = m.point(RL, L), pl = mc ? ml.point(RL, L) : null;
+  st.cur = { p, pl, m, ml, mask };
+  $("lineInfo").textContent = `${ml.s.lineTs.name}: data ${E.fmtG(ml.f_floor)}-${E.fmtG(ml.f_data_top)} GHz; above ${E.fmtG(ml.f_data_top)} GHz the line is extrapolated from its fits.`;
+  $("normInfo").textContent = `Reference starts at ${E.fmtG(m.f_floor)} GHz (lowest recorded frequency of the ${mc ? "line and the driver" : "line"}).`;
+  drawFigure();
+  writeResults();
+  if (!st.busy) status("Move RL and L; press 'Run grid + optimise' for the map and the optimum");
+}
+function drawFigure() {
+  const cv = $("fig"), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = css("--bg"); ctx.fillRect(0, 0, W, H);
+  const { p, pl, m, ml, mask } = st.cur, showMask = $("maskOn").checked && mask;
+  const narrow = W < 760, hasMap = !!st.opt && st.opt.ok !== undefined;
+  const curvesW = hasMap && !narrow ? W * 0.58 : W, mapH = hasMap && narrow ? H * 0.42 : 0;
+  const ch = H - mapH;
+  const name = pl ? "cascade" : "line alone";
+  const mtxt = (q) => (showMask ? (E.maskMargin(q.f, q.nd, mask).worst >= 0 ? ", mask pass" : ", mask FAIL") : "");
+  // legend of the normalised plot (above it)
+  const items = [{ label: `${name}: BW ${bwTxt(p)} GHz${mtxt(p)}`, color: css("--accent") }];
+  if (pl && $("overlay").checked) items.push({ label: `line alone: BW ${bwTxt(pl)} GHz${mtxt(pl)}`, color: css("--ref"), dash: [6, 4], width: 1.3 });
+  const w = p.window;
+  items.push(w[1] > w[0] ? { label: "reference window", kind: "span", color: css("--acc2"), alpha: 0.35 } : { label: "reference point", kind: "marker", marker: "dot", color: css("--acc2") });
+  if (showMask) { items.push({ label: "mask, lower limit", color: css("--fg"), dash: [2, 3] }); items.push({ label: "mask, upper limit", color: css("--bad"), dash: [2, 3] }); }
+  const left = 62, right = 16;
+  const rows = legendRows(ctx, items, curvesW - left - right);
+  const titleH = 22, legH = rows.length * 16 + 6;
+  const r1 = { x: left, y: titleH + legH, w: curvesW - left - right, h: (ch - titleH - legH - 40) * 0.55 - 20 };
+  const r2 = { x: left, y: r1.y + r1.h + 46, w: r1.w, h: (ch - titleH - legH - 40) * 0.45 - 36 };
+  ctx.fillStyle = css("--fg"); ctx.font = "12px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  ctx.fillText(`RL ${E.fmtG(p.RL)} Ω, L ${E.fmtG(p.L_mm)} mm, ${m.s.norm === "point" ? `single frequency at ${E.fmtG(w[0])} GHz` : `plateau ${E.fmtG(w[0])}-${w[1].toFixed(2)} GHz`}`, curvesW / 2, 4);
+  drawLegend(ctx, rows, left, titleH);
+  // normalised
+  const fEnd = p.f[p.f.length - 1], xl = [0, fEnd];
+  let ymin = Infinity, ymax = -Infinity;
+  for (let i = 0; i < p.f.length; i++) { if (p.f[i] <= Math.min(p.bw * 1.6, fEnd)) ymin = Math.min(ymin, p.nd[i]); ymax = Math.max(ymax, p.nd[i]); }
+  let top = Math.max(ymax + 1.5, 2); if (showMask) top = Math.max(top, 8.5);
+  const yl1 = [Math.max(ymin - 1, -20), top];
+  const T1 = axesFrame(ctx, r1, xl, yl1, "", "EO response, normalised (dB)");
+  shade(ctx, r1, T1, ml.f_data_top, fEnd, css("--grid"), 0.22);
+  if (w[1] > w[0]) shade(ctx, r1, T1, w[0], w[1], css("--acc2"), 0.3);
+  hline(ctx, r1, T1, m.s.level, css("--fg"), 0.5);
+  if (!p.clipped) vline(ctx, r1, T1, p.bw, css("--accent"), 0.6);
+  if (showMask) for (const side of ["lower", "upper"]) polyline(ctx, r1, T1, mask[side].map((q) => q[0]), mask[side].map((q) => q[1]), { color: side === "lower" ? css("--fg") : css("--bad"), dash: [2, 3], width: 1.6 });
+  if (pl && $("overlay").checked) polyline(ctx, r1, T1, pl.f, pl.nd, { color: css("--ref"), dash: [6, 4], width: 1.3 });
+  polyline(ctx, r1, T1, p.f, p.nd, { color: css("--accent"), width: 1.7 });
+  if (!(w[1] > w[0])) drawMarker(ctx, T1.X(w[0]), T1.Y(0), "dot", css("--acc2"));
+  // absolute
+  let amin = Infinity, amax = -Infinity;
+  const all = [p].concat(pl && $("overlay").checked ? [pl] : []);
+  for (const q of all) for (const v of q.abs) { if (isFinite(v)) { amin = Math.min(amin, v); amax = Math.max(amax, v); } }
+  const pad = Math.max(1, 0.06 * (amax - amin)), yl2 = [Math.max(amin - pad, amax - 60), amax + pad];
+  const T2 = axesFrame(ctx, r2, xl, yl2, "Frequency (GHz)", "EO response, absolute (dB)");
+  shade(ctx, r2, T2, ml.f_data_top, fEnd, css("--grid"), 0.22);
+  if (pl && $("overlay").checked) polyline(ctx, r2, T2, pl.f, pl.abs, { color: css("--ref"), dash: [6, 4], width: 1.3 });
+  polyline(ctx, r2, T2, p.f, p.abs, { color: css("--accent"), width: 1.7 });
+  ctx.fillStyle = css("--muted"); ctx.font = "10.5px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+  ctx.fillText(" line extrapolated beyond its data", T2.X(ml.f_data_top), r2.y + r2.h - 3);
+  const absItems = [{ label: name, color: css("--accent") }].concat(pl && $("overlay").checked ? [{ label: "line alone", color: css("--ref"), dash: [6, 4], width: 1.3 }] : []);
+  // absolute legend in the gap above its plot, right-aligned: never on a curve
+  const ar = legendRows(ctx, absItems, r2.w), aw = ar[0].reduce((s, it) => s + it.w, 0);
+  drawLegend(ctx, ar, r2.x + r2.w - aw, r2.y - 18);
+  st.plots = [{ r: r1, T: T1, xl, yl: yl1, kind: "norm" }, { r: r2, T: T2, xl, yl: yl2, kind: "abs" }];
+  st.mapRect = null;
+  if (hasMap) drawMap(ctx, narrow ? { x: 70, y: ch + 30, w: W - 160, h: mapH - 80 } : { x: curvesW + 60, y: 70, w: W - curvesW - 150, h: H - 150 });
+}
+function shade(ctx, r, T, a, b, color, alpha) { if (b <= a) return; ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip(); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fillRect(T.X(a), r.y, T.X(b) - T.X(a), r.h); ctx.restore(); }
+function hline(ctx, r, T, v, color, alpha) { ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(r.x, T.Y(v)); ctx.lineTo(r.x + r.w, T.Y(v)); ctx.stroke(); ctx.restore(); }
+function vline(ctx, r, T, v, color, alpha) { ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(T.X(v), r.y); ctx.lineTo(T.X(v), r.y + r.h); ctx.stroke(); ctx.restore(); }
+function drawMap(ctx, r) {
+  const o = st.opt, kind = E.OBJECTIVES.indexOf(o.objective), Z = kind === 2 ? o.AB : o.BW;
+  const xs = o.RLs, ys = o.Ls, nx = xs.length, ny = ys.length;
+  let zmin = Infinity, zmax = -Infinity; for (const row of Z) for (const v of row) { zmin = Math.min(zmin, v); zmax = Math.max(zmax, v); }
+  if (zmax - zmin < 1e-9) zmax = zmin + 1;
+  const dx = nx > 1 ? xs[1] - xs[0] : 1, dy = ny > 1 ? ys[1] - ys[0] : 1;
+  const xl = [xs[0] - dx / 2, xs[nx - 1] + dx / 2], yl = [ys[0] - dy / 2, ys[ny - 1] + dy / 2];
+  const T = axesFrame(ctx, r, xl, yl, "RL (Ω)", "L (mm)");
+  for (let i = 0; i < ny; i++) for (let j = 0; j < nx; j++) {
+    ctx.fillStyle = viridis((Z[i][j] - zmin) / (zmax - zmin));
+    const x0 = T.X(xs[j] - dx / 2), x1 = T.X(xs[j] + dx / 2), y0 = T.Y(ys[i] + dy / 2), y1 = T.Y(ys[i] - dy / 2);
+    ctx.fillRect(Math.floor(x0), Math.floor(y0), Math.ceil(x1 - x0) + 1, Math.ceil(y1 - y0) + 1);
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+  const segs = (Zm, lev, color, width, alpha) => { ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); for (const sgm of contourSegs(xs, ys, Zm, lev)) { ctx.moveTo(T.X(sgm[0][0]), T.Y(sgm[0][1])); ctx.lineTo(T.X(sgm[1][0]), T.Y(sgm[1][1])); } ctx.stroke(); ctx.globalAlpha = 1; };
+  if (nx > 1 && ny > 1) {
+    for (const lev of niceTicks(zmin, zmax, 8)) if (lev > zmin && lev < zmax) segs(Z, lev, "#ffffff", 0.7, 0.55);
+    if (kind === 1) segs(o.BW, +$("target").value, css("--acc2"), 2, 1);
+    if (o.MK && $("maskOn").checked) {
+      ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 1;
+      for (let i = 0; i < ny; i++) for (let j = 0; j < nx; j++) if (o.MK[i][j] < 0) {
+        const x0 = T.X(xs[j] - dx / 2), x1 = T.X(xs[j] + dx / 2), y0 = T.Y(ys[i] + dy / 2), y1 = T.Y(ys[i] - dy / 2);
+        ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); ctx.beginPath();
+        for (let q = -40; q < 80; q += 7) { ctx.moveTo(x0 + q, y1); ctx.lineTo(x0 + q + 40, y1 - 40); } ctx.stroke(); ctx.restore();
+      }
+      segs(o.MK, 0, css("--bad"), 2, 1);
+    }
+  }
+  ctx.restore();
+  if (o.ok) drawMarker(ctx, T.X(o.best[0]), T.Y(o.best[1]), "star", css("--acc2"));
+  drawMarker(ctx, T.X(+$("RL").value), T.Y(+$("L").value), "dot", "#ffffff");
+  // colour bar
+  const cb = { x: r.x + r.w + 14, y: r.y, w: 12, h: r.h };
+  for (let k = 0; k < cb.h; k++) { ctx.fillStyle = viridis(1 - k / cb.h); ctx.fillRect(cb.x, cb.y + k, cb.w, 1.5); }
+  ctx.fillStyle = css("--muted"); ctx.font = "10.5px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  for (const v of niceTicks(zmin, zmax, 6)) ctx.fillText(String(v), cb.x + cb.w + 4, cb.y + cb.h - (v - zmin) / (zmax - zmin) * cb.h);
+  ctx.save(); ctx.translate(cb.x + cb.w + 44, cb.y + cb.h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillStyle = css("--fg");
+  ctx.fillText(kind === 2 ? `absolute EO at ${$("fSpec").value} GHz (dB)` : "EO bandwidth (GHz)", 0, 0); ctx.restore();
+  ctx.fillStyle = css("--fg"); ctx.font = "12px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+  ctx.fillText(o.objective, r.x + r.w / 2, r.y - 22);
+  ctx.fillStyle = css("--muted"); ctx.font = "11px Segoe UI, system-ui, sans-serif";
+  ctx.fillText(`${o.structure}, ${o.normTxt}`, r.x + r.w / 2, r.y - 6);
+  const li = [{ label: "optimum", kind: "marker", marker: "star", color: css("--acc2") }, { label: "sliders", kind: "marker", marker: "dot", color: "#ffffff" }];
+  if (o.MK && $("maskOn").checked) li.unshift({ label: "mask limit (hatched: outside)", color: css("--bad"), width: 2 });
+  if (kind === 1) li.unshift({ label: `${$("target").value} GHz contour`, color: css("--acc2"), width: 2 });
+  drawLegend(ctx, legendRows(ctx, li, r.w + 60), r.x, r.y + r.h + 38);
+  st.mapRect = { r, T, xl, yl };
+}
+
+// ------------------------------------------------------------------ results text
+function writeResults() {
+  const { p, pl, m, mask } = st.cur, fs = +$("fSpec").value, L = [];
+  L.push(`RL ${E.fmtG(p.RL)} ohm   L ${E.fmtG(p.L_mm)} mm   n_g ${m.s.match_ng ? "= n_m(f)" : m.s.ng}`);
+  L.push(`normalisation: ${m.s.norm === "point" ? "single frequency" : "plateau (one ripple period)"}, window ${E.fmtG(p.window[0])}-${p.window[1].toFixed(2)} GHz, reference ${p.ref.toFixed(2)} dB (absolute)`, "");
+  for (const [nm, q] of [[pl ? "cascade" : "line alone", p], ["line alone", pl]]) {
+    if (!q) continue;
+    let mn = Infinity, mx = -Infinity; for (let i = 0; i < q.f.length; i++) if (q.f[i] >= q.window[0] && q.f[i] <= q.window[1]) { mn = Math.min(mn, q.abs[i]); mx = Math.max(mx, q.abs[i]); }
+    const rip = mx > mn ? mx - mn : 0;
+    L.push(`${nm.padEnd(11)} BW ${q.clipped ? "> " : ""}${q.bw.toFixed(1).padStart(6)} GHz | absolute at reference ${q.ref.toFixed(2).padStart(6)} dB | at ${fs} GHz ${E.interp(fs, q.f, q.abs).toFixed(2).padStart(6)} dB | ripple in window ${rip.toFixed(2)} dB p-p`);
+    if ($("maskOn").checked && mask) { const mm = E.maskMargin(q.f, q.nd, mask); L.push(`${"".padEnd(11)} mask: ` + (mm.worst >= 0 ? `pass, margin ${mm.worst.toFixed(2)} dB` : "FAIL: " + mm.viol.join("; "))); }
+  }
+  L.push("", ...m.notes);
+  const o = st.opt;
+  if (o) {
+    L.push("", `optimiser: ${o.objective} (${o.structure}, ${o.normTxt})`, `  grid ${o.RLs.length} x ${o.Ls.length} = ${o.RLs.length * o.Ls.length} geometries; ${o.message}; ${o.nEval} evaluations, ${o.seconds.toFixed(1)} s`);
+    if (o.MK) L.push(`  mask: ${o.MK.flat().filter((v) => v >= 0).length} of ${o.MK.flat().length} grid geometries inside` + (o.reqMask ? "; only those accepted" : ""));
+    if (o.ok) {
+      const bp = o.bestPoint;
+      L.push(`  best grid point  RL ${o.bestGrid[0].toFixed(2)} ohm, L ${o.bestGrid[1].toFixed(3)} mm`,
+             `  optimum          RL ${o.best[0].toFixed(2)} ohm, L ${o.best[1].toFixed(3)} mm: BW ${bp.clipped ? "> " : ""}${bp.bw.toFixed(1)} GHz, absolute at ${fs} GHz ${E.interp(fs, bp.f, bp.abs).toFixed(2)} dB`);
+      const edge = [];
+      if (Math.abs(o.best[0] - o.RLr[0]) < 1e-6 || Math.abs(o.best[0] - o.RLr[1]) < 1e-6) edge.push("RL");
+      if (Math.abs(o.best[1] - o.Lr[0]) < 1e-6 || Math.abs(o.best[1] - o.Lr[1]) < 1e-6) edge.push("L");
+      if (edge.length) L.push(`  NOTE: optimum on the range limit of ${edge.join(" and ")}: the optimum may lie outside the range`);
+    } else L.push("  " + o.message);
+  }
+  $("results").textContent = L.join("\n");
+}
+function status(t) { $("status").textContent = t; }
+
+// ------------------------------------------------------------------ optimiser (chunked so the page stays responsive)
+function runOptimiser() {
+  if (st.busy) return;
+  let m, args, mask = null;
+  try {
+    m = getModel(cascade());
+    if ($("maskOn").checked || $("reqMask").checked) mask = getMask();
+    args = { RLr: [num("RLmin"), num("RLmax")], Lr: [num("Lmin"), num("Lmax")], dRL: num("dRL"), dL: num("dL"), objective: $("objective").value,
+             target: num("target"), fSpec: num("fSpec"), polish: $("polish").checked, mask, requireMask: $("reqMask").checked };
+  } catch (e) { status("error: " + e.message); return; }
+  const { RLs, Ls } = E.gridRows(m, args.RLr, args.Lr, args.dRL, args.dL);
+  const BW = [], AB = [], MK = [], t0 = Date.now();
+  st.busy = true; $("prog").style.display = ""; $("prog").value = 0;
+  let i = 0;
+  const step = () => {
+    const tEnd = Date.now() + 40;
+    while (i < Ls.length && Date.now() < tEnd) { const r = E.evalRow(m, RLs, Ls[i], args.fSpec, mask); BW.push(r.bw); AB.push(r.ab); MK.push(r.mk); i++; }
+    $("prog").value = i / Ls.length; status(`grid ${Math.round(100 * i / Ls.length)} %`);
+    if (i < Ls.length) { setTimeout(step, 0); return; }
+    status("polishing…");
+    setTimeout(() => {
+      const r = E.polishAndPick(m, Object.assign({ RLs, Ls, BW, AB, MK }, args));
+      st.opt = Object.assign(r, { RLs, Ls, BW, AB, MK: mask ? MK : null, objective: args.objective, RLr: args.RLr, Lr: args.Lr,
+        reqMask: !!(args.requireMask && mask), seconds: (Date.now() - t0) / 1000, structure: cascade() ? "cascade" : "line alone",
+        normTxt: m.s.norm === "point" ? `normalised at ${E.fmtG(m.s.f_norm)} GHz` : "plateau" });
+      st.busy = false; $("prog").style.display = "none";
+      if (r.ok) setSliders(r.best[0], r.best[1]);
+      redraw();
+      status(`grid + optimise: done (${st.opt.seconds.toFixed(1)} s)`);
+    }, 0);
+  };
+  setTimeout(step, 0);
+}
+function setSliders(R, L) {
+  const rl = $("RL"), ll = $("L");
+  rl.min = Math.min(+rl.min, R); rl.max = Math.max(+rl.max, R); ll.min = Math.min(+ll.min, L); ll.max = Math.max(+ll.max, L);
+  rl.value = R; ll.value = L;
+}
+function setRanges() {
+  try { $("RL").min = num("RLmin"); $("RL").max = num("RLmax"); $("L").min = num("Lmin"); $("L").max = num("Lmax"); } catch (e) {}
+  scheduleRedraw();
+}
+function exportCsv() {
+  const o = st.opt; if (!o) { status("run the optimiser first"); return; }
+  const rows = [["RL_ohm", "L_mm", "BW_GHz", `abs_EO_at_${$("fSpec").value}GHz_dB`, "mask_margin_dB"].join(",")];
+  o.Ls.forEach((L, i) => o.RLs.forEach((R, j) => rows.push([R, L, o.BW[i][j].toFixed(3), o.AB[i][j].toFixed(3), o.MK ? o.MK[i][j].toFixed(3) : ""].join(","))));
+  download(new Blob([rows.join("\n")], { type: "text/csv" }), "eo_bw_map.csv");
+}
+function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+
+// ------------------------------------------------------------------ events
+function invalidate() { st.opt = null; scheduleRedraw(); }
+function init() {
+  E.OBJECTIVES.forEach((o) => $("objective").add(new Option(o, o)));
+  $("maskLo").value = pts(DEFAULT_MASK.lower); $("maskUp").value = pts(DEFAULT_MASK.upper);
+  const d2 = embedded("ts-d2"), d1 = embedded("ts-d1"), mc = embedded("ts-macom");
+  addSource("line", "Lisboa 6LS0001 D2 (median)", d2.text, d2.name);
+  addSource("line", "Lisboa 6LS0001 D1 (median)", d1.text, d1.name);
+  addSource("drv", "MACOM MAOM-25407 (max gain, max peaking, 90 °C)", mc.text, mc.name);
+  for (const [inp, kind] of [["lineFile", "line"], ["drvFile", "drv"]]) $(inp).addEventListener("change", (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    f.text().then((txt) => { try { addSource(kind, "file: " + f.name, txt, f.name); invalidate(); } catch (e) { status("file error: " + e.message); } });
+  });
+  const inval = ["lineSel", "Lmeas", "matchNg", "ng", "Rs", "drvSel", "drvPorts", "wb", "wbL", "wbR", "fNorm", "level", "fMax", "step", "maskLo", "maskUp"];
+  inval.forEach((id) => $(id).addEventListener("change", invalidate));
+  document.querySelectorAll("input[name=struct], input[name=drvData], input[name=norm]").forEach((el) => el.addEventListener("change", invalidate));
+  ["overlay", "maskOn", "objective", "target", "fSpec"].forEach((id) => $(id).addEventListener("change", scheduleRedraw));
+  ["RLmin", "RLmax", "Lmin", "Lmax"].forEach((id) => $(id).addEventListener("change", setRanges));
+  ["RL", "L"].forEach((id) => $(id).addEventListener("input", scheduleRedraw));
+  $("maskReset").onclick = () => { $("maskLo").value = pts(DEFAULT_MASK.lower); $("maskUp").value = pts(DEFAULT_MASK.upper); invalidate(); };
+  $("runOpt").onclick = runOptimiser;
+  $("goOpt").onclick = () => { if (st.opt && st.opt.ok) { setSliders(st.opt.best[0], st.opt.best[1]); scheduleRedraw(); } };
+  $("exportCsv").onclick = exportCsv;
+  $("savePng").onclick = () => $("fig").toBlob((b) => download(b, "eo_bw_tuning.png"));
+  $("theme").onclick = () => { const light = document.documentElement.dataset.theme !== "light"; document.documentElement.dataset.theme = light ? "light" : "dark"; $("theme").textContent = light ? "Dark theme" : "Light theme"; scheduleRedraw(); };
+  new ResizeObserver(scheduleRedraw).observe($("plotwrap"));
+  const cv = $("fig"), ro = $("readout");
+  cv.addEventListener("mousemove", (ev) => {
+    const b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+    ro.style.display = "none";
+    if (!st.cur) return;
+    for (const pl of st.plots) {
+      const r = pl.r; if (x < r.x || x > r.x + r.w || y < r.y || y > r.y + r.h) continue;
+      const f = pl.xl[0] + (x - r.x) / r.w * (pl.xl[1] - pl.xl[0]), key = pl.kind === "norm" ? "nd" : "abs";
+      let t = `f ${f.toFixed(1)} GHz\n${st.cur.pl ? "cascade" : "line alone"} ${E.interp(f, st.cur.p.f, st.cur.p[key]).toFixed(2)} dB`;
+      if (st.cur.pl && $("overlay").checked) t += `\nline alone ${E.interp(f, st.cur.pl.f, st.cur.pl[key]).toFixed(2)} dB`;
+      ro.textContent = t; ro.style.display = "block"; ro.style.left = (x + 14) + "px"; ro.style.top = (y + 10) + "px"; return;
+    }
+    const mr = st.mapRect;
+    if (mr && x >= mr.r.x && x <= mr.r.x + mr.r.w && y >= mr.r.y && y <= mr.r.y + mr.r.h) {
+      const o = st.opt, R = mr.xl[0] + (x - mr.r.x) / mr.r.w * (mr.xl[1] - mr.xl[0]), L = mr.yl[1] - (y - mr.r.y) / mr.r.h * (mr.yl[1] - mr.yl[0]);
+      const j = Math.min(o.RLs.length - 1, Math.max(0, Math.round((R - o.RLs[0]) / ((o.RLs[1] - o.RLs[0]) || 1))));
+      const i = Math.min(o.Ls.length - 1, Math.max(0, Math.round((L - o.Ls[0]) / ((o.Ls[1] - o.Ls[0]) || 1))));
+      let t = `RL ${o.RLs[j].toFixed(1)} Ω, L ${o.Ls[i].toFixed(2)} mm\nBW ${o.BW[i][j].toFixed(1)} GHz\nabsolute at ${$("fSpec").value} GHz ${o.AB[i][j].toFixed(2)} dB`;
+      if (o.MK) t += `\nmask margin ${o.MK[i][j].toFixed(2)} dB`;
+      ro.textContent = t; ro.style.display = "block"; ro.style.left = (x + 14) + "px"; ro.style.top = (y + 10) + "px";
+    }
+  });
+  cv.addEventListener("mouseleave", () => { ro.style.display = "none"; });
+  cv.addEventListener("click", (ev) => {
+    const mr = st.mapRect; if (!mr) return;
+    const b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+    if (x < mr.r.x || x > mr.r.x + mr.r.w || y < mr.r.y || y > mr.r.y + mr.r.h) return;
+    const R = mr.xl[0] + (x - mr.r.x) / mr.r.w * (mr.xl[1] - mr.xl[0]), L = mr.yl[1] - (y - mr.r.y) / mr.r.h * (mr.yl[1] - mr.yl[0]);
+    setSliders(Math.round(R * 2) / 2, Math.round(L * 20) / 20); scheduleRedraw();
+  });
+  setRanges();
+}
+init();
+</script>
+</body>
+</html>
