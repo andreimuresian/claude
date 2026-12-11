@@ -446,6 +446,7 @@ class MZMStudio(tk.Tk):
 
         ttk.Button(bar, text="Load session", command=self.action_load_session).pack(side="right", padx=3)
         ttk.Button(bar, text="Bend window", command=self.action_open_bend).pack(side="right", padx=3)
+        ttk.Button(bar, text="EO BW tuning", command=self.action_open_bwtune).pack(side="right", padx=3)
         ttk.Button(bar, text="RF chain", command=self.action_open_chain).pack(side="right", padx=3)
         ttk.Button(bar, text="Save session", command=self.action_save_session).pack(side="right", padx=3)
         ttk.Button(bar, text=("Light theme" if self.theme_name == "dark" else "Dark theme"),
@@ -518,6 +519,13 @@ class MZMStudio(tk.Tk):
             return
         from .gui_chain import ChainWindow
         self.chain_window = ChainWindow(self)
+
+    def action_open_bwtune(self):
+        """The EO BW tuning window (gui_bwtune.py): EO bandwidth versus RL and L, predictor and optimiser."""
+        if self._raise_window("bwtune_window"):
+            return
+        from .gui_bwtune import BWTuneWindow
+        self.bwtune_window = BWTuneWindow(self)
 
     def action_open_xtalk(self):
         """The Crosstalk window (gui_xtalk.py): two adjacent electrodes as one

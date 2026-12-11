@@ -275,6 +275,25 @@ The electrical NEXT and FEXT panel always shows the file itself. The setting
 cascade use. Tables above the file's top frequency hold the last values; the
 analysis band stops at the data.
 
+## EO BW tuning: bandwidth versus termination and length
+
+Header button **EO BW tuning** (`gui_bwtune.py`, engine `bw_tuning.py`). For any electrode touchstone (.s2p, measured
+or simulated): EO response and bandwidth versus termination RL and electrode length L, for the line alone or for
+driver -> [wire bonds] -> line (push-pull, 50 ohm differential source).
+
+* **Predictor:** RL and L sliders, live curves (normalised and absolute). Absolute = EO per volt of drive including
+  the driver gain and the length (phase grows with L); 0 dB = an electrode of the touchstone's length, matched,
+  driven by a matched source, at DC.
+* **Normalisation:** plateau (mean over one standing-wave period c/(2 n_m L), capped at 15 % of the bandwidth) or a
+  single frequency. Both start at the lowest frequency recorded in all touchstones involved (driver: 1 GHz).
+* **Optical index:** n_g = Re n_m(f) (no index mismatch) or a fixed value.
+* **Optimiser** (grid over the RL and L ranges, then a derivative-free polish): maximise bandwidth; longest line
+  meeting a bandwidth target; maximise absolute EO at a frequency. Works with either normalisation. The map
+  (bandwidth or absolute EO over RL, L) is drawn next to the curves; an optimum on a range limit is flagged.
+* Defaults: the Lisboa 6LS0001 median lines (`docs/measurements/Lisboa v0/average`) and the MACOM MAOM-25407 driver.
+* Line alone, same window start: identical to MZM Studio's own EO bandwidth (8 mm / 50 ohm 124.0 GHz,
+  14 mm / 40 ohm 67.0 GHz, 18 mm / 70 ohm 46.5 GHz).
+
 ## Adding a parameter
 
 Every knob lives in `parameters.py` as one `ParamSpec`. Add an entry and the
