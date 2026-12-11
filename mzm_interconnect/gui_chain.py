@@ -56,11 +56,60 @@ def _db(x):
     return 20 * np.log10(np.maximum(np.abs(x), 1e-300))
 
 
-def _new_slots():
+# Default files: the original network paths (company drives) first, then the copies in this repository
+# (docs/measurements/rf_chain_components), so the window opens with a complete chain on any machine.
+_REPO_FILES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "measurements",
+                           "rf_chain_components")
+_SSA = r"T:\LNOI_Product_Development\CDM128GB\Module Design\SmallSignalAnalysis\Components Touchstone files"
+_RENESAS = "U1_Ch3_1st_recomend_000_VCCin_3.3_170_VCCout_3.5_65_VGC_00_Pking_0_Tcom_0x232_T35C.s4p"
+DEFAULT_FILES = {
+    "cb": ([r"T:\Personal_Folders\Bernardi\CDM simualtion model\Electrical chain\U10-CH1A.s4p"], "U10-CH1A.s4p",
+           "1, 3, 2, 4", True, False),
+    "fpc": ([_SSA + r"\FPC\FLEX100.s4p"], "FLEX100.s4p", "1, 2, 4, 3", False, True),
+    "pkg": ([_SSA + r"\Kyocera\dB_SC2018-23-S008_condition1_HFSSDesign1.s16p"],
+            "dB_SC2018-23-S008_condition1_HFSSDesign1.s16p", "1, 2, 3, 4", False, True),
+    "drv": ([_SSA + "\\Renesas\\RG8G71474C\\AFR_01092024_TComp000\\" + _RENESAS], _RENESAS, "1, 3, 4, 2", True, True),
+    "mzm": ([r"S:\Compott\Testing\RF TEST PROBE\LISBONA\6LS0001\D1\0.s2p"], "Lisbon_6LS0001_D1_field0.s2p",
+            None, None, True),
+}
+# (network paths, repository copy, ports, smooth, included by default). The cable & board is loaded but not
+# included: the default cascade is the module (FPC to MZM), as in the original notebook.
+
+
+def _default_path(key):
+    net, repo, *_ = DEFAULT_FILES[key]
+    for q in net + [os.path.join(_REPO_FILES, repo)]:
+        try:
+            if os.path.isfile(q):
+                return q
+        except OSError:
+            pass
+    return ""
+
+
+def _new_slots(defaults=True):
+    s = _empty_slots()
+    if not defaults:
+        return s
+    for key, (_, _, ports, smooth, inc) in DEFAULT_FILES.items():
+        q = _default_path(key)
+        if not q:
+            continue
+        if key == "mzm":
+            s[key].update(s2p=q, include=inc)
+        else:
+            s[key].update(paths=[q], ports=ports, smooth=smooth, include=inc,
+                          info=f"default file: {q}")
+    for key in ("wb1", "wb2"):
+        s[key]["include"] = True
+    return s
+
+
+def _empty_slots():
     s = {}
     for key, _, kind, _ in SLOTS:
         if kind == "ts":
-            s[key] = dict(include=False, paths=[], ports="1, 2, 3, 4", smooth=(key == "cb"), info="")
+            s[key] = dict(include=False, paths=[], ports="1, 2, 3, 4", smooth=False, info="")
         elif kind == "wire":
             s[key] = dict(include=False, L_pH="150", R_ohm="0")
         else:
@@ -123,6 +172,8 @@ class ChainWindow(tk.Toplevel):
         row.pack(fill="x", pady=(6, 2))
         ttk.Button(row, text="Save chain", command=self.action_save).pack(side="left", padx=(4, 2))
         ttk.Button(row, text="Load chain", command=self.action_load).pack(side="left", padx=2)
+        ttk.Button(row, text="Default files", command=lambda: self._apply_slots(_new_slots(True))).pack(side="left", padx=2)
+        ttk.Button(row, text="Clear all", command=lambda: self._apply_slots(_new_slots(False))).pack(side="left", padx=2)
 
         # ---- ends and grid -----------------------------------------------------
         box = Collapsible(body, "Source, load and frequency grid", t, open_=False)
@@ -515,7 +566,7 @@ class ChainWindow(tk.Toplevel):
             d = json.load(fh)
         base = os.path.dirname(os.path.abspath(path))
         ab = lambda q: q if (not q or os.path.isabs(q)) else os.path.normpath(os.path.join(base, q))
-        slots = _new_slots()
+        slots = _new_slots(False)
         for k, v in d.get("slots", {}).items():
             if k in slots:
                 slots[k].update(v)
@@ -523,6 +574,17 @@ class ChainWindow(tk.Toplevel):
                     slots[k]["paths"] = [ab(q) for q in slots[k]["paths"]]
                 if "s2p" in slots[k]:
                     slots[k]["s2p"] = ab(slots[k]["s2p"])
+        self._apply_slots(slots)
+        for k, v in d.get("settings", {}).items():
+            if k == "mask_on":
+                self.mask_on.set(bool(v))
+            elif k in self.vars:
+                self.vars[k].set(v)
+        self._draw_diagram()
+        self.status.config(text=f"chain loaded from {path}")
+
+    def _apply_slots(self, slots):
+        """slots dict -> self.slots and the widgets."""
         self.slots = slots
         for key, _, kind, _ in SLOTS:
             s, v = slots[key], self.w[key]
@@ -535,13 +597,7 @@ class ChainWindow(tk.Toplevel):
             else:
                 for k in ("s2p", "L_meas_mm", "L_target_mm", "Rt_R", "ng"):
                     v[k].set(s[k])
-        for k, v in d.get("settings", {}).items():
-            if k == "mask_on":
-                self.mask_on.set(bool(v))
-            elif k in self.vars:
-                self.vars[k].set(v)
         self._draw_diagram()
-        self.status.config(text=f"chain loaded from {path}")
 
     # ------------------------------------------------------------------ compute
     def action_compute(self):
