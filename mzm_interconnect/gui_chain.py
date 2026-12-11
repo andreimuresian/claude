@@ -64,15 +64,15 @@ _SSA = r"T:\LNOI_Product_Development\CDM128GB\Module Design\SmallSignalAnalysis\
 _RENESAS = "U1_Ch3_1st_recomend_000_VCCin_3.3_170_VCCout_3.5_65_VGC_00_Pking_0_Tcom_0x232_T35C.s4p"
 DEFAULT_FILES = {
     "cb": ([r"T:\Personal_Folders\Bernardi\CDM simualtion model\Electrical chain\U10-CH1A.s4p"], "U10-CH1A.s4p",
-           "1, 3, 2, 4", True, False),
-    "fpc": ([_SSA + r"\FPC\FLEX100.s4p"], "FLEX100.s4p", "1, 2, 4, 3", False, True),
+           "1, 3, 2, 4", "measured", False),
+    "fpc": ([_SSA + r"\FPC\FLEX100.s4p"], "FLEX100.s4p", "1, 2, 4, 3", "simulated", True),
     "pkg": ([_SSA + r"\Kyocera\dB_SC2018-23-S008_condition1_HFSSDesign1.s16p"],
-            "dB_SC2018-23-S008_condition1_HFSSDesign1.s16p", "1, 2, 3, 4", False, True),
-    "drv": ([_SSA + "\\Renesas\\RG8G71474C\\AFR_01092024_TComp000\\" + _RENESAS], _RENESAS, "1, 3, 4, 2", True, True),
+            "dB_SC2018-23-S008_condition1_HFSSDesign1.s16p", "1, 2, 3, 4", "simulated", True),
+    "drv": ([_SSA + "\\Renesas\\RG8G71474C\\AFR_01092024_TComp000\\" + _RENESAS], _RENESAS, "1, 3, 4, 2", "measured", True),
     "mzm": ([r"S:\Compott\Testing\RF TEST PROBE\LISBONA\6LS0001\D1\0.s2p"], "Lisbon_6LS0001_D1_field0.s2p",
             None, None, True),
 }
-# (network paths, repository copy, ports, smooth, included by default). The cable & board is loaded but not
+# (network paths, repository copy, ports, data kind, included by default). The cable & board is loaded but not
 # included: the default cascade is the module (FPC to MZM), as in the original notebook.
 
 
@@ -91,15 +91,16 @@ def _new_slots(defaults=True):
     s = _empty_slots()
     if not defaults:
         return s
-    for key, (_, _, ports, smooth, inc) in DEFAULT_FILES.items():
+    for key, (_, _, ports, data, inc) in DEFAULT_FILES.items():
         q = _default_path(key)
         if not q:
             continue
         if key == "mzm":
             s[key].update(s2p=q, include=inc)
         else:
-            s[key].update(paths=[q], ports=ports, smooth=smooth, include=inc,
-                          info=f"default file: {q}")
+            s[key].update(paths=[q], ports=ports, data=data, include=inc,
+                          info=f"default file ({'repository copy' if q.startswith(_REPO_FILES) else 'network drive'}): "
+                               f"{os.path.basename(q)}")
     for key in ("wb1", "wb2"):
         s[key]["include"] = True
     return s
@@ -109,7 +110,7 @@ def _empty_slots():
     s = {}
     for key, _, kind, _ in SLOTS:
         if kind == "ts":
-            s[key] = dict(include=False, paths=[], ports="1, 2, 3, 4", smooth=False, info="")
+            s[key] = dict(include=False, paths=[], ports="1, 2, 3, 4", data="simulated", info="")
         elif kind == "wire":
             s[key] = dict(include=False, L_pH="150", R_ohm="0")
         else:
@@ -239,13 +240,14 @@ class ChainWindow(tk.Toplevel):
         row = ttk.Frame(box.body, style="Panel.TFrame")
         row.pack(fill="x", pady=2)
         ttk.Button(row, text="Compute", style="Accent.TButton", command=self.action_compute).pack(side="left", padx=(4, 2))
-        ttk.Button(row, text="Freeze", command=self.action_freeze).pack(side="left", padx=2)
-        ttk.Button(row, text="Clear frozen", command=self.action_clear_frozen).pack(side="left", padx=2)
+        ttk.Button(row, text="Keep for comparison", command=self.action_freeze).pack(side="left", padx=2)
+        ttk.Button(row, text="Clear comparison", command=self.action_clear_frozen).pack(side="left", padx=2)
         row = ttk.Frame(box.body, style="Panel.TFrame")
         row.pack(fill="x", pady=2)
         ttk.Button(row, text="Export touchstones", command=self.action_export_ts).pack(side="left", padx=(4, 2))
         ttk.Button(row, text="Export table (CSV)", command=self.action_export_csv).pack(side="left", padx=2)
-        muted(box.body, "Freeze keeps the current curves on the plot to compare with the next compute.")
+        muted(box.body, "Keep for comparison: the curves now on the plot stay there (dashed, labelled #1, #2...) "
+                        "while you change a block and compute again, e.g. one driver against another.")
 
         box = Collapsible(body, "Results", t)
         box.pack(fill="x", padx=4)
@@ -325,15 +327,26 @@ class ChainWindow(tk.Toplevel):
             e.pack(side="left", padx=2)
             e.bind("<FocusOut>", lambda ev: self._changed())
             ttk.Button(row, text="Detect", command=lambda k=key: self._detect(k)).pack(side="left", padx=2)
-            v["smooth"] = tk.BooleanVar(value=s["smooth"])
-            cb = ttk.Checkbutton(inner, text="Smooth (measured, noisy data)", variable=v["smooth"])
-            cb.pack(anchor="w")
-            self._Tooltip(cb, "Complex moving average over 0.3 GHz after removing the delay: keeps the first ~3 ns "
-                              "of the impulse response (causal), removes the measurement noise. Leave off for "
-                              "simulated files.", t)
+            v["data"] = tk.StringVar(value=s["data"])
+            row = ttk.Frame(inner, style="Panel.TFrame"); row.pack(fill="x", pady=1)
+            lab = ttk.Label(row, text="Data", style="Muted.TLabel", width=12)
+            lab.pack(side="left")
+            for val in ("simulated", "measured"):
+                ttk.Radiobutton(row, text=val, value=val, variable=v["data"]).pack(side="left", padx=4)
+            self._Tooltip(lab, "How the file is put on the common frequency grid:\n"
+                               "simulated (CST, HFSS, ADS: clean data): cubic spline interpolation, as in the "
+                               "original notebook.\n"
+                               "measured (VNA: noisy data): the pure delay is removed, the complex S-parameters are "
+                               "averaged over 0.3 GHz, then splined, and the delay is restored. Averaging in "
+                               "frequency keeps the first ~3 ns of the impulse response: causal, noise removed, "
+                               "magnitude and phase consistent. (The original notebook used a vector fit here; on "
+                               "these files it does not fit: see the README.)\n"
+                               "Suggested automatically from the file header (CST, HFSS, ADS / VNA software), or "
+                               "from the noise.", t)
             if key == "drv":
-                ttk.Label(inner, text="Several files = variants (e.g. gain / peaking settings), plotted together.",
-                          style="Muted.TLabel").pack(anchor="w")
+                ttk.Label(inner, text="Several files are plotted together (e.g. gain / peaking settings); each file "
+                                      "gets its own ports, detected from its data.",
+                          style="Muted.TLabel", wraplength=440, justify="left").pack(anchor="w")
             v["info"] = ttk.Label(inner, text=s["info"], style="Muted.TLabel", wraplength=440, justify="left")
             v["info"].pack(fill="x")
             self._wrapped.append(v["info"])
@@ -429,7 +442,9 @@ class ChainWindow(tk.Toplevel):
                 head += f"Using ports {', '.join(str(i + 1) for i in use)} of {n.nports}. "
             if pm:
                 v["ports"].set(", ".join(str(i + 1) for i in pm))
-            s["info"] = head + d["text"]
+            kind, why = C.data_kind(s["paths"][0])
+            v["data"].set(kind)
+            s["info"] = head + d["text"] + f" Data: {kind} ({why})."
         except Exception as exc:
             s["info"] = f"{type(exc).__name__}: {exc}"
         v["info"].config(text=s["info"])
@@ -446,7 +461,7 @@ class ChainWindow(tk.Toplevel):
             s, v = self.slots[key], self.w[key]
             s["include"] = bool(v["include"].get())
             if kind == "ts":
-                s["ports"], s["smooth"] = v["ports"].get(), bool(v["smooth"].get())
+                s["ports"], s["data"] = v["ports"].get(), v["data"].get()
             elif kind == "wire":
                 s["L_pH"], s["R_ohm"] = v["L_pH"].get(), v["R_ohm"].get()
             else:
@@ -472,8 +487,16 @@ class ChainWindow(tk.Toplevel):
                 if len(pm) != 4:
                     raise ValueError(f"{title}: give 4 ports (in P, in N, out P, out N)")
                 b = C.new_block("touchstone_pair", title)
-                b["params"].update(paths=list(s["paths"]), port_map=pm, model="smoothed" if s["smooth"] else "spline",
-                                   passive=(key != "drv"), sweep=True)
+                maps = None
+                if key == "drv" and len(s["paths"]) > 1:      # each driver file: its own detected ports
+                    maps = []
+                    for q in s["paths"]:
+                        d = C.detect_ports(C.read_touchstone(q)) if C.read_touchstone(q).nports == 4 else {"port_map": None}
+                        maps.append(d["port_map"] if (d.get("port_map") and d.get("active")) else pm)
+                nr, nc = (7, 8) if key == "cb" else (5, 7)      # poles of the original notebook
+                b["params"].update(paths=list(s["paths"]), port_map=pm, port_maps=maps,
+                                   model="smoothed" if s["data"] == "measured" else "spline",
+                                   n_poles_real=nr, n_poles_cmplx=nc, passive=(key != "drv"), sweep=True)
             elif kind == "wire":
                 b = C.new_block("bondwire", title)
                 b["params"].update(L_pH=float(s["L_pH"]), R_ohm=float(s["R_ohm"]))
@@ -590,7 +613,7 @@ class ChainWindow(tk.Toplevel):
             s, v = slots[key], self.w[key]
             v["include"].set(bool(s["include"]))
             if kind == "ts":
-                v["file"].set(self._files_text(s["paths"])); v["ports"].set(s["ports"]); v["smooth"].set(bool(s["smooth"]))
+                v["file"].set(self._files_text(s["paths"])); v["ports"].set(s["ports"]); v["data"].set(s["data"])
                 v["info"].config(text=s.get("info", ""))
             elif kind == "wire":
                 v["L_pH"].set(s["L_pH"]); v["R_ohm"].set(s["R_ohm"])

@@ -128,6 +128,35 @@ def detect_ports(ntw: rf.Network) -> dict:
                      f"= input, pair with port {pa + 1} = P (the data cannot tell). Change the ports if not.")
 
 
+SIM_KEYS = ("hfss", "cst", "ads", "sp1.sp", "sonnet", "momentum", "simulat", "ansys", "keysight ads", "awr", "emx")
+MEAS_KEYS = ("softplot", "vna", "pna", "zva", "anritsu", "agilent", "rohde", "measur", "keysight n5", "calibrat")
+
+
+def data_kind(path: str) -> tuple:
+    """Guess whether a touchstone is simulated or measured: first from its header comments (tool names), then from
+    its noise (relative fluctuation of the transmission around its 0.3 GHz average). Returns (kind, reason)."""
+    try:
+        with open(path, errors="ignore") as fh:
+            head = " ".join(l.lower() for _, l in zip(range(60), fh) if l.startswith("!"))
+    except OSError:
+        head = ""
+    for k in SIM_KEYS:
+        if k in head:
+            return "simulated", f"header mentions '{k}'"
+    for k in MEAS_KEYS:
+        if k in head:
+            return "measured", f"header mentions '{k}'"
+    n = read_touchstone(path)
+    s = n.s if n.nports <= 4 else reorder(n, [0, 1, 2, 3]).s
+    flat, _ = _delay_split(rf.Network(frequency=n.frequency, s=s, z0=50))
+    sm, npts = _smooth(flat, n.f, 0.3e9)
+    if npts < 3:
+        return "simulated", "frequency step too coarse to judge the noise: assumed simulated"
+    noise = _rel_err(flat, sm)
+    return ("measured", f"fluctuation {noise:.3f} around the 0.3 GHz average") if noise > 0.01 else \
+           ("simulated", f"smooth data (fluctuation {noise:.3f})")
+
+
 def max_phase_step(ntw: rf.Network) -> float:
     worst = 0.0
     for i in range(ntw.nports):
@@ -198,7 +227,8 @@ def touchstone_on_grid(ntw: rf.Network, grid: rf.Frequency, p: dict) -> tuple:
         err = _rel_err(ev(ntw.f), sm)
         win = float(p.get("smooth_window_GHz", 0.3)) * 1e9
         peak = np.max(np.abs(vf.residues), axis=0) / np.abs(np.real(vf.poles))
-        narrow = int(np.sum((np.abs(np.real(vf.poles)) / (2 * np.pi) < win / 2) & (peak > 0.01 * np.abs(sm).max())))
+        width = max(win / 2, 2 * float(np.median(np.diff(ntw.f))))     # narrower than this: not supported by the data
+        narrow = int(np.sum((np.abs(np.real(vf.poles)) / (2 * np.pi) < width) & (peak > 0.01 * np.abs(sm).max())))
         if not narrow and err <= float(p.get("max_fit_error", 0.05)):
             return (rf.Network(frequency=grid, s=ev(grid.f) * restore, z0=Z0, name=ntw.name),
                     f"vector fit (error {err:.3f}; {note})")
@@ -337,7 +367,8 @@ def variants_of(blocks):
 def block_network(b: dict, grid: rf.Frequency, variant: int = 0, log=print):
     k, p = b["kind"], b["params"]
     if k == "touchstone_pair":
-        raw = reorder(read_touchstone(p["paths"][variant]), p["port_map"])
+        maps = p.get("port_maps") or [p["port_map"]] * len(p["paths"])     # one map per file (drivers differ)
+        raw = reorder(read_touchstone(p["paths"][variant]), maps[variant])
         ps = max_phase_step(raw)
         n, desc = touchstone_on_grid(raw, grid, p)
         if ps > np.pi / 2:

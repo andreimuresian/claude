@@ -6,8 +6,8 @@
     "U10-CH1A.s4p"
    ],
    "ports": "1, 3, 2, 4",
-   "smooth": true,
-   "info": ""
+   "info": "",
+   "data": "measured"
   },
   "fpc": {
    "include": false,
@@ -15,8 +15,8 @@
     "FLEX100.s4p"
    ],
    "ports": "1, 2, 4, 3",
-   "smooth": false,
-   "info": ""
+   "info": "",
+   "data": "simulated"
   },
   "pkg": {
    "include": false,
@@ -24,8 +24,8 @@
     "dB_SC2018-23-S008_condition1_HFSSDesign1.s16p"
    ],
    "ports": "1, 2, 3, 4",
-   "smooth": false,
-   "info": ""
+   "info": "",
+   "data": "simulated"
   },
   "wb1": {
    "include": false,
@@ -38,8 +38,8 @@
     "MAOM_25407_MaxGain_MaxPeaking_T90C.s4p"
    ],
    "ports": "1, 3, 2, 4",
-   "smooth": false,
-   "info": ""
+   "info": "",
+   "data": "simulated"
   },
   "wb2": {
    "include": true,
