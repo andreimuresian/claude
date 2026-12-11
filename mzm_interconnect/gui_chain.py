@@ -1,18 +1,21 @@
 """
-The RF chain window: build a cascade from any blocks (touchstones, bond wires, analytic elements, the MZM model
-from an s2p) and plot its EO / electrical response for a chosen excitation. Engine: chain.py.
+The RF chain window: the module's blocks in their physical order, each one switched in or out of the cascade.
 
-  * Chain: ordered block list; each block can be switched off, so one block, two, or all can be cascaded.
-    Pairs (4 ports: in P, in N, out P, out N) connect in series; an EO end (MZM) can only be last.
-  * Touchstone blocks: port map in file numbering; 'Auto-detect' finds inputs/outputs of an active block from
-    the gain direction (a passive block only reveals its through pairs). Several files = variants (swept).
-  * Excitation: differential, single-ended (P, N terminated) or common mode. It is applied to the cascade at
-    its input; no block changes with it.
-  * Grid: intersection of the touchstone ranges; with only physical blocks (MZM model, bond wires, analytic)
-    up to the requested f_max. Beyond the line-fit range the MZM model is extrapolated by its physical forms
-    (shaded on the plot).
-  * Bandwidth: MZM Studio book-keeping (plateau over one ripple period, or one point), with the other
-    normalisation shown as a sensitivity check.
+    source -> cable & board -> FPC -> package -> wire bonds -> driver -> wire bonds -> MZM -> optical output
+
+  * Each block is a touchstone file (wire bonds: inductance and resistance). Tick 'Include' to put it in the
+    cascade; one block, two, or all can be cascaded. The diagram above the plots shows what is cascaded.
+  * Ports: which file port is in P, in N, out P, out N. Filled in automatically when a file is chosen:
+    active blocks (driver) from the gain direction and phase; passive blocks from their through pairs (lower port
+    of each pair = input, pair with the lowest port = P: the data cannot tell, so check it).
+  * MZM: the touchstone (.s2p) of one electrode line, as measured or simulated. MZM Studio extracts its
+    attenuation, microwave index and impedance per unit length and computes the EO response of an electrode of
+    the chosen length, push-pull (P drives one arm, N the other), terminated in Rt. Because the line is described
+    per unit length and with physical frequency laws, the length and the frequency range can be extrapolated.
+  * Excitation: differential, single-ended (P only, N terminated) or common mode, applied at the chain input;
+    no block changes with it.
+  * Grid: the common range of the included touchstones (the MZM line excepted: it is extrapolated by its fits,
+    shaded on the plot). Engine: chain.py.
 """
 from __future__ import annotations
 
@@ -24,7 +27,7 @@ import queue
 import threading
 import traceback
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, ttk
 
 import numpy as np
 from matplotlib.figure import Figure
@@ -36,9 +39,30 @@ PLOTS = ("EO / transmission, normalised", "EO / transmission, raw", "Input refle
          "Group delay")
 COLORS = ["#4f9cf9", "#eb6834", "#1baa7d", "#d94f8a", "#9b6cd9", "#d9b23f", "#4fc2d9", "#8a93a5"]
 
+# key, title, kind, short name in the diagram
+SLOTS = (("cb", "Cable & board", "ts", "Cable &\nboard"),
+         ("fpc", "FPC", "ts", "FPC"),
+         ("pkg", "Package", "ts", "Package"),
+         ("wb1", "Wire bonds: package - driver", "wire", "Wire\nbonds"),
+         ("drv", "Driver", "ts", "Driver"),
+         ("wb2", "Wire bonds: driver - MZM", "wire", "Wire\nbonds"),
+         ("mzm", "MZM", "mzm", "MZM"))
+
 
 def _db(x):
     return 20 * np.log10(np.maximum(np.abs(x), 1e-300))
+
+
+def _new_slots():
+    s = {}
+    for key, _, kind, _ in SLOTS:
+        if kind == "ts":
+            s[key] = dict(include=False, paths=[], ports="1, 2, 3, 4", smooth=(key == "cb"), info="")
+        elif kind == "wire":
+            s[key] = dict(include=False, L_pH="150", R_ohm="0")
+        else:
+            s[key] = dict(include=False, s2p="", L_meas_mm="8", L_target_mm="8", Rt_R="50", ng="2.27", info="")
+    return s
 
 
 class ChainWindow(tk.Toplevel):
@@ -49,84 +73,64 @@ class ChainWindow(tk.Toplevel):
         self._Tooltip = Tooltip
         self.app = app
         t = self.theme = app.theme
-        self.title("RF chain  --  cascade any blocks, plot the EO response")
-        self.geometry("1500x920")
-        self.minsize(1100, 700)
+        self.title("RF chain  --  cascade the module blocks, plot the EO response")
+        self.geometry("1550x950")
+        self.minsize(1150, 720)
         self.configure(bg=t["bg"])
         self._q = queue.Queue()
         self._closing = False
         self._busy = None
-        self.blocks: list = []
-        self.results: list = []          # list of ChainResult of the last compute
-        self.frozen: list = []           # list of (tag, ChainResult)
+        self.results: list = []
+        self.frozen: list = []
+        self.slots = _new_slots()
+        self.w = {}                                  # slot widgets / variables
         self.vars = {k: tk.StringVar(value=v) for k, v in dict(
             Rs="50", RL="50", f_max="200", step="10", excitation="differential", norm="plateau",
-            f_norm="1", level="-3", plot=PLOTS[0]).items()}
+            f_norm="1", level="-3", plot=PLOTS[0], x_min="", x_max="", y1_min="", y1_max="", y2_min="",
+            y2_max="").items()}
         self.mask_on = tk.BooleanVar(value=True)
 
         pane = ttk.Panedwindow(self, orient="horizontal")
         pane.pack(fill="both", expand=True, padx=10, pady=8)
-        left = ttk.Frame(pane, style="Panel.TFrame", width=500)
+        left = ttk.Frame(pane, style="Panel.TFrame", width=520)
         pane.add(left, weight=0)
         right = ttk.Frame(pane, style="Bg.TFrame")
         pane.add(right, weight=1)
         sf = ScrollFrame(left, t)
-        sf.canvas.configure(width=480)
+        sf.canvas.configure(width=500)
         sf.pack(fill="both", expand=True)
-        st_ = ttk.Style(self)
-        st_.configure("Chain.Treeview", background=t["card"], fieldbackground=t["card"], foreground=t["fg"],
-                      rowheight=20)
-        st_.map("Chain.Treeview", background=[("selected", t["accent"])], foreground=[("selected", "#ffffff")])
         body = sf.inner
         self._wrapped = []
         left.bind("<Configure>", self._rewrap, add="+")
 
         def muted(parent, text):
-            lab = ttk.Label(parent, text=text, style="Muted.TLabel", wraplength=440, justify="left")
+            lab = ttk.Label(parent, text=text, style="Muted.TLabel", wraplength=460, justify="left")
             lab.pack(fill="x", padx=4, pady=(2, 4))
             self._wrapped.append(lab)
             return lab
 
-        # ---- chain -------------------------------------------------------------
-        box = Collapsible(body, "Chain (source -> modulator)", t)
+        # ---- blocks, in physical order -------------------------------------------
+        box = Collapsible(body, "Blocks (source -> MZM)", t)
         box.pack(fill="x", padx=4)
-        muted(box.body, "Blocks in series from the source. Pairs: in P, in N -> out P, out N. An EO end (MZM) "
-                        "is last. Untick a block (On/Off) to leave it out of the cascade.")
-        tf = ttk.Frame(box.body, style="Panel.TFrame")
-        tf.pack(fill="x", padx=4)
-        self.tree = ttk.Treeview(tf, columns=("on", "name", "type", "info"), show="headings", height=8,
-                                 selectmode="browse", style="Chain.Treeview")
-        for c, w, txt in (("on", 36, "On"), ("name", 120, "Name"), ("type", 120, "Type"), ("info", 200, "Files / values")):
-            self.tree.heading(c, text=txt)
-            self.tree.column(c, width=w, stretch=(c == "info"), anchor="w")
-        self.tree.pack(fill="x")
-        self.tree.bind("<Double-1>", lambda e: self.action_edit())
+        muted(box.body, "Tick 'Include' for the blocks to cascade, in this order. Ports are filled in when a file "
+                        "is chosen; check them for passive blocks.")
+        for key, title, kind, _ in SLOTS:
+            self._slot_ui(box.body, key, title, kind)
         row = ttk.Frame(box.body, style="Panel.TFrame")
-        row.pack(fill="x", pady=(4, 0))
-        mb = ttk.Menubutton(row, text="Add block")
-        menu = tk.Menu(mb, tearoff=False)
-        for kind in ("touchstone_pair", "bondwire", "series_r", "shunt_c", "ideal_line", "mzm_model", "touchstone_eo"):
-            menu.add_command(label=C.KIND_LABEL[kind], command=lambda k=kind: self.action_add(k))
-        mb["menu"] = menu
-        mb.pack(side="left", padx=(4, 2))
-        for txt, cmd in (("Edit", self.action_edit), ("On/Off", self.action_toggle), ("Up", lambda: self.action_move(-1)),
-                         ("Down", lambda: self.action_move(1)), ("Remove", self.action_remove)):
-            ttk.Button(row, text=txt, command=cmd).pack(side="left", padx=2)
-        row = ttk.Frame(box.body, style="Panel.TFrame")
-        row.pack(fill="x", pady=(4, 2))
+        row.pack(fill="x", pady=(6, 2))
         ttk.Button(row, text="Save chain", command=self.action_save).pack(side="left", padx=(4, 2))
         ttk.Button(row, text="Load chain", command=self.action_load).pack(side="left", padx=2)
 
         # ---- ends and grid -----------------------------------------------------
-        box = Collapsible(body, "Ends and frequency grid", t)
+        box = Collapsible(body, "Source, load and frequency grid", t, open_=False)
         box.pack(fill="x", padx=4)
         self._entry_row(box.body, self.vars["Rs"], "Source R per line (ohm)",
-                        "Reference / source impedance of each input port (P and N). 50 ohm per line = 100 ohm differential.")
+                        "Source impedance of each input line (P, N). 50 ohm per line = 100 ohm differential.")
         self._entry_row(box.body, self.vars["RL"], "Load R per line (ohm)",
-                        "Load of each output port when the chain does not end with an EO block.")
+                        "Load of each output line when the MZM is not included.")
         self._entry_row(box.body, self.vars["f_max"], "f max (GHz)",
-                        "Upper limit. Touchstone blocks limit the grid to their common range; only physical blocks "
-                        "(MZM model, bond wires, analytic) can go beyond.")
+                        "Upper limit. The included touchstones limit the grid to their common range; only the MZM "
+                        "line and the wire bonds can go beyond.")
         self._entry_row(box.body, self.vars["step"], "Step (MHz)", "Common grid step.")
 
         # ---- excitation and analysis --------------------------------------------
@@ -154,6 +158,24 @@ class ChainWindow(tk.Toplevel):
         ttk.Checkbutton(box.body, text="Show mask (normalised EO)", variable=self.mask_on,
                         command=self.replot).pack(anchor="w", padx=4, pady=2)
 
+        # ---- axes ----------------------------------------------------------------
+        box = Collapsible(body, "Plot axes (empty = automatic)", t, open_=False)
+        box.pack(fill="x", padx=4)
+        for a, b, lab in (("x_min", "x_max", "Frequency (GHz)"), ("y1_min", "y1_max", "Top plot"),
+                          ("y2_min", "y2_max", "Bottom plot")):
+            row = ttk.Frame(box.body, style="Panel.TFrame")
+            row.pack(fill="x", pady=2)
+            ttk.Label(row, text=lab, style="Muted.TLabel", width=24, anchor="w").pack(side="left", padx=(4, 4))
+            for k, txt in ((a, "min"), (b, "max")):
+                ttk.Label(row, text=txt, style="Muted.TLabel").pack(side="left", padx=(4, 2))
+                e = ttk.Entry(row, textvariable=self.vars[k], width=8)
+                e.pack(side="left")
+                e.bind("<Return>", lambda ev: self.replot())
+        row = ttk.Frame(box.body, style="Panel.TFrame")
+        row.pack(fill="x", pady=2)
+        ttk.Button(row, text="Apply", command=self.replot).pack(side="left", padx=(4, 2))
+        ttk.Button(row, text="Automatic", command=self._axes_auto).pack(side="left", padx=2)
+
         # ---- run -----------------------------------------------------------------
         box = Collapsible(body, "Run", t)
         box.pack(fill="x", padx=4)
@@ -177,20 +199,25 @@ class ChainWindow(tk.Toplevel):
         self.txt.pack(fill="x", padx=4)
         xs.pack(fill="x", padx=4)
 
+        # ---- right: diagram + plots ------------------------------------------------
+        self.diagram = tk.Canvas(right, height=150, bg=t["panel"], highlightthickness=0)
+        self.diagram.pack(fill="x", pady=(0, 6))
+        self.diagram.bind("<Configure>", lambda e: self._draw_diagram())
         st = tk.Frame(self, bg=t["bg"])
         st.pack(fill="x", padx=10, pady=(0, 8))
-        self.status = tk.Label(st, text="Add blocks, then Compute", bg=t["bg"], fg=t["muted"], anchor="w",
-                               font=("Segoe UI", 9))
+        self.status = tk.Label(st, text="Choose the files, tick the blocks to include, then Compute", bg=t["bg"],
+                               fg=t["muted"], anchor="w", font=("Segoe UI", 9))
         self.status.pack(side="left", fill="x", expand=True)
         self.fig = FigurePane(right, t)
         self.fig.pack(fill="both", expand=True)
 
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.after(80, self._pump)
+        self.after(200, self._draw_diagram)
 
     # ------------------------------------------------------------------ widgets
     def _rewrap(self, event):
-        wl = max(event.width - 40, 160)
+        wl = max(event.width - 60, 160)
         for lab in self._wrapped:
             try:
                 lab.configure(wraplength=wl)
@@ -204,122 +231,323 @@ class ChainWindow(tk.Toplevel):
         lab.pack(side="left", padx=(4, 4))
         e = ttk.Entry(row, textvariable=var, width=12)
         e.pack(side="left", fill="x", expand=True)
+        e.bind("<FocusOut>", lambda ev: self._draw_diagram())
         if tip:
             self._Tooltip(lab, tip, self.theme)
             self._Tooltip(e, tip, self.theme)
         return e
 
-    # ------------------------------------------------------------------ block list
-    def _info(self, b):
-        p = b["params"]
-        if b["kind"] in C.DATA_LIMITED:
-            n = len(p["paths"])
-            first = os.path.basename(p["paths"][0]) if n else "(no file)"
-            pm = ",".join(str(i + 1) for i in p["port_map"])
-            return f"{first}" + (f" +{n - 1} variants" if n > 1 else "") + f"  ports {pm}" + \
-                   (f"  {p.get('model', '')}" if b["kind"] == "touchstone_pair" else "")
-        if b["kind"] == "mzm_model":
-            return (f"{os.path.basename(p['s2p_path']) or '(no s2p)'}  L {p['L_target_mm']} mm  Rt {p['Rt_R']} ohm  "
-                    f"ng {p['ng']}")
-        return "  ".join(f"{k} {v}" for k, v in p.items())
+    # ------------------------------------------------------------------ slot widgets
+    def _slot_ui(self, parent, key, title, kind):
+        t = self.theme
+        s = self.slots[key]
+        fr = tk.Frame(parent, bg=t["card"], highlightthickness=0)
+        fr.pack(fill="x", padx=4, pady=3)
+        v = {"include": tk.BooleanVar(value=s["include"])}
+        top = tk.Frame(fr, bg=t["card"])
+        top.pack(fill="x", padx=6, pady=(4, 2))
+        tk.Checkbutton(top, text="Include", variable=v["include"], bg=t["card"], fg=t["fg"], selectcolor=t["entry"],
+                       activebackground=t["card"], activeforeground=t["fg"],
+                       command=self._changed).pack(side="left")
+        tk.Label(top, text=title, bg=t["card"], fg=t["accent"], font=("Segoe UI", 9, "bold")).pack(side="left", padx=8)
+        inner = ttk.Frame(fr, style="Panel.TFrame")
+        inner.pack(fill="x", padx=6, pady=(0, 4))
+        if kind == "ts":
+            v["file"] = tk.StringVar(value=self._files_text(s["paths"]))
+            row = ttk.Frame(inner, style="Panel.TFrame"); row.pack(fill="x", pady=1)
+            ttk.Label(row, text="Touchstone", style="Muted.TLabel", width=12).pack(side="left")
+            ttk.Entry(row, textvariable=v["file"], state="readonly").pack(side="left", fill="x", expand=True, padx=2)
+            ttk.Button(row, text="Browse", command=lambda k=key: self._browse_ts(k)).pack(side="left")
+            v["ports"] = tk.StringVar(value=s["ports"])
+            row = ttk.Frame(inner, style="Panel.TFrame"); row.pack(fill="x", pady=1)
+            lab = ttk.Label(row, text="Ports in P, in N, out P, out N", style="Muted.TLabel", width=26)
+            lab.pack(side="left")
+            self._Tooltip(lab, "File port numbers (1..n) of the input P, input N, output P, output N lines. For a "
+                               "file with more than 4 ports (package) they also pick the 4 ports used.", t)
+            e = ttk.Entry(row, textvariable=v["ports"], width=14)
+            e.pack(side="left", padx=2)
+            e.bind("<FocusOut>", lambda ev: self._changed())
+            ttk.Button(row, text="Detect", command=lambda k=key: self._detect(k)).pack(side="left", padx=2)
+            v["smooth"] = tk.BooleanVar(value=s["smooth"])
+            cb = ttk.Checkbutton(inner, text="Smooth (measured, noisy data)", variable=v["smooth"])
+            cb.pack(anchor="w")
+            self._Tooltip(cb, "Complex moving average over 0.3 GHz after removing the delay: keeps the first ~3 ns "
+                              "of the impulse response (causal), removes the measurement noise. Leave off for "
+                              "simulated files.", t)
+            if key == "drv":
+                ttk.Label(inner, text="Several files = variants (e.g. gain / peaking settings), plotted together.",
+                          style="Muted.TLabel").pack(anchor="w")
+            v["info"] = ttk.Label(inner, text=s["info"], style="Muted.TLabel", wraplength=440, justify="left")
+            v["info"].pack(fill="x")
+            self._wrapped.append(v["info"])
+        elif kind == "wire":
+            for k, lab in (("L_pH", "Inductance per wire (pH)"), ("R_ohm", "Resistance per wire (ohm)")):
+                v[k] = tk.StringVar(value=s[k])
+                row = ttk.Frame(inner, style="Panel.TFrame"); row.pack(fill="x", pady=1)
+                ttk.Label(row, text=lab, style="Muted.TLabel", width=26).pack(side="left")
+                e = ttk.Entry(row, textvariable=v[k], width=10)
+                e.pack(side="left", padx=2)
+                e.bind("<FocusOut>", lambda ev: self._changed())
+            ttk.Label(inner, text="One wire on P, one on N: series R + jwL each.", style="Muted.TLabel").pack(anchor="w")
+        else:
+            v["s2p"] = tk.StringVar(value=s["s2p"])
+            row = ttk.Frame(inner, style="Panel.TFrame"); row.pack(fill="x", pady=1)
+            ttk.Label(row, text="Line .s2p", style="Muted.TLabel", width=12).pack(side="left")
+            ttk.Entry(row, textvariable=v["s2p"], state="readonly").pack(side="left", fill="x", expand=True, padx=2)
+            ttk.Button(row, text="Browse", command=self._browse_s2p).pack(side="left")
+            for k, lab in (("L_meas_mm", "Line length in the file (mm)"), ("L_target_mm", "Electrode length (mm)"),
+                           ("Rt_R", "Termination (ohm)"), ("ng", "Optical group index")):
+                v[k] = tk.StringVar(value=s[k])
+                row = ttk.Frame(inner, style="Panel.TFrame"); row.pack(fill="x", pady=1)
+                ttk.Label(row, text=lab, style="Muted.TLabel", width=26).pack(side="left")
+                e = ttk.Entry(row, textvariable=v[k], width=10)
+                e.pack(side="left", padx=2)
+                e.bind("<FocusOut>", lambda ev: self._changed())
+            ttk.Button(inner, text="Take file and values from the main window", command=self._mzm_from_main).pack(anchor="w", pady=2)
+            v["info"] = ttk.Label(inner, text="Touchstone of one electrode line (measured or CST). Its loss, index and "
+                                              "impedance per unit length give the EO response of the chosen electrode "
+                                              "length, push-pull (P on one arm, N on the other), terminated in Rt.",
+                                  style="Muted.TLabel", wraplength=440, justify="left")
+            v["info"].pack(fill="x")
+            self._wrapped.append(v["info"])
+        self.w[key] = v
 
-    def _refresh(self, select=None):
-        self.tree.delete(*self.tree.get_children())
-        for i, b in enumerate(self.blocks):
-            self.tree.insert("", "end", iid=str(i), values=("x" if b.get("enabled", True) else "", b["name"],
-                                                            C.KIND_LABEL[b["kind"]], self._info(b)),
-                             tags=(() if b.get("enabled", True) else ("off",)))
-        self.tree.tag_configure("off", foreground=self.theme["muted"])
-        if select is not None and 0 <= select < len(self.blocks):
-            self.tree.selection_set(str(select))
+    @staticmethod
+    def _files_text(paths):
+        if not paths:
+            return ""
+        return os.path.basename(paths[0]) + (f"  (+{len(paths) - 1} more)" if len(paths) > 1 else "")
 
-    def _sel(self):
-        s = self.tree.selection()
-        return int(s[0]) if s else None
-
-    def action_add(self, kind):
-        b = C.new_block(kind)
-        if kind == "mzm_model":                       # start from the main window's file and circuit
-            try:
-                p = self.app._get_params()
-                b["params"].update(s2p_path=str(p["s2p_path"]), L_meas_mm=float(p["L_meas_mm"]),
-                                   L_target_mm=float(p["L_target_mm"]), Rt_R=float(p["Rt_R"]),
-                                   Rt_L_pH=float(p["Rt_L_pH"]), Rt_C_fF=float(p["Rt_C_fF"]), ng=float(p["ng"]))
-            except Exception:
-                pass
-        if BlockDialog(self, b).ok:
-            self.blocks.append(b)
-            self._refresh(len(self.blocks) - 1)
-
-    def action_edit(self):
-        i = self._sel()
-        if i is None:
+    def _browse_ts(self, key):
+        multi = key == "drv"
+        ft = [("Touchstone", "*.s*p *.ts"), ("All", "*.*")]
+        paths = list(filedialog.askopenfilenames(parent=self, filetypes=ft)) if multi else \
+            [p for p in [filedialog.askopenfilename(parent=self, filetypes=ft)] if p]
+        if not paths:
             return
-        b = copy.deepcopy(self.blocks[i])
-        if BlockDialog(self, b).ok:
-            self.blocks[i] = b
-            self._refresh(i)
+        self.slots[key]["paths"] = paths
+        self.w[key]["file"].set(self._files_text(paths))
+        self.w[key]["include"].set(True)
+        self._detect(key)
 
-    def action_toggle(self):
-        i = self._sel()
-        if i is not None:
-            self.blocks[i]["enabled"] = not self.blocks[i].get("enabled", True)
-            self._refresh(i)
+    def _browse_s2p(self):
+        p = filedialog.askopenfilename(parent=self, filetypes=[("s2p", "*.s2p"), ("All", "*.*")])
+        if p:
+            self.w["mzm"]["s2p"].set(p)
+            self.w["mzm"]["include"].set(True)
+            self._changed()
 
-    def action_move(self, d):
-        i = self._sel()
-        if i is None or not 0 <= i + d < len(self.blocks):
+    def _mzm_from_main(self):
+        try:
+            p = self.app._get_params()
+            v = self.w["mzm"]
+            v["s2p"].set(str(p["s2p_path"]))
+            for k, src in (("L_meas_mm", "L_meas_mm"), ("L_target_mm", "L_target_mm"), ("Rt_R", "Rt_R"), ("ng", "ng")):
+                v[k].set(f"{float(p[src]):g}")
+            v["include"].set(True)
+            self._changed()
+        except Exception as exc:
+            self.status.config(text=f"main window values not available: {exc}")
+
+    def _parse_ports(self, txt):
+        return [int(x) - 1 for x in txt.replace(";", ",").replace(" ", ",").split(",") if x.strip()]
+
+    def _detect(self, key):
+        s, v = self.slots[key], self.w[key]
+        if not s["paths"]:
             return
-        self.blocks[i], self.blocks[i + d] = self.blocks[i + d], self.blocks[i]
-        self._refresh(i + d)
+        try:
+            n = C.read_touchstone(s["paths"][0])
+            head = f"{n.nports}-port, {n.f[0] / 1e9:.2f}-{n.f[-1] / 1e9:.1f} GHz, {len(n)} points. "
+            if n.nports < 4:
+                raise ValueError(f"{n.nports}-port file: a block needs 4 ports (in P, in N, out P, out N)")
+            if n.nports == 4:
+                d = C.detect_ports(n)
+                pm = d["port_map"]
+            else:
+                use = self._parse_ports(v["ports"].get())
+                use = use if len(use) == 4 and max(use) < n.nports else [0, 1, 2, 3]
+                d = C.detect_ports(C.reorder(n, use))
+                pm = [use[i] for i in d["port_map"]] if d["port_map"] else use
+                head += f"Using ports {', '.join(str(i + 1) for i in use)} of {n.nports}. "
+            if pm:
+                v["ports"].set(", ".join(str(i + 1) for i in pm))
+            s["info"] = head + d["text"]
+        except Exception as exc:
+            s["info"] = f"{type(exc).__name__}: {exc}"
+        v["info"].config(text=s["info"])
+        self._changed()
 
-    def action_remove(self):
-        i = self._sel()
-        if i is not None:
-            del self.blocks[i]
-            self._refresh(min(i, len(self.blocks) - 1))
+    def _axes_auto(self):
+        for k in ("x_min", "x_max", "y1_min", "y1_max", "y2_min", "y2_max"):
+            self.vars[k].set("")
+        self.replot()
 
+    def _collect(self):
+        """Slot widgets -> self.slots (and return it)."""
+        for key, _, kind, _ in SLOTS:
+            s, v = self.slots[key], self.w[key]
+            s["include"] = bool(v["include"].get())
+            if kind == "ts":
+                s["ports"], s["smooth"] = v["ports"].get(), bool(v["smooth"].get())
+            elif kind == "wire":
+                s["L_pH"], s["R_ohm"] = v["L_pH"].get(), v["R_ohm"].get()
+            else:
+                for k in ("s2p", "L_meas_mm", "L_target_mm", "Rt_R", "ng"):
+                    s[k] = v[k].get()
+        return self.slots
+
+    def _changed(self):
+        self._collect()
+        self._draw_diagram()
+
+    def _blocks(self):
+        """Included slots -> engine blocks, in physical order."""
+        out = []
+        for key, title, kind, _ in SLOTS:
+            s = self.slots[key]
+            if not s["include"]:
+                continue
+            if kind == "ts":
+                if not s["paths"]:
+                    raise ValueError(f"{title}: no file chosen")
+                pm = self._parse_ports(s["ports"])
+                if len(pm) != 4:
+                    raise ValueError(f"{title}: give 4 ports (in P, in N, out P, out N)")
+                b = C.new_block("touchstone_pair", title)
+                b["params"].update(paths=list(s["paths"]), port_map=pm, model="smoothed" if s["smooth"] else "spline",
+                                   passive=(key != "drv"), sweep=True)
+            elif kind == "wire":
+                b = C.new_block("bondwire", title)
+                b["params"].update(L_pH=float(s["L_pH"]), R_ohm=float(s["R_ohm"]))
+            else:
+                if not s["s2p"]:
+                    raise ValueError("MZM: no line .s2p chosen")
+                b = C.new_block("mzm_model", "MZM")
+                b["params"].update(s2p_path=s["s2p"], L_meas_mm=float(s["L_meas_mm"]),
+                                   L_target_mm=float(s["L_target_mm"]), Rt_R=float(s["Rt_R"]), ng=float(s["ng"]))
+            out.append(b)
+        if not out:
+            raise ValueError("no block included")
+        return out
+
+    # ------------------------------------------------------------------ diagram
+    def _draw_diagram(self):
+        cv = self.diagram
+        try:
+            cv.delete("all")
+            W = max(cv.winfo_width(), 600); H = int(cv["height"])
+        except tk.TclError:
+            return
+        t = self.theme
+        inc = [(key, short, kind) for key, _, kind, short in SLOTS if self.slots[key]["include"]]
+        mzm_in = any(k == "mzm" for k, _, _ in inc)
+        items = [("src", "Source", "src")] + inc + ([] if mzm_in else [("load", "Load", "load")])
+        n = len(items)
+        gap = W / (n + (0.6 if mzm_in else 0.2))
+        bw, bh = min(gap * 0.62, 120), 78
+        yP, yN = H / 2 - 16, H / 2 + 16
+        xs = [gap * (i + 0.6) for i in range(n)]
+        for x0, x1 in zip(xs[:-1], xs[1:]):                         # the two lines, P and N
+            for y, lab in ((yP, "P"), (yN, "N")):
+                cv.create_line(x0 + bw / 2, y, x1 - bw / 2, y, fill=t["fg"], width=2)
+            cv.create_text((x0 + x1) / 2, yP - 8, text="P", fill=t["muted"], font=("Segoe UI", 7))
+            cv.create_text((x0 + x1) / 2, yN + 8, text="N", fill=t["muted"], font=("Segoe UI", 7))
+        for (key, short, kind), x in zip(items, xs):
+            s = self.slots.get(key, {})
+            missing = (kind == "ts" and not s.get("paths")) or (kind == "mzm" and not s.get("s2p"))
+            fill = {"src": t["entry"], "load": t["entry"], "wire": t["card"]}.get(kind, t["card"])
+            outline = t["warn"] if missing else (t["accent"] if key not in ("src", "load") else t["border"])
+            cv.create_rectangle(x - bw / 2, H / 2 - bh / 2, x + bw / 2, H / 2 + bh / 2, fill=fill, outline=outline,
+                                width=2, dash=(4, 3) if missing else None)
+            cv.create_text(x, H / 2 - 12, text=short, fill=t["fg"], font=("Segoe UI", 9, "bold"), justify="center")
+            if kind == "src":
+                sub = f"{self.vars['Rs'].get()} ohm/line\n{self.vars['excitation'].get()}"
+            elif kind == "load":
+                sub = f"{self.vars['RL'].get()} ohm/line"
+            elif kind == "wire":
+                sub = f"{s.get('L_pH', '')} pH, {s.get('R_ohm', '')} ohm"
+            elif kind == "mzm":
+                sub = (f"{s.get('L_target_mm', '')} mm, Rt {s.get('Rt_R', '')} ohm" if not missing else "no .s2p")
+            else:
+                nf = len(s.get("paths", []))
+                sub = "no file" if missing else (os.path.basename(s["paths"][0])[:16] + (f"\n+{nf - 1} variants" if nf > 1 else ""))
+            cv.create_text(x, H / 2 + 18, text=sub, fill=t["muted"], font=("Segoe UI", 7), justify="center",
+                           width=bw - 6)
+        if mzm_in:
+            x = xs[-1] + bw / 2
+            cv.create_line(x, H / 2, x + gap * 0.45, H / 2, fill=t["accent"], width=3, arrow="last")
+            cv.create_text(x + gap * 0.25, H / 2 - 12, text="optical", fill=t["accent"], font=("Segoe UI", 8))
+        if not inc:
+            cv.create_text(W / 2, 14, text="no block included", fill=t["muted"], font=("Segoe UI", 9))
+
+    # ------------------------------------------------------------------ save / load
     def _settings(self):
         return {k: v.get() for k, v in self.vars.items()} | {"mask_on": bool(self.mask_on.get())}
 
     def action_save(self):
         path = filedialog.asksaveasfilename(parent=self, defaultextension=".json", filetypes=[("Chain", "*.json")])
-        if path:
-            with open(path, "w") as fh:
-                json.dump(dict(blocks=self.blocks, settings=self._settings()), fh, indent=1)
-            self.status.config(text=f"chain saved to {path}")
+        if not path:
+            return
+        base = os.path.dirname(os.path.abspath(path))
+        rel = lambda q: os.path.relpath(q, base) if q and os.path.splitdrive(q)[0] == os.path.splitdrive(base)[0] else q
+        s = copy.deepcopy(self._collect())
+        for k, v in s.items():
+            if "paths" in v:
+                v["paths"] = [rel(q) for q in v["paths"]]
+            if v.get("s2p"):
+                v["s2p"] = rel(v["s2p"])
+        with open(path, "w") as fh:
+            json.dump(dict(slots=s, settings=self._settings()), fh, indent=1)
+        self.status.config(text=f"chain saved to {path}")
 
-    def action_load(self):
-        path = filedialog.askopenfilename(parent=self, filetypes=[("Chain", "*.json"), ("All", "*.*")])
+    def action_load(self, path=None):
+        path = path or filedialog.askopenfilename(parent=self, filetypes=[("Chain", "*.json"), ("All", "*.*")])
         if not path:
             return
         with open(path) as fh:
             d = json.load(fh)
-        self.blocks = d.get("blocks", [])
-        base = os.path.dirname(os.path.abspath(path))          # relative file paths: relative to the chain file
-        for bl in self.blocks:
-            pp = bl.get("params", {})
-            if "paths" in pp:
-                pp["paths"] = [q if os.path.isabs(q) else os.path.normpath(os.path.join(base, q)) for q in pp["paths"]]
-            if pp.get("s2p_path") and not os.path.isabs(pp["s2p_path"]):
-                pp["s2p_path"] = os.path.normpath(os.path.join(base, pp["s2p_path"]))
+        base = os.path.dirname(os.path.abspath(path))
+        ab = lambda q: q if (not q or os.path.isabs(q)) else os.path.normpath(os.path.join(base, q))
+        slots = _new_slots()
+        for k, v in d.get("slots", {}).items():
+            if k in slots:
+                slots[k].update(v)
+                if "paths" in slots[k]:
+                    slots[k]["paths"] = [ab(q) for q in slots[k]["paths"]]
+                if "s2p" in slots[k]:
+                    slots[k]["s2p"] = ab(slots[k]["s2p"])
+        self.slots = slots
+        for key, _, kind, _ in SLOTS:
+            s, v = slots[key], self.w[key]
+            v["include"].set(bool(s["include"]))
+            if kind == "ts":
+                v["file"].set(self._files_text(s["paths"])); v["ports"].set(s["ports"]); v["smooth"].set(bool(s["smooth"]))
+                v["info"].config(text=s.get("info", ""))
+            elif kind == "wire":
+                v["L_pH"].set(s["L_pH"]); v["R_ohm"].set(s["R_ohm"])
+            else:
+                for k in ("s2p", "L_meas_mm", "L_target_mm", "Rt_R", "ng"):
+                    v[k].set(s[k])
         for k, v in d.get("settings", {}).items():
             if k == "mask_on":
                 self.mask_on.set(bool(v))
             elif k in self.vars:
                 self.vars[k].set(v)
-        self._refresh(0)
+        self._draw_diagram()
         self.status.config(text=f"chain loaded from {path}")
 
     # ------------------------------------------------------------------ compute
     def action_compute(self):
-        blocks = copy.deepcopy(self.blocks)
         try:
+            self._collect()
+            blocks = self._blocks()
             fmax, step = float(self.vars["f_max"].get()), float(self.vars["step"].get())
             Rs, RL = float(self.vars["Rs"].get()), float(self.vars["RL"].get())
-        except ValueError:
-            self.status.config(text="check the numbers in 'Ends and frequency grid'")
+        except ValueError as exc:
+            self.status.config(text=str(exc))
             return
+        self._draw_diagram()
         log = []
 
         def work():
@@ -331,7 +559,7 @@ class ChainWindow(tk.Toplevel):
 
     def _done(self, out):
         self.results, self._log, self._blocks_used = out
-        names = " > ".join(b["name"] for b in C.enabled(self._blocks_used))
+        names = " + ".join(b["name"].split(":")[0] for b in self._blocks_used)
         names = names if len(names) <= 70 else names[:67] + "..."
         for r in self.results:
             r.label = names if r.label == "chain" else f"{r.label} | {names}"
@@ -421,6 +649,18 @@ class ChainWindow(tk.Toplevel):
             leg = fig.legend(loc="upper center", ncol=min(4, len(lines)), fontsize=8, frameon=False)
             for txt in leg.get_texts():
                 txt.set_color(t["fg"])
+        def num(key):
+            try:
+                return float(self.vars[key].get())
+            except ValueError:
+                return None
+        for a_, lo, hi in ((ax, "x_min", "x_max"), (ax, "y1_min", "y1_max"), (ax2, "y2_min", "y2_max")):
+            vlo, vhi = num(lo), num(hi)
+            if vlo is None and vhi is None:
+                continue
+            cur = a_.get_xlim() if lo == "x_min" else a_.get_ylim()
+            lim = (cur[0] if vlo is None else vlo, cur[1] if vhi is None else vhi)
+            (a_.set_xlim if lo == "x_min" else a_.set_ylim)(*lim)
         fig.tight_layout(rect=(0, 0, 1, 0.93))
         self.fig.show(fig)
         self._write_table(rows, mode)
@@ -453,17 +693,7 @@ class ChainWindow(tk.Toplevel):
         self.txt.insert("end", "\n".join(out))
 
     def _warnings(self, mode):
-        w = []
-        for b in getattr(self, "_blocks_used", []):
-            if b["kind"] == "touchstone_eo" and b.get("enabled", True) and mode != "differential":
-                try:
-                    n = C.reorder(C.read_touchstone(b["params"]["paths"][0]), b["params"]["port_map"])
-                    if np.max(np.abs(n.s[:, 0, 0] + n.s[:, 0, 1] + 1)) < 1e-6:
-                        w.append(f"WARNING '{b['name']}': S11 + S12 = -1 (common mode = ideal short in the file): "
-                                 f"single-ended and common-mode results are not physical.")
-                except Exception:
-                    pass
-        return w
+        return []
 
     # ------------------------------------------------------------------ export
     def action_export_ts(self):
@@ -560,131 +790,4 @@ def rf_plain(ntw):
     return rf.Network(frequency=ntw.frequency, s=ntw.s, z0=ntw.z0, name=ntw.name)
 
 
-# ======================================================================================================================
-# block editor
-# ======================================================================================================================
-class BlockDialog(tk.Toplevel):
-    """Edits a block dict in place; .ok tells whether it was accepted."""
 
-    FIELDS = {
-        "mzm_model": [("L_meas_mm", "Length in the s2p (mm)"), ("L_target_mm", "Electrode length (mm)"),
-                      ("Rt_R", "Termination R (ohm)"), ("Rt_L_pH", "Termination L (pH)"),
-                      ("Rt_C_fF", "Termination C (fF)"), ("ng", "Optical group index")],
-        "bondwire": [("L_pH", "Inductance per line (pH)"), ("R_ohm", "Resistance per line (ohm)")],
-        "series_r": [("R_ohm", "Resistance per line (ohm)")],
-        "shunt_c": [("C_fF", "Capacitance per line (fF)")],
-        "ideal_line": [("Z0_ohm", "Z0 (ohm)"), ("delay_ps", "Delay (ps)"), ("loss_dB", "Loss (dB, flat)")],
-        "touchstone_pair": [("smooth_window_GHz", "Smoothing window (GHz)"), ("n_poles_real", "VF real poles"),
-                            ("n_poles_cmplx", "VF complex poles"), ("max_fit_error", "VF max error (rel.)")],
-    }
-
-    def __init__(self, parent, block):
-        super().__init__(parent)
-        self.b, self.ok = block, False
-        t = parent.theme
-        self.configure(bg=t["panel"])
-        self.title(f"{C.KIND_LABEL[block['kind']]}")
-        self.transient(parent)
-        p = block["params"]
-        frm = ttk.Frame(self, style="Panel.TFrame")
-        frm.pack(fill="both", expand=True, padx=10, pady=10)
-        self.name = tk.StringVar(value=block["name"])
-        self._row(frm, "Name", self.name)
-        k = block["kind"]
-        self.vars = {}
-        if k in C.DATA_LIMITED:
-            ttk.Label(frm, text="Files (several = variants, swept one by one). Ports below in file numbering (1..n).",
-                      style="Muted.TLabel").pack(anchor="w")
-            self.lb = tk.Listbox(frm, height=5, width=80, bg=t["card"], fg=t["fg"], relief="flat")
-            self.lb.pack(fill="x")
-            for pth in p["paths"]:
-                self.lb.insert("end", pth)
-            r = ttk.Frame(frm, style="Panel.TFrame"); r.pack(fill="x", pady=2)
-            ttk.Button(r, text="Add files", command=self._add_files).pack(side="left")
-            ttk.Button(r, text="Remove", command=lambda: [self.lb.delete(i) for i in reversed(self.lb.curselection())]).pack(side="left", padx=4)
-            lab = "Ports: in P, in N, out P, out N" if k == "touchstone_pair" else "Ports: electrode P, N, optical"
-            self.pm = tk.StringVar(value=", ".join(str(i + 1) for i in p["port_map"]))
-            self._row(frm, lab, self.pm)
-            if k == "touchstone_pair":
-                r = ttk.Frame(frm, style="Panel.TFrame"); r.pack(fill="x", pady=2)
-                ttk.Button(r, text="Auto-detect ports", command=self._detect).pack(side="left")
-                self.det = ttk.Label(frm, text="", style="Muted.TLabel", wraplength=600, justify="left")
-                self.det.pack(fill="x", pady=2)
-                self.model = tk.StringVar(value=p.get("model", "spline"))
-                r = ttk.Frame(frm, style="Panel.TFrame"); r.pack(fill="x", pady=2)
-                ttk.Label(r, text="Model", style="Muted.TLabel", width=30).pack(side="left")
-                ttk.Combobox(r, textvariable=self.model, state="readonly",
-                             values=("spline", "smoothed", "vector_fit")).pack(side="left", fill="x", expand=True)
-                ttk.Label(frm, text="spline: simulated, clean data. smoothed: measured data, complex moving average "
-                                    "(causal time gate). vector_fit: rational causal model of the smoothed data, "
-                                    "falls back to smoothed if it shows narrow poles or misses the data.",
-                          style="Muted.TLabel", wraplength=600, justify="left").pack(fill="x")
-                self.passive = tk.BooleanVar(value=bool(p.get("passive", True)))
-                self.sweep = tk.BooleanVar(value=bool(p.get("sweep", True)))
-                ttk.Checkbutton(frm, text="Passive (enforce passivity in the vector fit; off for drivers)",
-                                variable=self.passive).pack(anchor="w")
-                ttk.Checkbutton(frm, text="Sweep the variants (else only the first file)", variable=self.sweep).pack(anchor="w")
-        if k == "mzm_model":
-            self.s2p = tk.StringVar(value=p["s2p_path"])
-            r = ttk.Frame(frm, style="Panel.TFrame"); r.pack(fill="x", pady=2)
-            ttk.Label(r, text="Line s2p (CST or measured)", style="Muted.TLabel", width=30).pack(side="left")
-            ttk.Entry(r, textvariable=self.s2p, width=60).pack(side="left", fill="x", expand=True)
-            ttk.Button(r, text="Browse", command=lambda: self.s2p.set(
-                filedialog.askopenfilename(parent=self, filetypes=[("s2p", "*.s2p"), ("All", "*.*")]) or self.s2p.get())).pack(side="left")
-            ttk.Label(frm, text="Two identical lines, P on one arm and N on the other (push-pull), each terminated in "
-                                "Rt. Line parameters from MZM Studio's extraction (per unit length: any electrode "
-                                "length); beyond the s2p range the physical fits are extrapolated.",
-                      style="Muted.TLabel", wraplength=600, justify="left").pack(fill="x")
-        for key, label in self.FIELDS.get(k, []):
-            self.vars[key] = tk.StringVar(value=str(p.get(key, "")))
-            self._row(frm, label, self.vars[key])
-        r = ttk.Frame(frm, style="Panel.TFrame"); r.pack(fill="x", pady=(8, 0))
-        ttk.Button(r, text="OK", style="Accent.TButton", command=self._ok).pack(side="right")
-        ttk.Button(r, text="Cancel", command=self.destroy).pack(side="right", padx=4)
-        self.grab_set()
-        self.wait_window(self)
-
-    def _row(self, parent, label, var):
-        r = ttk.Frame(parent, style="Panel.TFrame"); r.pack(fill="x", pady=2)
-        ttk.Label(r, text=label, style="Muted.TLabel", width=30).pack(side="left")
-        ttk.Entry(r, textvariable=var).pack(side="left", fill="x", expand=True)
-
-    def _add_files(self):
-        for pth in filedialog.askopenfilenames(parent=self, filetypes=[("Touchstone", "*.s*p *.ts"), ("All", "*.*")]):
-            self.lb.insert("end", pth)
-
-    def _detect(self):
-        if self.lb.size() == 0:
-            return
-        try:
-            n = C.read_touchstone(self.lb.get(0))
-            d = C.detect_ports(n)
-            if d["port_map"] is not None:
-                self.pm.set(", ".join(str(i + 1) for i in d["port_map"]))
-                self.passive.set(not d["active"])
-            self.det.config(text=d["text"])
-        except Exception as exc:
-            self.det.config(text=f"{type(exc).__name__}: {exc}")
-
-    def _ok(self):
-        b, p = self.b, self.b["params"]
-        try:
-            b["name"] = self.name.get().strip() or C.KIND_LABEL[b["kind"]]
-            if b["kind"] in C.DATA_LIMITED:
-                p["paths"] = list(self.lb.get(0, "end"))
-                pm = [int(x) - 1 for x in self.pm.get().replace(";", ",").split(",") if x.strip()]
-                need = 4 if b["kind"] == "touchstone_pair" else 3
-                if len(pm) != need:
-                    raise ValueError(f"the port map needs {need} ports")
-                p["port_map"] = pm
-                if b["kind"] == "touchstone_pair":
-                    p["model"], p["passive"], p["sweep"] = self.model.get(), bool(self.passive.get()), bool(self.sweep.get())
-            if b["kind"] == "mzm_model":
-                p["s2p_path"] = self.s2p.get()
-            for key, var in self.vars.items():
-                p[key] = float(var.get())
-        except ValueError as exc:
-            messagebox.showerror("Block", str(exc), parent=self)
-            return
-        self.ok = True
-        self.destroy()

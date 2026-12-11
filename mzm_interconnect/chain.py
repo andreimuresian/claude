@@ -118,11 +118,14 @@ def detect_ports(ntw: rf.Network) -> dict:
                f"Forward/reverse {ratio_dB:.0f} dB. {how}. Sdd21 {20 * np.log10(np.mean(np.abs(d[band]))):.1f} dB, "
                f"Scc21 {20 * np.log10(np.mean(np.abs(c[band]))):.1f} dB (band mean). Which input is P is a convention.")
         return dict(active=True, port_map=[iP, iN, oP, oN], text=txt)
-    # passive: strongest disjoint pairing
+    # passive: strongest disjoint pairing. Direction and P/N are not in the data; suggested convention: the
+    # lower-numbered port of each through pair is the input, and the pair containing port 1 is P.
     best = max((((0, 1), (2, 3)), ((0, 2), (1, 3)), ((0, 3), (1, 2))), key=lambda pr: m[pr[0]] + m[pr[1]])
-    return dict(active=False, port_map=None,
-                text=f"passive (forward/reverse {ratio_dB:.1f} dB): through pairs {best[0][0] + 1}-{best[0][1] + 1} "
-                     f"and {best[1][0] + 1}-{best[1][1] + 1}. Direction and P/N are not in the data: set the map.")
+    (pa, pb), (qa, qb) = sorted([tuple(sorted(best[0])), tuple(sorted(best[1]))])
+    pm = [pa, qa, pb, qb]
+    return dict(active=False, port_map=pm,
+                text=f"passive: through pairs {pa + 1}-{pb + 1} and {qa + 1}-{qb + 1}. Assumed: lower port of each pair "
+                     f"= input, pair with port {pa + 1} = P (the data cannot tell). Change the ports if not.")
 
 
 def max_phase_step(ntw: rf.Network) -> float:
