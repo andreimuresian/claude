@@ -327,6 +327,7 @@ class ChainWindow(tk.Toplevel):
             e.pack(side="left", padx=2)
             e.bind("<FocusOut>", lambda ev: self._changed())
             ttk.Button(row, text="Detect", command=lambda k=key: self._detect(k)).pack(side="left", padx=2)
+            ttk.Button(row, text="Raw vs model", command=lambda k=key: self._fit_window(k)).pack(side="left", padx=2)
             v["data"] = tk.StringVar(value=s["data"])
             row = ttk.Frame(inner, style="Panel.TFrame"); row.pack(fill="x", pady=1)
             lab = ttk.Label(row, text="Data", style="Muted.TLabel", width=12)
@@ -373,7 +374,9 @@ class ChainWindow(tk.Toplevel):
                 e = ttk.Entry(row, textvariable=v[k], width=10)
                 e.pack(side="left", padx=2)
                 e.bind("<FocusOut>", lambda ev: self._changed())
-            ttk.Button(inner, text="Take file and values from the main window", command=self._mzm_from_main).pack(anchor="w", pady=2)
+            row = ttk.Frame(inner, style="Panel.TFrame"); row.pack(fill="x", pady=2)
+            ttk.Button(row, text="Take file and values from the main window", command=self._mzm_from_main).pack(side="left")
+            ttk.Button(row, text="Raw vs model", command=lambda: self._fit_window("mzm")).pack(side="left", padx=4)
             v["info"] = ttk.Label(inner, text="Touchstone of one electrode line (measured or CST). Its loss, index and "
                                               "impedance per unit length give the EO response of the chosen electrode "
                                               "length, push-pull (P on one arm, N on the other), terminated in Rt.",
@@ -449,6 +452,87 @@ class ChainWindow(tk.Toplevel):
             s["info"] = f"{type(exc).__name__}: {exc}"
         v["info"].config(text=s["info"])
         self._changed()
+
+    def _fit_window(self, key):
+        """Raw file against the model the chain uses for it (transmission, group delay, input reflection)."""
+        self._collect()
+        s = self.slots[key]
+        title = dict((k, ti) for k, ti, _, _ in SLOTS)[key]
+        mode = self.vars["excitation"].get()
+        try:
+            if key == "mzm":
+                if not s["s2p"]:
+                    raise ValueError("no line .s2p chosen")
+                kind, prm = "mzm", dict(s2p_path=s["s2p"], L_meas_mm=float(s["L_meas_mm"]))
+                mode_txt = "line S21 / S11 (single line)"
+            else:
+                if not s["paths"]:
+                    raise ValueError("no file chosen")
+                b = [x for x in self._blocks_for_check(key)][0]
+                kind, prm = "ts", b["params"]
+                mode_txt = f"{MODE_NAME[mode][0]} / {MODE_NAME[mode][1]} ({mode})"
+            self.status.config(text=f"{title}: computing raw vs model...")
+            self.update_idletasks()
+            r = C.fit_check(kind, prm, mode, float(self.vars["step"].get()))
+        except Exception as exc:
+            self.status.config(text=f"{title}: {type(exc).__name__}: {exc}")
+            return
+        from .gui import FigurePane
+        th = self.theme; tf = th["fig"]
+        win = tk.Toplevel(self)
+        win.title(f"Raw vs model  --  {title}")
+        win.geometry("1000x820")
+        win.configure(bg=th["bg"])
+        tk.Label(win, text=f"{title}: {r['desc']}\nrms difference: transmission {r['err_T_dB']:.3f} dB, input reflection "
+                           f"{r['err_R_dB']:.2f} dB (where |S11| > -40 dB)", bg=th["bg"], fg=th["fg"], justify="left",
+                 anchor="w", font=("Segoe UI", 9), wraplength=960).pack(fill="x", padx=10, pady=6)
+        fig = Figure(figsize=(9, 7.5), facecolor=tf["bg"])
+        axs = [fig.add_subplot(3, 1, i + 1) for i in range(3)]
+        gd = lambda f, x: -np.gradient(np.unwrap(np.angle(x)), 2 * np.pi * f * 1e9) * 1e12
+
+        def gd_raw(f, x, span=0.5):
+            """raw group delay as the phase slope over +-span/2 GHz (point-to-point it is only noise)"""
+            ph = np.unwrap(np.angle(x)); k = max(1, int(round(span / 2 / np.median(np.diff(f)))))
+            out = np.full_like(f, np.nan)
+            out[k:-k] = -(ph[2 * k:] - ph[:-2 * k]) / (2 * np.pi * (f[2 * k:] - f[:-2 * k]) * 1e9) * 1e12
+            return out
+        for ax, yr, ym, lab in ((axs[0], _db(r["T_raw"]), _db(r["T_mod"]), "transmission (dB)"),
+                                (axs[1], gd_raw(r["f_raw"], r["T_raw"]), gd(r["f_mod"], r["T_mod"]),
+                                 "group delay (ps)\n(raw: slope over 0.5 GHz)"),
+                                (axs[2], _db(r["R_raw"]), _db(r["R_mod"]), "input reflection (dB)")):
+            ax.plot(r["f_raw"], yr, color=tf["fg"], lw=2.2, alpha=0.35, label="raw file")
+            ax.plot(r["f_mod"], ym, color="#4f9cf9", lw=1.2, label="model used in the chain")
+            ax.set_ylabel(lab, color=tf["fg"])
+            ax.set_facecolor(tf["axes"]); ax.grid(True, alpha=0.25, color=tf["grid"])
+            ax.tick_params(colors=tf["fg"], labelsize=8)
+            for sp in ax.spines.values():
+                sp.set_color(tf["grid"])
+        ys = gd(r["f_mod"], r["T_mod"]); ys = ys[np.isfinite(ys)]
+        if ys.size:
+            lo, hi = np.percentile(ys, [1, 99]); pad = 0.5 * max(hi - lo, 5.0)
+            axs[1].set_ylim(lo - pad, hi + pad)
+        axs[0].set_title(mode_txt, color=tf["fg"], fontsize=9)
+        axs[2].set_xlabel("Frequency (GHz)", color=tf["fg"])
+        leg = axs[0].legend(fontsize=8, frameon=False, loc="best")
+        for txt in leg.get_texts():
+            txt.set_color(tf["fg"])
+        fig.tight_layout()
+        pane = FigurePane(win, th)
+        pane.pack(fill="both", expand=True)
+        pane.show(fig)
+        self.status.config(text=f"{title}: raw vs model shown")
+
+    def _blocks_for_check(self, key):
+        """The engine block of one touchstone slot, as the chain would use it (included or not)."""
+        keep = self.slots[key]["include"]
+        try:
+            self.slots[key]["include"] = True
+            only = {k: dict(v, include=(k == key)) for k, v in self.slots.items()}
+            saved, self.slots = self.slots, only
+            return self._blocks()
+        finally:
+            self.slots = saved
+            self.slots[key]["include"] = keep
 
     def _axes_auto(self):
         for k in ("x_min", "x_max", "y1_min", "y1_max", "y2_min", "y2_max"):

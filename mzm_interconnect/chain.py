@@ -205,13 +205,17 @@ def touchstone_on_grid(ntw: rf.Network, grid: rf.Frequency, p: dict) -> tuple:
     model = p.get("model", "spline")
     if model == "spline":
         n = ntw.interpolate(grid, kind="cubic"); n.name = ntw.name
-        return n, "cubic spline"
+        return n, "simulated: cubic spline of the file data"
     flat, tau = _delay_split(ntw)
-    sm, npts = _smooth(flat, ntw.f, float(p.get("smooth_window_GHz", 0.3)) * 1e9)
+    # window: 0.3 GHz (keeps ~3 ns of impulse response after the delay is removed), but never fewer than 4 raw
+    # points: on a coarse file (driver, 137.5 MHz step) 0.3 GHz would average 2 points and remove no noise
+    win_hz = max(float(p.get("smooth_window_GHz", 0.3)) * 1e9, 4 * float(np.median(np.diff(ntw.f))))
+    sm, npts = _smooth(flat, ntw.f, win_hz)
     main = np.median(np.abs(ntw.s), axis=0) > 0.1
     np.fill_diagonal(main, False)
     tx = tau[main].max() if main.any() else 0.0
-    note = f"smoothed {npts} pts" + (f", transmission delay {tx * 1e12:.0f} ps removed/restored" if tx > 0 else "")
+    note = (f"complex average over {win_hz / 1e9:.2f} GHz ({npts} points, keeps ~{1e9 / win_hz:.1f} ns of impulse response)"
+            + (f", transmission delay {tx * 1e12:.0f} ps removed/restored" if tx > 0 else ""))
     restore = np.exp(-1j * 2 * np.pi * grid.f[:, None, None] * tau[None])
     smn = rf.Network(frequency=ntw.frequency, s=sm, z0=ntw.z0)
     if model == "vector_fit":
@@ -225,7 +229,7 @@ def touchstone_on_grid(ntw: rf.Network, grid: rf.Frequency, p: dict) -> tuple:
         ev = lambda f: np.stack([np.stack([vf.get_model_response(i, j, f) for j in range(ntw.nports)], -1)
                                  for i in range(ntw.nports)], -2)
         err = _rel_err(ev(ntw.f), sm)
-        win = float(p.get("smooth_window_GHz", 0.3)) * 1e9
+        win = win_hz
         peak = np.max(np.abs(vf.residues), axis=0) / np.abs(np.real(vf.poles))
         width = max(win / 2, 2 * float(np.median(np.diff(ntw.f))))     # narrower than this: not supported by the data
         narrow = int(np.sum((np.abs(np.real(vf.poles)) / (2 * np.pi) < width) & (peak > 0.01 * np.abs(sm).max())))
@@ -234,7 +238,7 @@ def touchstone_on_grid(ntw: rf.Network, grid: rf.Frequency, p: dict) -> tuple:
                     f"vector fit (error {err:.3f}; {note})")
         note += f"; vector fit rejected ({narrow} narrow pole(s), error {err:.3f})"
     s = smn.interpolate(grid, kind="cubic").s * restore
-    return rf.Network(frequency=grid, s=s, z0=Z0, name=ntw.name), f"smoothed + spline ({note})"
+    return rf.Network(frequency=grid, s=s, z0=Z0, name=ntw.name), f"measured: {note}, then cubic spline"
 
 
 def _pair_from_abcd(grid: rf.Frequency, A, B, C, D, name) -> rf.Network:
@@ -511,3 +515,52 @@ def analyse(f_GHz, T, norm="plateau", f_norm_GHz=1.0, level=-3.0, mask=None, gd_
                 gd=gd, gd_mean=float(np.mean(gd[g])) if g.any() else float("nan"),
                 gd_pp=float(np.ptp(gd[g])) if g.any() else float("nan"),
                 mask="pass" if not viol else "FAIL: " + "; ".join(viol))
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# raw data vs the model used in the chain (fit check)
+# ----------------------------------------------------------------------------------------------------------------
+def _mode_2port(s, mode):
+    """(T, R) of a 4-port in block order (in P, in N, out P, out N) for an excitation."""
+    c = mode_curves(rf.Network(frequency=rf.Frequency.from_f(np.arange(len(s)) + 1.0, unit="hz"), s=s, z0=Z0), False)[mode]
+    return c["T"], c["R"]
+
+
+def fit_check(kind: str, params: dict, mode: str = "differential", step_MHz: float = 10.0) -> dict:
+    """Raw file against the model the chain uses for it, on the file's own frequency range.
+    kind 'ts': params = paths, port_map, model, ...  ->  transmission / reflection for the excitation `mode`.
+    kind 'mzm': params = s2p_path, L_meas_mm  ->  the line as measured against the line rebuilt from the fitted
+    attenuation, microwave index and impedance (what the EO model uses), at the measured length.
+    Returns dict(f_raw, T_raw, R_raw, f_mod, T_mod, R_mod, desc, err_T_dB, err_R_dB) with errors as rms differences
+    in dB over the raw band (transmission) and over points where |S11| > -40 dB (reflection)."""
+    if kind == "ts":
+        raw = reorder(read_touchstone(params["paths"][0]), (params.get("port_maps") or [params["port_map"]])[0])
+        f0, f1 = raw.f[0], raw.f[-1]
+        grid = rf.Frequency.from_f(np.linspace(f0, f1, int(round((f1 - f0) / (step_MHz * 1e6))) + 1), unit="hz")
+        mod, desc = touchstone_on_grid(raw, grid, params)
+        Tr, Rr = _mode_2port(raw.s, mode)
+        Tm, Rm = _mode_2port(mod.s, mode)
+        fr, fm = raw.f / 1e9, grid.f / 1e9
+    else:
+        from .physics import NP_PER_DB, C0
+        raw = read_touchstone(params["s2p_path"])
+        fit = mzm_fit(params)
+        L = float(params["L_meas_mm"]) * 1e-3
+        fr = raw.f / 1e9
+        fm = np.linspace(max(fr[0], 0.05), fr[-1], max(int((fr[-1] - fr[0]) / (step_MHz / 1e3)), 50))
+        fe = np.maximum(fm, fit.f_min_sim_GHz)
+        g = fit.alpha_dB_cm(fe) * 100 * NP_PER_DB + 1j * 2 * np.pi * fm * 1e9 * np.real(fit.nm(fe)) / C0
+        Z = fit.Zc(fe)
+        A = np.cosh(g * L); B = Z * np.sinh(g * L); Cc = np.sinh(g * L) / Z
+        den = A + B / Z0 + Cc * Z0 + A
+        Tm = 2 / den; Rm = (A + B / Z0 - Cc * Z0 - A) / den
+        Tr, Rr = raw.s[:, 1, 0], raw.s[:, 0, 0]
+        desc = (f"line rebuilt from the fitted alpha, n_m, Zc (MZM Studio extraction, fit range "
+                f"{fit.f_min_sim_GHz:.1f}-{fit.f_max_sim_GHz:.1f} GHz), at the measured length {L * 1e3:g} mm. A uniform "
+                f"line: the probe pads and launches of the measurement are not in it, so its reflection is lower")
+    db = lambda x: 20 * np.log10(np.maximum(np.abs(x), 1e-12))
+    ip = lambda y: np.interp(fr, fm, y)
+    eT = float(np.sqrt(np.mean((db(Tr) - ip(db(Tm))) ** 2)))
+    sel = db(Rr) > -40
+    eR = float(np.sqrt(np.mean((db(Rr)[sel] - ip(db(Rm))[sel]) ** 2))) if sel.any() else float("nan")
+    return dict(f_raw=fr, T_raw=Tr, R_raw=Rr, f_mod=fm, T_mod=Tm, R_mod=Rm, desc=desc, err_T_dB=eT, err_R_dB=eR)
