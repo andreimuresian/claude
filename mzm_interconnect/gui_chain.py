@@ -35,8 +35,11 @@ from matplotlib.figure import Figure
 from . import chain as C
 
 EXCITATIONS = ("differential", "single-ended (P)", "common")
-PLOTS = ("EO / transmission, normalised", "EO / transmission, raw", "Input reflection", "Mode conversion",
-         "Group delay")
+PLOTS_EO = ("EO response, normalised", "EO response, raw", "Input reflection S11", "Group delay")
+PLOTS_EL = ("Transmission S21", "Input reflection S11", "Output reflection S22", "Group delay", "Phase (unwrapped)")
+PLOTS = PLOTS_EO + PLOTS_EL
+MODE_NAME = {"differential": ("Sdd21", "Sdd11", "Sdd22"), "single-ended (P)": ("S(out P, in P)", "S(in P, in P)", "S(out P, out P)"),
+             "common": ("Scc21", "Scc11", "Scc22")}
 COLORS = ["#4f9cf9", "#eb6834", "#1baa7d", "#d94f8a", "#9b6cd9", "#d9b23f", "#4fc2d9", "#8a93a5"]
 
 # key, title, kind, short name in the diagram
@@ -86,7 +89,7 @@ class ChainWindow(tk.Toplevel):
         self.w = {}                                  # slot widgets / variables
         self.vars = {k: tk.StringVar(value=v) for k, v in dict(
             Rs="50", RL="50", f_max="200", step="10", excitation="differential", norm="plateau",
-            f_norm="1", level="-3", plot=PLOTS[0], x_min="", x_max="", y1_min="", y1_max="", y2_min="",
+            f_norm="1", level="-3", plot=PLOTS_EL[0], x_min="", x_max="", y1_min="", y1_max="", y2_min="",
             y2_max="").items()}
         self.mask_on = tk.BooleanVar(value=True)
 
@@ -140,10 +143,11 @@ class ChainWindow(tk.Toplevel):
                 ("excitation", "Excitation", EXCITATIONS,
                  "Applied at the chain input. Differential: P = +1/sqrt2, N = -1/sqrt2. Single-ended: P only, N "
                  "terminated. Common: both +1/sqrt2. No block changes with it."),
-                ("norm", "Normalisation", ("plateau", "point"),
+                ("norm", "Normalisation (EO)", ("plateau", "point"),
                  "plateau: 0 dB = mean over one period of the dominant standing-wave ripple (MZM Studio). "
                  "point: value at f norm."),
-                ("plot", "Plot", PLOTS, "")):
+                ("plot", "Plot", PLOTS_EL, "Without the MZM: electrical transmission and reflections of the "
+                                                "cascade. With the MZM: EO response, bandwidth and mask.")):
             row = ttk.Frame(box.body, style="Panel.TFrame")
             row.pack(fill="x", pady=2)
             lab = ttk.Label(row, text=label, style="Muted.TLabel", width=24, anchor="w")
@@ -151,10 +155,12 @@ class ChainWindow(tk.Toplevel):
             cb = ttk.Combobox(row, textvariable=self.vars[key], state="readonly", values=values)
             cb.pack(side="left", fill="x", expand=True)
             cb.bind("<<ComboboxSelected>>", lambda e: self.replot())
+            if key == "plot":
+                self.plot_cb = cb
             if tip:
                 Tooltip(lab, tip, t)
-        self._entry_row(box.body, self.vars["f_norm"], "f norm (GHz), point mode", "")
-        self._entry_row(box.body, self.vars["level"], "Bandwidth level (dB)", "")
+        self._entry_row(box.body, self.vars["f_norm"], "f norm (GHz), EO point mode", "")
+        self._entry_row(box.body, self.vars["level"], "EO bandwidth level (dB)", "")
         ttk.Checkbutton(box.body, text="Show mask (normalised EO)", variable=self.mask_on,
                         command=self.replot).pack(anchor="w", padx=4, pady=2)
 
@@ -559,8 +565,14 @@ class ChainWindow(tk.Toplevel):
 
     def _done(self, out):
         self.results, self._log, self._blocks_used = out
-        names = " + ".join(b["name"].split(":")[0] for b in self._blocks_used)
-        names = names if len(names) <= 70 else names[:67] + "..."
+        def short(b):
+            nm = b["name"].split(":")[0]
+            ps = b["params"].get("paths", [])
+            if b["name"] == "Driver" and len(ps) == 1:      # the driver is the block people swap: name its file
+                nm += f" ({os.path.splitext(os.path.basename(ps[0]))[0][:22]})"
+            return nm
+        names = " + ".join(short(b) for b in self._blocks_used)
+        names = names if len(names) <= 90 else names[:87] + "..."
         for r in self.results:
             r.label = names if r.label == "chain" else f"{r.label} | {names}"
         self.replot()
@@ -577,68 +589,89 @@ class ChainWindow(tk.Toplevel):
         self.replot()
 
     def _analyse(self, r):
-        mode = self.vars["excitation"].get()
-        T = r.curves[mode]["T"]
+        """EO bandwidth analysis: only for a chain that ends with the MZM."""
+        if not r.ends_eo:
+            return None
+        T = r.curves[self.vars["excitation"].get()]["T"]
         if np.max(np.abs(T)) < 1e-9:
             return None
         return C.analyse(r.f_GHz, T, norm=self.vars["norm"].get(), f_norm_GHz=float(self.vars["f_norm"].get()),
-                         level=float(self.vars["level"].get()), mask=C.DEFAULT_MASK if r.ends_eo else None)
+                         level=float(self.vars["level"].get()), mask=C.DEFAULT_MASK)
 
-    def replot(self):
+    @staticmethod
+    def _gd(f_GHz, x):
+        return -np.gradient(np.unwrap(np.angle(x)), 2 * np.pi * f_GHz * 1e9) * 1e12
+
+    def _set_plot_options(self, eo):
+        opts = PLOTS_EO if eo else PLOTS_EL
+        self.plot_cb.configure(values=opts)
+        if self.vars["plot"].get() not in opts:
+            self.vars["plot"].set(opts[0])
+
+    def replot(self):                                  # noqa: C901
         if not self.results and not self.frozen:
             return
         t = self.theme["fig"]
         mode = self.vars["excitation"].get()
+        eo = (self.results or [r for _, r in self.frozen])[0].ends_eo
+        self._set_plot_options(eo)
         what = self.vars["plot"].get()
+        names = MODE_NAME[mode]
+        lines = [(tg, r) for tg, r in ([("", r) for r in self.results] + self.frozen) if r.ends_eo == eo]
+        skipped = len(self.results) + len(self.frozen) - len(lines)
         fig = Figure(figsize=(9, 7), facecolor=t["bg"])
         ax = fig.add_subplot(2, 1, 1)
         ax2 = fig.add_subplot(2, 1, 2, sharex=ax)
-        lines = [("", r) for r in self.results] + self.frozen
         rows = []
-        f_ext = min([r.extrapolated_from_GHz for _, r in lines] + [np.inf])
         for k, (tag, r) in enumerate(lines):
             c = COLORS[k % len(COLORS)]
             ls = "-" if not tag else "--"
             lab = (f"{tag} " if tag else "") + r.label
+            cv = r.curves[mode]; f = r.f_GHz
+            gd = self._gd(f, cv["T"])
             a = self._analyse(r)
-            cv = r.curves[mode]
-            if what.startswith("EO / transmission, normalised") and a is not None:
-                y = a["norm"]
-            elif what.startswith("EO / transmission, raw"):
-                y = _db(cv["T"])
-            elif what == "Input reflection":
-                y = _db(cv["R"])
-            elif what == "Mode conversion":
-                y = _db(cv["X"]) - _db(cv["T"])
-            else:
-                y = a["gd"] if a is not None else np.full_like(r.f_GHz, np.nan)
-            ax.plot(r.f_GHz, y, ls, color=c, lw=1.4, label=lab)
-            if a is not None:
-                ax2.plot(r.f_GHz, a["gd"] if what != "Group delay" else _db(cv["R"]), ls, color=c, lw=1.0)
-                if what.startswith("EO / transmission, normalised") and not a["clipped"]:
+            if eo:
+                top = {"EO response, normalised": a["norm"] if a else _db(cv["T"]), "EO response, raw": _db(cv["T"]),
+                       "Input reflection S11": _db(cv["R"]), "Group delay": gd}[what]
+                bottom = _db(cv["R"]) if what == "Group delay" else gd
+                if what == "EO response, normalised" and a and not a["clipped"]:
                     ax.axvline(a["bw"], color=c, ls=":", lw=1)
-                rows.append((tag, r, a))
-        if what.startswith("EO / transmission, normalised"):
+            else:
+                top = {"Transmission S21": _db(cv["T"]), "Input reflection S11": _db(cv["R"]),
+                       "Output reflection S22": _db(cv["R2"]), "Group delay": gd,
+                       "Phase (unwrapped)": np.unwrap(np.angle(cv["T"]))}[what]
+                bottom = _db(cv["T"]) if what == "Group delay" else gd
+            ax.plot(f, top, ls, color=c, lw=1.4, label=lab)
+            ax2.plot(f, bottom, ls, color=c, lw=1.0)
+            rows.append((tag, r, a))
+        if eo and what == "EO response, normalised":
             ax.axhline(float(self.vars["level"].get()), color=t["grid"], ls=":", lw=1)
-            if self.mask_on.get() and any(r.ends_eo for _, r in lines):
+            if self.mask_on.get():
                 for side, c in (("lower", t["fg"]), ("upper", "#e2504a")):
                     fx, yx = np.array(C.DEFAULT_MASK[side], float).T
                     ax.plot(fx, yx, "--", color=c, lw=1.5)
             ax.set_ylim(max(-35, ax.get_ylim()[0]), max(5, ax.get_ylim()[1]))
-        ylab = {"Input reflection": "|S_in| (dB)", "Mode conversion": "conversion / main (dB)",
-                "Group delay": "group delay (ps)"}.get(what, "EO / transmission (dB)")
-        ax.set_ylabel(f"{ylab}  [{mode}]")
-        ax2.set_ylabel("group delay (ps)" if what != "Group delay" else "|S_in| (dB)")
-        ax2.set_xlabel("Frequency (GHz)")
-        ys = np.concatenate([l.get_ydata() for l in ax2.get_lines()]) if ax2.get_lines() else np.array([])
-        ys = ys[np.isfinite(ys)]
-        if ys.size:                                   # robust range: noisy bands make spikes of thousands of ps
-            lo, hi = np.percentile(ys, [1, 99]); pad = 0.15 * max(hi - lo, 1.0)
-            ax2.set_ylim(lo - pad, hi + pad)
-        if np.isfinite(f_ext):
+        if eo:
+            ylab = {"EO response, normalised": "EO response (dB, normalised)", "EO response, raw": "EO response (dB)",
+                    "Input reflection S11": f"|{names[1]}| (dB)", "Group delay": "EO group delay (ps)"}[what]
+            ylab2 = f"|{names[1]}| (dB)" if what == "Group delay" else "EO group delay (ps)"
+        else:
+            ylab = {"Transmission S21": f"|{names[0]}| (dB)", "Input reflection S11": f"|{names[1]}| (dB)",
+                    "Output reflection S22": f"|{names[2]}| (dB)", "Group delay": f"group delay of {names[0]} (ps)",
+                    "Phase (unwrapped)": f"phase of {names[0]} (rad)"}[what]
+            ylab2 = f"|{names[0]}| (dB)" if what == "Group delay" else f"group delay of {names[0]} (ps)"
+        ax.set_ylabel(f"{ylab}  [{mode}]"); ax2.set_ylabel(ylab2); ax2.set_xlabel("Frequency (GHz)")
+        if "group delay" in ylab2:
+            ys = np.concatenate([l.get_ydata() for l in ax2.get_lines()]) if ax2.get_lines() else np.array([])
+            ys = ys[np.isfinite(ys)]
+            if ys.size:                               # robust range: noisy bands make spikes of thousands of ps
+                lo, hi = np.percentile(ys, [1, 99]); pad = 0.15 * max(hi - lo, 1.0)
+                ax2.set_ylim(lo - pad, hi + pad)
+        f_ext = min([r.extrapolated_from_GHz for _, r in lines] + [np.inf])
+        if np.isfinite(f_ext) and lines:
             for a_ in (ax, ax2):
                 a_.axvspan(f_ext, max(r.f_GHz[-1] for _, r in lines), color=t["grid"], alpha=0.25, lw=0)
-            ax.text(f_ext, ax.get_ylim()[1], " MZM model extrapolated", va="top", fontsize=8, color=t["fg"])
+            ax.text(f_ext, ax.get_ylim()[1], " MZM line extrapolated beyond its data", va="top", fontsize=8, color=t["fg"])
         for a_ in (ax, ax2):
             a_.set_facecolor(t["axes"]); a_.grid(True, alpha=0.25, color=t["grid"])
             a_.tick_params(colors=t["fg"], labelsize=8)
@@ -646,9 +679,10 @@ class ChainWindow(tk.Toplevel):
             for s in a_.spines.values():
                 s.set_color(t["grid"])
         if lines:
-            leg = fig.legend(loc="upper center", ncol=min(4, len(lines)), fontsize=8, frameon=False)
+            leg = fig.legend(loc="upper center", ncol=min(3, len(lines)), fontsize=8, frameon=False)
             for txt in leg.get_texts():
                 txt.set_color(t["fg"])
+
         def num(key):
             try:
                 return float(self.vars[key].get())
@@ -663,37 +697,52 @@ class ChainWindow(tk.Toplevel):
             (a_.set_xlim if lo == "x_min" else a_.set_ylim)(*lim)
         fig.tight_layout(rect=(0, 0, 1, 0.93))
         self.fig.show(fig)
-        self._write_table(rows, mode)
+        self._write_table(rows, mode, eo, skipped)
 
-    def _write_table(self, rows, mode):
+    def _write_table(self, rows, mode, eo, skipped=0):
         out = []
         if self.results and hasattr(self, "_log"):
             out += [l for l in self._log] + [""]
-        hdr = f"{'curve':34s} {'BW (GHz)':>10s} {'BW other norm':>13s} {'ref (dB)':>9s} {'peak (dB)':>9s} " \
-              f"{'ripple (GHz)':>12s} {'GD mean/pp (ps)':>16s}  mask"
-        out += [f"excitation: {mode}; normalisation: {self.vars['norm'].get()}", hdr, "-" * len(hdr)]
         self._table = []
-        for tag, r, a in rows:
-            bw = f"> {a['bw']:.1f}" if a["clipped"] else f"{a['bw']:.1f}"
-            bwa = f"> {a['bw_alt']:.1f}" if a["clipped_alt"] else f"{a['bw_alt']:.1f}"
-            per = f"{a['period']:.2f}" if a["period"] == a["period"] else "none"
-            name = ((tag + " ") if tag else "") + r.label
-            out.append(f"{name[:34]:34s} {bw:>10s} {bwa:>13s} {a['ref']:9.2f} {a['peak']:9.2f} {per:>12s} "
-                       f"{a['gd_mean']:7.0f}/{a['gd_pp']:<7.0f}  {a['mask'] if r.ends_eo else ''}")
-            self._table.append(dict(curve=name, excitation=mode, norm=self.vars["norm"].get(), bw_GHz=a["bw"],
-                                    bw_clipped=a["clipped"], bw_other_norm_GHz=a["bw_alt"], ref_dB=a["ref"],
-                                    peak_dB=a["peak"], ripple_GHz=a["period"], gd_mean_ps=a["gd_mean"],
-                                    gd_pp_ps=a["gd_pp"], mask=a["mask"] if r.ends_eo else ""))
-        if any(np.isfinite(r.extrapolated_from_GHz) for _, r, _ in rows):
-            out.append("shaded: MZM model beyond its line-fit range (physical forms extrapolated)")
-        warn = self._warnings(mode)
-        if warn:
-            out += [""] + warn
+        if eo:
+            hdr = f"{'curve':34s} {'EO BW (GHz)':>11s} {'other norm':>10s} {'peak (dB)':>9s} {'ripple (GHz)':>12s} " \
+                  f"{'GD mean/pp (ps)':>16s}  mask"
+            out += [f"EO response; excitation: {mode}; normalisation: {self.vars['norm'].get()}", hdr, "-" * len(hdr)]
+            for tag, r, a in rows:
+                name = ((tag + " ") if tag else "") + r.label
+                if a is None:
+                    out.append(f"{name[:34]:34s} no EO response for this excitation"); continue
+                bw = f"> {a['bw']:.1f}" if a["clipped"] else f"{a['bw']:.1f}"
+                bwa = f"> {a['bw_alt']:.1f}" if a["clipped_alt"] else f"{a['bw_alt']:.1f}"
+                per = f"{a['period']:.2f}" if a["period"] == a["period"] else "none"
+                out.append(f"{name[:34]:34s} {bw:>11s} {bwa:>10s} {a['peak']:9.2f} {per:>12s} "
+                           f"{a['gd_mean']:7.0f}/{a['gd_pp']:<7.0f}  {a['mask']}")
+                self._table.append(dict(curve=name, excitation=mode, norm=self.vars["norm"].get(), eo_bw_GHz=a["bw"],
+                                        eo_bw_clipped=a["clipped"], eo_bw_other_norm_GHz=a["bw_alt"], peak_dB=a["peak"],
+                                        ripple_GHz=a["period"], gd_mean_ps=a["gd_mean"], gd_pp_ps=a["gd_pp"], mask=a["mask"]))
+            if any(np.isfinite(r.extrapolated_from_GHz) for _, r, _ in rows):
+                out.append("shaded: MZM line beyond its measured/simulated range (physical fits extrapolated)")
+        else:
+            fq = (1, 10, 30, 60, 100, 150)
+            n21 = MODE_NAME[mode][0]
+            hdr = f"{'curve':34s} " + " ".join(f"{q:>6d}" for q in fq) + f" {'max (dB) @GHz':>15s} {'worst S11':>9s} {'GD mean':>8s}"
+            out += [f"electrical cascade (no MZM): |{n21}| in dB at the frequencies (GHz) below; excitation {mode}",
+                    hdr, "-" * len(hdr)]
+            for tag, r, _ in rows:
+                name = ((tag + " ") if tag else "") + r.label
+                f, cv = r.f_GHz, r.curves[mode]
+                m = _db(cv["T"]); vals = []
+                for q in fq:
+                    vals.append(f"{m[np.argmin(abs(f - q))]:6.1f}" if f[0] <= q <= f[-1] else f"{'-':>6s}")
+                k = int(np.argmax(m)); gd = self._gd(f, cv["T"])
+                out.append(f"{name[:34]:34s} " + " ".join(vals) + f" {m[k]:7.1f} @{f[k]:5.1f} {np.max(_db(cv['R'])):9.1f} {np.median(gd):8.0f}")
+                self._table.append(dict(curve=name, excitation=mode, **{f"S21_{q}GHz_dB": (float(m[np.argmin(abs(f - q))]) if f[0] <= q <= f[-1] else "") for q in fq},
+                                        max_dB=float(m[k]), f_max_GHz=float(f[k]), worst_S11_dB=float(np.max(_db(cv["R"]))),
+                                        gd_median_ps=float(np.median(gd))))
+        if skipped:
+            out.append(f"({skipped} frozen curve(s) of the other kind -- {'without' if eo else 'with'} MZM -- not shown)")
         self.txt.delete("1.0", "end")
         self.txt.insert("end", "\n".join(out))
-
-    def _warnings(self, mode):
-        return []
 
     # ------------------------------------------------------------------ export
     def action_export_ts(self):

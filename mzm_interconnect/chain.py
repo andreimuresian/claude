@@ -385,9 +385,11 @@ def mode_curves(se: rf.Network, ends_eo: bool) -> dict:
         cc = lambda o: (s[:, o, 0] + s[:, o, 1] + s[:, o + 1, 0] + s[:, o + 1, 1]) / 2
         cd = lambda o: (s[:, o, 0] - s[:, o, 1] + s[:, o + 1, 0] - s[:, o + 1, 1]) / 2     # common out / diff in
         dc = lambda o: (s[:, o, 0] + s[:, o, 1] - s[:, o + 1, 0] - s[:, o + 1, 1]) / 2     # diff out / common in
-        out["differential"] = dict(T=dd(2), R=dd(0), X=cd(2))
-        out["single-ended (P)"] = dict(T=s[:, 2, 0], R=s[:, 0, 0], X=s[:, 3, 0])
-        out["common"] = dict(T=cc(2), R=cc(0), X=dc(2))
+        dd2 = (s[:, 2, 2] - s[:, 2, 3] - s[:, 3, 2] + s[:, 3, 3]) / 2
+        cc2 = (s[:, 2, 2] + s[:, 2, 3] + s[:, 3, 2] + s[:, 3, 3]) / 2
+        out["differential"] = dict(T=dd(2), R=dd(0), R2=dd2, X=cd(2))
+        out["single-ended (P)"] = dict(T=s[:, 2, 0], R=s[:, 0, 0], R2=s[:, 2, 2], X=s[:, 3, 0])
+        out["common"] = dict(T=cc(2), R=cc(0), R2=cc2, X=dc(2))
     return out
 
 
