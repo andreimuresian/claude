@@ -312,6 +312,7 @@ class ChainResult:
     curves: dict                        # mode -> dict(T, R, X): transmission, input reflection, mode conversion
     notes: list = field(default_factory=list)
     extrapolated_from_GHz: float = float("inf")    # beyond this, physical models are extrapolated
+    elec_curves: dict = None            # with an MZM end: the blocks before it, terminated in RL (electrical)
 
 
 def enabled(blocks):
@@ -450,9 +451,13 @@ def build(blocks, f_max_GHz=200.0, step_MHz=10.0, Rs=50.0, RL=50.0, log=print) -
             else:
                 n, desc, fx = fixed[id(b)]
             nets.append(n.copy()); notes.append(f"{b['name']}: {desc}"); f_ext = min(f_ext, fx)
+        before = [n.copy() for n in nets[:-1]] if ends_eo and len(nets) > 1 else None
         se = cascade(nets, ends_eo, grid, Rs, RL)
         label = os.path.splitext(os.path.basename(vb["params"]["paths"][v]))[0] if vb else "chain"
-        results.append(ChainResult(label, grid.f / 1e9, se, ends_eo, mode_curves(se, ends_eo), notes, f_ext))
+        res = ChainResult(label, grid.f / 1e9, se, ends_eo, mode_curves(se, ends_eo), notes, f_ext)
+        if before:                                   # electrical transmission up to the MZM input
+            res.elec_curves = mode_curves(cascade(before, False, grid, Rs, RL), False)
+        results.append(res)
     return results
 
 

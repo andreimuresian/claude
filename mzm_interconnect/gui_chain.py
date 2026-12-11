@@ -35,7 +35,8 @@ from matplotlib.figure import Figure
 from . import chain as C
 
 EXCITATIONS = ("differential", "single-ended (P)", "common")
-PLOTS_EO = ("EO response, normalised", "EO response, raw", "Input reflection S11", "Group delay")
+PLOTS_EO = ("EO response, normalised", "EO response, raw", "Transmission S21 (blocks before the MZM)",
+            "Input reflection S11", "Group delay")
 PLOTS_EL = ("Transmission S21", "Input reflection S11", "Output reflection S22", "Group delay", "Phase (unwrapped)")
 PLOTS = PLOTS_EO + PLOTS_EL
 MODE_NAME = {"differential": ("Sdd21", "Sdd11", "Sdd22"), "single-ended (P)": ("S(out P, in P)", "S(in P, in P)", "S(out P, out P)"),
@@ -135,6 +136,7 @@ class ChainWindow(tk.Toplevel):
         self._busy = None
         self.results: list = []
         self.frozen: list = []
+        self._stale = False
         self.slots = _new_slots()
         self.w = {}                                  # slot widgets / variables
         self.vars = {k: tk.StringVar(value=v) for k, v in dict(
@@ -556,6 +558,16 @@ class ChainWindow(tk.Toplevel):
     def _changed(self):
         self._collect()
         self._draw_diagram()
+        stale = bool(self.results) and self._snapshot() != getattr(self, "_snap", None)
+        if stale != self._stale:
+            self._stale = stale
+            self.replot()
+
+    def _snapshot(self):
+        """Everything that defines the chain: slots plus the electrical settings."""
+        import json
+        return json.dumps([self.slots] + [self.vars[k].get() for k in ("f_max", "step", "Rs", "RL")],
+                          sort_keys=True, default=str)
 
     def _blocks(self):
         """Included slots -> engine blocks, in physical order."""
@@ -717,6 +729,7 @@ class ChainWindow(tk.Toplevel):
             self.status.config(text=str(exc))
             return
         self._draw_diagram()
+        self._snap = self._snapshot()
         log = []
 
         def work():
@@ -728,6 +741,7 @@ class ChainWindow(tk.Toplevel):
 
     def _done(self, out):
         self.results, self._log, self._blocks_used = out
+        self._stale = False
         def short(b):
             nm = b["name"].split(":")[0]
             ps = b["params"].get("paths", [])
@@ -790,13 +804,22 @@ class ChainWindow(tk.Toplevel):
             c = COLORS[k % len(COLORS)]
             ls = "-" if not tag else "--"
             lab = (f"{tag} " if tag else "") + r.label
+            if eo and self.vars["plot"].get().startswith("Transmission"):
+                lab = lab.replace(" + MZM", "")      # this curve stops at the MZM input
             cv = r.curves[mode]; f = r.f_GHz
             gd = self._gd(f, cv["T"])
             a = self._analyse(r)
             if eo:
-                top = {"EO response, normalised": a["norm"] if a else _db(cv["T"]), "EO response, raw": _db(cv["T"]),
-                       "Input reflection S11": _db(cv["R"]), "Group delay": gd}[what]
-                bottom = _db(cv["R"]) if what == "Group delay" else gd
+                ev = (r.elec_curves or {}).get(mode)
+                if what.startswith("Transmission") and ev is None:
+                    top = np.full_like(f, np.nan)            # MZM alone: nothing before it
+                    bottom = np.full_like(f, np.nan)
+                elif what.startswith("Transmission"):
+                    top, bottom = _db(ev["T"]), self._gd(f, ev["T"])
+                else:
+                    top = {"EO response, normalised": a["norm"] if a else _db(cv["T"]), "EO response, raw": _db(cv["T"]),
+                           "Input reflection S11": _db(cv["R"]), "Group delay": gd}[what]
+                    bottom = _db(cv["R"]) if what == "Group delay" else gd
                 if what == "EO response, normalised" and a and not a["clipped"]:
                     ax.axvline(a["bw"], color=c, ls=":", lw=1)
             else:
@@ -816,8 +839,10 @@ class ChainWindow(tk.Toplevel):
             ax.set_ylim(max(-35, ax.get_ylim()[0]), max(5, ax.get_ylim()[1]))
         if eo:
             ylab = {"EO response, normalised": "EO response (dB, normalised)", "EO response, raw": "EO response (dB)",
+                    "Transmission S21 (blocks before the MZM)": f"|{names[0]}| before the MZM (dB)",
                     "Input reflection S11": f"|{names[1]}| (dB)", "Group delay": "EO group delay (ps)"}[what]
-            ylab2 = f"|{names[1]}| (dB)" if what == "Group delay" else "EO group delay (ps)"
+            ylab2 = f"|{names[1]}| (dB)" if what == "Group delay" else (
+                f"group delay of {names[0]} (ps)" if what.startswith("Transmission") else "EO group delay (ps)")
         else:
             ylab = {"Transmission S21": f"|{names[0]}| (dB)", "Input reflection S11": f"|{names[1]}| (dB)",
                     "Output reflection S22": f"|{names[2]}| (dB)", "Group delay": f"group delay of {names[0]} (ps)",
@@ -831,6 +856,8 @@ class ChainWindow(tk.Toplevel):
                 lo, hi = np.percentile(ys, [1, 99]); pad = 0.15 * max(hi - lo, 1.0)
                 ax2.set_ylim(lo - pad, hi + pad)
         f_ext = min([r.extrapolated_from_GHz for _, r in lines] + [np.inf])
+        if eo and self.vars["plot"].get().startswith("Transmission"):
+            f_ext = np.inf                           # the MZM model is not in this curve
         if np.isfinite(f_ext) and lines:
             for a_ in (ax, ax2):
                 a_.axvspan(f_ext, max(r.f_GHz[-1] for _, r in lines), color=t["grid"], alpha=0.25, lw=0)
@@ -859,6 +886,10 @@ class ChainWindow(tk.Toplevel):
             lim = (cur[0] if vlo is None else vlo, cur[1] if vhi is None else vhi)
             (a_.set_xlim if lo == "x_min" else a_.set_ylim)(*lim)
         fig.tight_layout(rect=(0, 0, 1, 0.93))
+        if self._stale:
+            fig.text(0.5, 0.5, "chain changed since this plot:\npress Compute", ha="center", va="center",
+                     fontsize=16, color="#e2504a", alpha=0.85, weight="bold",
+                     bbox=dict(facecolor=t["bg"], edgecolor="#e2504a", alpha=0.8, boxstyle="round"))
         self.fig.show(fig)
         self._write_table(rows, mode, eo, skipped)
 
