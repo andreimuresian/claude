@@ -82,34 +82,47 @@ def reorder(ntw: rf.Network, port_map) -> rf.Network:
 
 
 def detect_ports(ntw: rf.Network) -> dict:
-    """Guess in/out ports of a 4-port. Active block: |S(out,in)| >> |S(in,out)| -> inputs and outputs follow from
-    the gain direction. Passive (reciprocal) block: only the through pairs can be found; the direction and which
-    line is P are not in the data. Returns {'active', 'port_map' (0-based, in P, in N, out P, out N), 'text'}."""
+    """Guess in P, in N, out P, out N of a 4-port (0-based).
+    Active block: a port is an input if it drives the others much more than it is driven (gain direction):
+    inputs = the two ports with the largest sum |S(i,j)| - |S(j,i)| over i. P = the lower input index (the data
+    cannot say which line is called P). out P = the output that answers in P in phase: for a differential
+    amplifier in P reaches both outputs with equal magnitude and opposite sign, so the magnitude cannot decide;
+    the phase at the lowest frequency (delay negligible) can. For a 'through' block (one output much stronger)
+    the stronger output is out P.
+    Passive (reciprocal) block: only the through pairs can be found; direction and P/N are not in the data."""
     if ntw.nports != 4:
         return dict(active=False, port_map=None, text=f"{ntw.nports}-port file: choose the ports by hand")
     band = (ntw.f > 0.02 * ntw.f[-1]) & (ntw.f < 0.5 * ntw.f[-1])
-    m = np.mean(np.abs(ntw.s[band]), axis=0)
-    best = None
-    for a, b in (((0, 1), (2, 3)), ((0, 2), (1, 3)), ((0, 3), (1, 2))):      # the three ways to pair 4 ports
-        for o1, i1 in (a, a[::-1]):
-            for o2, i2 in (b, b[::-1]):
-                fwd = m[o1, i1] + m[o2, i2]; bwd = m[i1, o1] + m[i2, o2]
-                if best is None or fwd > best[0]:
-                    best = (fwd, bwd, (i1, i2, o1, o2))
-    fwd, bwd, (i1, i2, o1, o2) = best
-    ratio_dB = 20 * np.log10(max(fwd, 1e-12) / max(bwd, 1e-12))
+    m = np.mean(np.abs(ntw.s[band]), axis=0); np.fill_diagonal(m, 0.0)
+    drive = m.sum(axis=0) - m.sum(axis=1)                 # column (as input) minus row (as output)
+    order = np.argsort(drive)[::-1]
+    ins, outs = sorted(order[:2]), sorted(order[2:])
+    fwd = sum(m[o, i] for o in outs for i in ins); bwd = sum(m[i, o] for o in outs for i in ins)
+    ratio_dB = 20 * np.log10(max(fwd, 1e-15) / max(bwd, 1e-15))
     if ratio_dB > 6:
-        (iP, oP), (iN, oN) = sorted([(i1, o1), (i2, o2)])
-        g = 20 * np.log10(np.mean(np.abs(ntw.s[band][:, oP, iP])))
-        x = 20 * np.log10(np.mean(np.abs(ntw.s[band][:, oN, iP])) + 1e-12)
-        txt = (f"active: inputs {iP + 1}, {iN + 1}; outputs {oP + 1}, {oN + 1} (file numbering). Forward/reverse "
-               f"{ratio_dB:.0f} dB; through gain {g:.1f} dB, cross P->N {x:.1f} dB. P = lower input index (the file "
-               f"does not say which line is P).")
+        iP, iN = ins
+        a, b = outs
+        ga, gb = m[a, iP], m[b, iP]
+        k0 = 0                                             # lowest frequency: delay phase negligible
+        ph = lambda o: float(np.degrees(np.angle(ntw.s[k0, o, iP])))
+        if abs(20 * np.log10(ga / gb)) > 3:                # through type: the stronger output
+            oP, oN = (a, b) if ga > gb else (b, a)
+            how = f"through type: in P reaches {oP + 1} {20 * np.log10(max(ga, gb) / min(ga, gb)):.0f} dB stronger"
+        else:                                              # differential: equal magnitudes, decide by phase
+            oP, oN = (a, b) if abs(ph(a)) < abs(ph(b)) else (b, a)
+            how = (f"differential type: in P reaches both outputs equally; in phase with {oP + 1} "
+                   f"({ph(oP):+.0f} deg at {ntw.f[k0] / 1e9:.2f} GHz), inverted to {oN + 1} ({ph(oN):+.0f} deg)")
+        d = (ntw.s[:, oP, iP] - ntw.s[:, oP, iN] - ntw.s[:, oN, iP] + ntw.s[:, oN, iN]) / 2
+        c = (ntw.s[:, oP, iP] + ntw.s[:, oP, iN] + ntw.s[:, oN, iP] + ntw.s[:, oN, iN]) / 2
+        txt = (f"active: inputs {iP + 1}, {iN + 1}; outputs {oP + 1} (P), {oN + 1} (N), file numbering. "
+               f"Forward/reverse {ratio_dB:.0f} dB. {how}. Sdd21 {20 * np.log10(np.mean(np.abs(d[band]))):.1f} dB, "
+               f"Scc21 {20 * np.log10(np.mean(np.abs(c[band]))):.1f} dB (band mean). Which input is P is a convention.")
         return dict(active=True, port_map=[iP, iN, oP, oN], text=txt)
-    pairs = sorted([tuple(sorted((i1, o1))), tuple(sorted((i2, o2)))])
+    # passive: strongest disjoint pairing
+    best = max((((0, 1), (2, 3)), ((0, 2), (1, 3)), ((0, 3), (1, 2))), key=lambda pr: m[pr[0]] + m[pr[1]])
     return dict(active=False, port_map=None,
-                text=f"passive (forward/reverse {ratio_dB:.1f} dB): through pairs {pairs[0][0] + 1}-{pairs[0][1] + 1} "
-                     f"and {pairs[1][0] + 1}-{pairs[1][1] + 1}. Direction and P/N are not in the data: set the map.")
+                text=f"passive (forward/reverse {ratio_dB:.1f} dB): through pairs {best[0][0] + 1}-{best[0][1] + 1} "
+                     f"and {best[1][0] + 1}-{best[1][1] + 1}. Direction and P/N are not in the data: set the map.")
 
 
 def max_phase_step(ntw: rf.Network) -> float:
@@ -118,7 +131,11 @@ def max_phase_step(ntw: rf.Network) -> float:
         for j in range(ntw.nports):
             if i == j:
                 continue
-            s = ntw.s[:, i, j]; ok = np.abs(s) > 1e-2
+            s = ntw.s[:, i, j]
+            med = np.median(np.abs(s))
+            if med < 0.1:                                  # main transmission terms only (> -20 dB)
+                continue
+            ok = np.abs(s) > 0.3 * med                     # skip nulls (the phase legitimately flips there)
             if ok.sum() > 3:
                 worst = max(worst, float(np.abs(np.angle(s[1:] / s[:-1]))[ok[1:] & ok[:-1]].max()))
     return worst
@@ -159,7 +176,10 @@ def touchstone_on_grid(ntw: rf.Network, grid: rf.Frequency, p: dict) -> tuple:
         return n, "cubic spline"
     flat, tau = _delay_split(ntw)
     sm, npts = _smooth(flat, ntw.f, float(p.get("smooth_window_GHz", 0.3)) * 1e9)
-    note = f"smoothed {npts} pts" + (f", delay {tau.max() * 1e12:.0f} ps" if tau.max() > 0 else "")
+    main = np.median(np.abs(ntw.s), axis=0) > 0.1
+    np.fill_diagonal(main, False)
+    tx = tau[main].max() if main.any() else 0.0
+    note = f"smoothed {npts} pts" + (f", transmission delay {tx * 1e12:.0f} ps removed/restored" if tx > 0 else "")
     restore = np.exp(-1j * 2 * np.pi * grid.f[:, None, None] * tau[None])
     smn = rf.Network(frequency=ntw.frequency, s=sm, z0=ntw.z0)
     if model == "vector_fit":

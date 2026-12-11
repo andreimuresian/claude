@@ -71,7 +71,12 @@ class ChainWindow(tk.Toplevel):
         right = ttk.Frame(pane, style="Bg.TFrame")
         pane.add(right, weight=1)
         sf = ScrollFrame(left, t)
+        sf.canvas.configure(width=480)
         sf.pack(fill="both", expand=True)
+        st_ = ttk.Style(self)
+        st_.configure("Chain.Treeview", background=t["card"], fieldbackground=t["card"], foreground=t["fg"],
+                      rowheight=20)
+        st_.map("Chain.Treeview", background=[("selected", t["accent"])], foreground=[("selected", "#ffffff")])
         body = sf.inner
         self._wrapped = []
         left.bind("<Configure>", self._rewrap, add="+")
@@ -90,7 +95,7 @@ class ChainWindow(tk.Toplevel):
         tf = ttk.Frame(box.body, style="Panel.TFrame")
         tf.pack(fill="x", padx=4)
         self.tree = ttk.Treeview(tf, columns=("on", "name", "type", "info"), show="headings", height=8,
-                                 selectmode="browse")
+                                 selectmode="browse", style="Chain.Treeview")
         for c, w, txt in (("on", 36, "On"), ("name", 120, "Name"), ("type", 120, "Type"), ("info", 200, "Files / values")):
             self.tree.heading(c, text=txt)
             self.tree.column(c, width=w, stretch=(c == "info"), anchor="w")
@@ -222,7 +227,9 @@ class ChainWindow(tk.Toplevel):
         self.tree.delete(*self.tree.get_children())
         for i, b in enumerate(self.blocks):
             self.tree.insert("", "end", iid=str(i), values=("x" if b.get("enabled", True) else "", b["name"],
-                                                            C.KIND_LABEL[b["kind"]], self._info(b)))
+                                                            C.KIND_LABEL[b["kind"]], self._info(b)),
+                             tags=(() if b.get("enabled", True) else ("off",)))
+        self.tree.tag_configure("off", foreground=self.theme["muted"])
         if select is not None and 0 <= select < len(self.blocks):
             self.tree.selection_set(str(select))
 
@@ -289,6 +296,13 @@ class ChainWindow(tk.Toplevel):
         with open(path) as fh:
             d = json.load(fh)
         self.blocks = d.get("blocks", [])
+        base = os.path.dirname(os.path.abspath(path))          # relative file paths: relative to the chain file
+        for bl in self.blocks:
+            pp = bl.get("params", {})
+            if "paths" in pp:
+                pp["paths"] = [q if os.path.isabs(q) else os.path.normpath(os.path.join(base, q)) for q in pp["paths"]]
+            if pp.get("s2p_path") and not os.path.isabs(pp["s2p_path"]):
+                pp["s2p_path"] = os.path.normpath(os.path.join(base, pp["s2p_path"]))
         for k, v in d.get("settings", {}).items():
             if k == "mask_on":
                 self.mask_on.set(bool(v))
@@ -317,6 +331,10 @@ class ChainWindow(tk.Toplevel):
 
     def _done(self, out):
         self.results, self._log, self._blocks_used = out
+        names = " > ".join(b["name"] for b in C.enabled(self._blocks_used))
+        names = names if len(names) <= 70 else names[:67] + "..."
+        for r in self.results:
+            r.label = names if r.label == "chain" else f"{r.label} | {names}"
         self.replot()
 
     def action_freeze(self):
@@ -384,6 +402,11 @@ class ChainWindow(tk.Toplevel):
         ax.set_ylabel(f"{ylab}  [{mode}]")
         ax2.set_ylabel("group delay (ps)" if what != "Group delay" else "|S_in| (dB)")
         ax2.set_xlabel("Frequency (GHz)")
+        ys = np.concatenate([l.get_ydata() for l in ax2.get_lines()]) if ax2.get_lines() else np.array([])
+        ys = ys[np.isfinite(ys)]
+        if ys.size:                                   # robust range: noisy bands make spikes of thousands of ps
+            lo, hi = np.percentile(ys, [1, 99]); pad = 0.15 * max(hi - lo, 1.0)
+            ax2.set_ylim(lo - pad, hi + pad)
         if np.isfinite(f_ext):
             for a_ in (ax, ax2):
                 a_.axvspan(f_ext, max(r.f_GHz[-1] for _, r in lines), color=t["grid"], alpha=0.25, lw=0)
@@ -570,7 +593,8 @@ class BlockDialog(tk.Toplevel):
         k = block["kind"]
         self.vars = {}
         if k in C.DATA_LIMITED:
-            ttk.Label(frm, text="Files (several = variants, swept one by one)", style="Muted.TLabel").pack(anchor="w")
+            ttk.Label(frm, text="Files (several = variants, swept one by one). Ports below in file numbering (1..n).",
+                      style="Muted.TLabel").pack(anchor="w")
             self.lb = tk.Listbox(frm, height=5, width=80, bg=t["card"], fg=t["fg"], relief="flat")
             self.lb.pack(fill="x")
             for pth in p["paths"]:
@@ -578,8 +602,7 @@ class BlockDialog(tk.Toplevel):
             r = ttk.Frame(frm, style="Panel.TFrame"); r.pack(fill="x", pady=2)
             ttk.Button(r, text="Add files", command=self._add_files).pack(side="left")
             ttk.Button(r, text="Remove", command=lambda: [self.lb.delete(i) for i in reversed(self.lb.curselection())]).pack(side="left", padx=4)
-            lab = "Ports in P, in N, out P, out N (file numbering)" if k == "touchstone_pair" else \
-                  "Ports electrode P, electrode N, optical (file numbering)"
+            lab = "Ports: in P, in N, out P, out N" if k == "touchstone_pair" else "Ports: electrode P, N, optical"
             self.pm = tk.StringVar(value=", ".join(str(i + 1) for i in p["port_map"]))
             self._row(frm, lab, self.pm)
             if k == "touchstone_pair":
