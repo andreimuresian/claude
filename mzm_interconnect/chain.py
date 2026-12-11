@@ -300,6 +300,18 @@ def mzm_model(p: dict, grid: rf.Frequency, name: str) -> tuple:
     return rf.Network(frequency=grid, s=s, z0=Z0, name=name), fit, note
 
 
+def mzm_line_pair(p: dict, grid: rf.Frequency, name: str) -> rf.Network:
+    """The MZM electrodes as an electrical 4-port pair: the line rebuilt from the fitted alpha, n_m, Zc at L_target
+    (same model as the EO end), one line on P and one on N. Terminate its outputs in Rt to get the electrical
+    transmission to the termination."""
+    from .physics import NP_PER_DB, C0
+    fit = mzm_fit(p)
+    f = grid.f / 1e9; fe = np.maximum(f, fit.f_min_sim_GHz)
+    g = fit.alpha_dB_cm(fe) * 100 * NP_PER_DB + 1j * 2 * np.pi * grid.f * np.real(fit.nm(fe)) / C0
+    Z = fit.Zc(fe); gl = g * float(p["L_target_mm"]) * 1e-3
+    return _pair_from_abcd(grid, np.cosh(gl), Z * np.sinh(gl), np.sinh(gl) / Z, np.cosh(gl), name)
+
+
 # ----------------------------------------------------------------------------------------------------------------
 # chain
 # ----------------------------------------------------------------------------------------------------------------
@@ -312,7 +324,7 @@ class ChainResult:
     curves: dict                        # mode -> dict(T, R, X): transmission, input reflection, mode conversion
     notes: list = field(default_factory=list)
     extrapolated_from_GHz: float = float("inf")    # beyond this, physical models are extrapolated
-    elec_curves: dict = None            # with an MZM end: the blocks before it, terminated in RL (electrical)
+    elec_curves: dict = None            # with an MZM model end: electrical cascade through the MZM line into Rt
 
 
 def enabled(blocks):
@@ -451,12 +463,13 @@ def build(blocks, f_max_GHz=200.0, step_MHz=10.0, Rs=50.0, RL=50.0, log=print) -
             else:
                 n, desc, fx = fixed[id(b)]
             nets.append(n.copy()); notes.append(f"{b['name']}: {desc}"); f_ext = min(f_ext, fx)
-        before = [n.copy() for n in nets[:-1]] if ends_eo and len(nets) > 1 else None
         se = cascade(nets, ends_eo, grid, Rs, RL)
         label = os.path.splitext(os.path.basename(vb["params"]["paths"][v]))[0] if vb else "chain"
         res = ChainResult(label, grid.f / 1e9, se, ends_eo, mode_curves(se, ends_eo), notes, f_ext)
-        if before:                                   # electrical transmission up to the MZM input
-            res.elec_curves = mode_curves(cascade(before, False, grid, Rs, RL), False)
+        if bl[-1]["kind"] == "mzm_model":            # electrical: source -> ... -> MZM electrodes -> Rt
+            mp = bl[-1]["params"]
+            el = [n.copy() for n in nets[:-1]] + [mzm_line_pair(mp, grid, "mzm_line")]
+            res.elec_curves = mode_curves(cascade(el, False, grid, Rs, float(mp["Rt_R"])), False)
         results.append(res)
     return results
 

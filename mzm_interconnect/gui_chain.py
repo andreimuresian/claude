@@ -35,7 +35,7 @@ from matplotlib.figure import Figure
 from . import chain as C
 
 EXCITATIONS = ("differential", "single-ended (P)", "common")
-PLOTS_EO = ("EO response, normalised", "EO response, raw", "Transmission S21 (blocks before the MZM)",
+PLOTS_EO = ("EO response, normalised", "EO response, raw", "Transmission S21 (electrical, to the MZM termination)",
             "Input reflection S11", "Group delay")
 PLOTS_EL = ("Transmission S21", "Input reflection S11", "Output reflection S22", "Group delay", "Phase (unwrapped)")
 PLOTS = PLOTS_EO + PLOTS_EL
@@ -804,15 +804,13 @@ class ChainWindow(tk.Toplevel):
             c = COLORS[k % len(COLORS)]
             ls = "-" if not tag else "--"
             lab = (f"{tag} " if tag else "") + r.label
-            if eo and self.vars["plot"].get().startswith("Transmission"):
-                lab = lab.replace(" + MZM", "")      # this curve stops at the MZM input
             cv = r.curves[mode]; f = r.f_GHz
             gd = self._gd(f, cv["T"])
             a = self._analyse(r)
             if eo:
                 ev = (r.elec_curves or {}).get(mode)
                 if what.startswith("Transmission") and ev is None:
-                    top = np.full_like(f, np.nan)            # MZM alone: nothing before it
+                    top = np.full_like(f, np.nan)            # EO touchstone end: no electrical model
                     bottom = np.full_like(f, np.nan)
                 elif what.startswith("Transmission"):
                     top, bottom = _db(ev["T"]), self._gd(f, ev["T"])
@@ -839,7 +837,7 @@ class ChainWindow(tk.Toplevel):
             ax.set_ylim(max(-35, ax.get_ylim()[0]), max(5, ax.get_ylim()[1]))
         if eo:
             ylab = {"EO response, normalised": "EO response (dB, normalised)", "EO response, raw": "EO response (dB)",
-                    "Transmission S21 (blocks before the MZM)": f"|{names[0]}| before the MZM (dB)",
+                    "Transmission S21 (electrical, to the MZM termination)": f"|{names[0]}| to the MZM termination (dB)",
                     "Input reflection S11": f"|{names[1]}| (dB)", "Group delay": "EO group delay (ps)"}[what]
             ylab2 = f"|{names[1]}| (dB)" if what == "Group delay" else (
                 f"group delay of {names[0]} (ps)" if what.startswith("Transmission") else "EO group delay (ps)")
@@ -856,8 +854,6 @@ class ChainWindow(tk.Toplevel):
                 lo, hi = np.percentile(ys, [1, 99]); pad = 0.15 * max(hi - lo, 1.0)
                 ax2.set_ylim(lo - pad, hi + pad)
         f_ext = min([r.extrapolated_from_GHz for _, r in lines] + [np.inf])
-        if eo and self.vars["plot"].get().startswith("Transmission"):
-            f_ext = np.inf                           # the MZM model is not in this curve
         if np.isfinite(f_ext) and lines:
             for a_ in (ax, ax2):
                 a_.axvspan(f_ext, max(r.f_GHz[-1] for _, r in lines), color=t["grid"], alpha=0.25, lw=0)
