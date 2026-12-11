@@ -290,6 +290,7 @@ driver -> [wire bonds] -> line (push-pull, 50 ohm differential source).
 * **Optimiser** (grid over the RL and L ranges, then a derivative-free polish): maximise bandwidth; longest line
   meeting a bandwidth target; maximise absolute EO at a frequency. Works with either normalisation. The map
   (bandwidth or absolute EO over RL, L) is drawn next to the curves; an optimum on a range limit is flagged.
+* **Mask:** drawn on the normalised curves with pass/fail and margin; on the map, hatched where a geometry falls outside. Points editable (default: the OIF Class 80 points of the RF chain notebook). The optimiser can accept only geometries inside the mask.
 * Defaults: the Lisboa 6LS0001 median lines (`docs/measurements/Lisboa v0/average`) and the MACOM MAOM-25407 driver.
 * Line alone, same window start: identical to MZM Studio's own EO bandwidth (8 mm / 50 ohm 124.0 GHz,
   14 mm / 40 ohm 67.0 GHz, 18 mm / 70 ohm 46.5 GHz).
