@@ -1,0 +1,140 @@
+{
+ "blocks": [
+  {
+   "kind": "touchstone_pair",
+   "name": "cable & board",
+   "enabled": false,
+   "params": {
+    "paths": [
+     "U10-CH1A.s4p"
+    ],
+    "port_map": [
+     0,
+     2,
+     1,
+     3
+    ],
+    "model": "smoothed",
+    "smooth_window_GHz": 0.3,
+    "n_poles_real": 3,
+    "n_poles_cmplx": 5,
+    "max_fit_error": 0.05,
+    "passive": true,
+    "sweep": true
+   }
+  },
+  {
+   "kind": "touchstone_pair",
+   "name": "FPC",
+   "enabled": false,
+   "params": {
+    "paths": [
+     "FLEX100.s4p"
+    ],
+    "port_map": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "model": "spline",
+    "smooth_window_GHz": 0.3,
+    "n_poles_real": 3,
+    "n_poles_cmplx": 5,
+    "max_fit_error": 0.05,
+    "passive": true,
+    "sweep": true
+   }
+  },
+  {
+   "kind": "touchstone_pair",
+   "name": "package",
+   "enabled": false,
+   "params": {
+    "paths": [
+     "dB_SC2018-23-S008_condition1_HFSSDesign1.s16p"
+    ],
+    "port_map": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "model": "spline",
+    "smooth_window_GHz": 0.3,
+    "n_poles_real": 3,
+    "n_poles_cmplx": 5,
+    "max_fit_error": 0.05,
+    "passive": true,
+    "sweep": true
+   }
+  },
+  {
+   "kind": "bondwire",
+   "name": "WB pkg-drv",
+   "enabled": false,
+   "params": {
+    "L_pH": 150.0,
+    "R_ohm": 0.0
+   }
+  },
+  {
+   "kind": "touchstone_pair",
+   "name": "MACOM MAOM-25407",
+   "enabled": true,
+   "params": {
+    "paths": [
+     "MAOM_25407_MaxGain_MaxPeaking_T90C.s4p"
+    ],
+    "port_map": [
+     0,
+     2,
+     1,
+     3
+    ],
+    "model": "spline",
+    "smooth_window_GHz": 0.3,
+    "n_poles_real": 3,
+    "n_poles_cmplx": 5,
+    "max_fit_error": 0.05,
+    "passive": false,
+    "sweep": true
+   }
+  },
+  {
+   "kind": "bondwire",
+   "name": "WB drv-mzm",
+   "enabled": true,
+   "params": {
+    "L_pH": 150.0,
+    "R_ohm": 0.0
+   }
+  },
+  {
+   "kind": "mzm_model",
+   "name": "MZM Lisbon D1 8 mm",
+   "enabled": true,
+   "params": {
+    "s2p_path": "Lisbon_6LS0001_D1_field0.s2p",
+    "L_meas_mm": 8,
+    "L_target_mm": 8,
+    "Rt_R": 50,
+    "Rt_L_pH": 0.0,
+    "Rt_C_fF": 0.0,
+    "ng": 2.27
+   }
+  }
+ ],
+ "settings": {
+  "Rs": "50",
+  "RL": "50",
+  "f_max": "200",
+  "step": "10",
+  "excitation": "differential",
+  "norm": "plateau",
+  "f_norm": "1",
+  "level": "-3",
+  "plot": "EO / transmission, normalised",
+  "mask_on": true
+ }
+}
