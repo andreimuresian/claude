@@ -446,6 +446,7 @@ class MZMStudio(tk.Tk):
 
         ttk.Button(bar, text="Load session", command=self.action_load_session).pack(side="right", padx=3)
         ttk.Button(bar, text="Bend window", command=self.action_open_bend).pack(side="right", padx=3)
+        ttk.Button(bar, text="RF chain", command=self.action_open_chain).pack(side="right", padx=3)
         ttk.Button(bar, text="Save session", command=self.action_save_session).pack(side="right", padx=3)
         ttk.Button(bar, text=("Light theme" if self.theme_name == "dark" else "Dark theme"),
                    command=self.action_toggle_theme).pack(side="right", padx=3)
@@ -510,6 +511,13 @@ class MZMStudio(tk.Tk):
         except tk.TclError:
             setattr(self, attr, None)
             return False
+
+    def action_open_chain(self):
+        """The RF chain window (gui_chain.py): cascade touchstones, bond wires and the MZM model."""
+        if self._raise_window("chain_window"):
+            return
+        from .gui_chain import ChainWindow
+        self.chain_window = ChainWindow(self)
 
     def action_open_xtalk(self):
         """The Crosstalk window (gui_xtalk.py): two adjacent electrodes as one
