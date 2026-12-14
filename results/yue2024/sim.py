@@ -74,12 +74,16 @@ def Ey_P0(mesh,b1,u):
 EyA=Ey_P0(meshA,bA,uA); EyB=Ey_P0(meshB,bB,uB)
 ribp=sg.Polygon([(yc-p.WWG/2-dy,0),(yc+p.WWG/2+dy,0),(yc+p.WWG/2,p.ETCH),(yc-p.WWG/2,p.ETCH)])
 og=OrderedDict(); og["rib"]=ribp; og["slab"]=box(yc-6,yc+6,-p.SLAB,0)
-og["clad"]=box(yc-6,yc+6,0,p.H1).difference(ribp); og["box"]=box(yc-6,yc+6,-p.SLAB-p.BOX,-p.SLAB); og["up"]=box(yc-6,yc+6,p.H1,p.H1+2)
-om=mesh_from_OrderedDict(og,{"rib":{"resolution":0.04,"distance":1},"slab":{"resolution":0.08,"distance":1}},default_resolution_max=0.3)
-bo=Basis(om,ElementTriP0()); eps=bo.zeros()
-for n,v in {"rib":2.138**2,"slab":2.138**2,"clad":1.444**2,"box":1.444**2,"up":1.444**2}.items(): eps[bo.get_dofs(elements=om.subdomains[n])]=v
-modes=compute_modes(bo,eps,wavelength=1.55,num_modes=3,order=1)
-mode=max(modes,key=lambda m:(m.te_fraction>0.8, m.n_eff.real))
+auL=unary_union([box(yc-6,yc-p.GTOP/2,p.H1,p.H1+p.H2),box(yc-p.GBOT/2-p.W1,yc-p.GBOT/2,0,p.H1)]); auR=unary_union([box(yc+p.GTOP/2,yc+6,p.H1,p.H1+p.H2),box(yc+p.GBOT/2,yc+p.GBOT/2+p.W1,0,p.H1)])
+og["au"]=unary_union([auL,auR])
+og["clad"]=box(yc-6,yc+6,0,p.H1).difference(ribp).difference(og["au"]); og["box"]=box(yc-6,yc+6,-p.SLAB-p.BOX,-p.SLAB); og["up"]=box(yc-6,yc+6,p.H1,p.H1+2).difference(og["au"])
+om=mesh_from_OrderedDict(og,{"rib":{"resolution":0.04,"distance":1},"slab":{"resolution":0.08,"distance":1},"au":{"resolution":0.06,"distance":0.3}},default_resolution_max=0.5)
+bo=Basis(om,ElementTriP0()); eps=bo.zeros(dtype=complex)
+AU=(0.52+10.7j)**2
+for n,v in {"rib":2.138**2,"slab":2.138**2,"clad":1.444**2,"box":1.444**2,"up":1.444**2,"au":AU}.items(): eps[bo.get_dofs(elements=om.subdomains[n])]=v
+modes=compute_modes(bo,eps,wavelength=1.55,num_modes=8,order=1,n_guess=1.9)
+for m in modes: print("mode",m.n_eff,round(m.te_fraction,2))
+mode=min([m for m in modes if m.te_fraction>0.7 and 1.7<m.n_eff.real<2.0],key=lambda m:m.n_eff.imag)
 cen=om.p[:,om.t].mean(axis=1); ln=np.zeros(om.nelements,bool); ln[om.subdomains["rib"]]=True; ln[om.subdomains["slab"]]=True
 def sample(mesh,E):
     fnd=mesh.element_finder(); return E[fnd(cen[0],cen[1])]
@@ -95,6 +99,24 @@ GA=GE(sample(meshA,EyA)); GB=GE(sample(meshB,EyB)); G=f*GA+(1-f)*GB
 ne,r33,lam=2.138,30.9e-6,1.55        # r33 in um/V
 VpiL_single=lam/(ne**3*r33*abs(G))*1e-4     # V*cm, one arm
 VpiL_pp=VpiL_single/2
-out=dict(CA_pF_cm=CA*1e10,CB_pF_cm=CB*1e10,C_pF_cm=C*1e10,L_nH_mm=L*1e6,Z0=Z,n_m=nm,neff_opt=float(mode.n_eff.real),
+IL_cell=float(20*np.log10(np.e)*2*np.pi/1.55e-4*mode.n_eff.imag)
+out=dict(IL_cell_dB_cm=IL_cell,IL_avg_dB_cm=f*IL_cell,CA_pF_cm=CA*1e10,CB_pF_cm=CB*1e10,C_pF_cm=C*1e10,L_nH_mm=L*1e6,Z0=Z,n_m=nm,neff_opt=float(mode.n_eff.real),
  Gamma_cell=GA*p.GBOT,Gamma_gapB=GB*p.GBOT,VpiL_pushpull_Vcm=VpiL_pp,VpiL_one_arm_Vcm=VpiL_single)
 print(json.dumps(out,indent=1)); json.dump(out,open("result.json","w"),indent=1)
+
+# ---- cross-section figure
+import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+from matplotlib.patches import Polygon as MP
+fig,ax=plt.subplots(1,2,figsize=(15,5.2),gridspec_kw={"width_ratios":[1.6,1]})
+cols={"sig":"#e8b923","gnd":"#e8b923","rib":"#4a7fd4","slab":"#4a7fd4","clad":"#bfe3f2","box":"#d9ecf7","qz":"#efe6c8","air":"white"}
+gA,_=build(True)
+for a_,lim in ((ax[0],(-yc-8,yc+8)),(ax[1],(yc-6,yc+6))):
+    for n,g in gA.items():
+        for gg in getattr(g,"geoms",[g]):
+            if gg.is_empty: continue
+            a_.add_patch(MP(np.array(gg.exterior.coords),fc=cols[n],ec="k",lw=.5))
+    a_.set_xlim(*lim); a_.set_ylim(-p.SLAB-p.BOX-0.5,p.H1+p.H2+1); a_.set_xlabel("y (µm)"); a_.set_ylabel("x (µm)")
+E=np.abs(mode.basis.interpolate(mode.E)[0][0][0]).mean(axis=-1)**2 if False else None
+ax[0].set_title("Simulated cross-section through a T-cell (both gaps)",fontsize=11)
+ax[1].set_title("One gap: rib, bottom strips (gap 4.5 µm), heads (gap 2.6 µm)",fontsize=11); ax[1].set_aspect("equal")
+fig.tight_layout(); fig.savefig("xsection_sim.png",dpi=170)
