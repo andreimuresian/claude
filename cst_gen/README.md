@@ -1,42 +1,61 @@
-# cst_gen — T-rail TFLN line, built and solved in CST from Python
+# cst_gen — TFLN travelling-wave lines, built, inspected and solved in CST from Python
 
-Copy this folder to `Y:\ANDREI\vpi\0 API\claude`. Run from the WinPython PowerShell
-(Python 3.13 + win32com, same as before).
+Run from the WinPython command prompt (Python 3.13 + win32com), in `Y:\ANDREI\vpi\0 API\claude`.
 
 | File | Role |
 |---|---|
-| `params.py` | **Edit this**: geometry parameters (mm), frequency range, folders |
-| `model.py` | The model as CST history blocks, reproduced from the verified project |
-| `check.py` | Offline check (no CST): replays the history and verifies the geometry |
-| `run.py` | Drives CST: build → (mesh) → (solve + S-parameters) |
-| `cst_com.py` | COM helpers + a simulated CST for `--dry-run` |
-| `expr.py` | Parameter expression evaluator |
+| `params.py` | **Edit**: T-rail parameters (design `trail`), folders |
+| `design_yue2024.py` | **Edit** its `PARAMS`: Yue et al. 2024 dual-layer T-rail (design `yue2024`) |
+| `settings.py` | Accuracy profiles `draft / normal / accurate` and the rules behind them |
+| `run.py` | Drives CST: build → mesh → (solve + S-parameters + n, Z, loss) |
+| `preflight.py` | Offline report: cells across gaps/layers, time step, boundary distances |
+| `extract.py` | `.s2p` → n_RF, Zc, loss (ABCD method, as in the paper); CSV + plot |
+| `check.py` | Offline geometry check (no CST): replays the history |
+| `model.py`, `design_trail.py` | The verified T-rail project, block for block |
+| `cst_com.py`, `expr.py`, `designs.py` | COM helpers + simulated CST, expressions, design list |
 
-## Procedure
+## Procedure (check before launching)
 
-```powershell
-Y:
-cd "Y:\ANDREI\vpi\0 API\claude"
-python check.py                      # 1. offline check, ~1 s, CST not needed
-python run.py --dry-run              # 2. rehearse the whole run with a simulated CST
-python run.py                        # 3. Stage A: build the model in CST, save, leave it open -> inspect it
-python run.py --stage mesh           # 4. Stage B: + mesh, prints the cell count
-python run.py --stage solve --close  # 5. Stage C: + solve, write S-parameters (.s2p)
+```bat
+cd /d "Y:\ANDREI\vpi\0 API\claude"
+python check.py --design yue2024                       :: 1. offline geometry check (1 s)
+python preflight.py --design yue2024                   :: 2. mesh / boundary report (1 s)
+python run.py --design yue2024 --stage mesh --dry-run  :: 3. rehearsal, no CST
+python run.py --design yue2024 --stage mesh --name Y1  :: 4. build + mesh in CST, save, leave open
 ```
+Then inspect `Y1.cst` in CST (geometry, ports, boundaries, mesh view). When happy,
+press **Start** in CST, or let Python solve and export:
+```bat
+python run.py --project "%USERPROFILE%\cst_runs\Y1\Y1.cst" --length 5
+```
+One go (no inspection): `python run.py --design yue2024 --stage solve --name Y1`.
 
-Variants without editing files: `python run.py --stage solve --name GAP5 --set GAP=5/1000`.
+Variants without editing files: `--set GTOP=3/1000 --set EL_L=1`, `--profile draft`.
+
+## Profiles (`settings.py`)
+
+| | draft | normal | accurate |
+|---|---|---|---|
+| cells across narrowest gap | 5 | 8 | 12 |
+| cells across thinnest layer in the gap | 1 | 2 | 3 |
+| cells per wavelength | 15 | 20 | 30 |
+| energy stop level | −30 dB | −30 dB | −40 dB |
+
+The verified `trail` design keeps its original settings (9 cells across the gap,
+60 cells/λ, −40 dB); profiles apply to new designs.
 
 ## Where things go
 
 * Project (large): `%USERPROFILE%\cst_runs\<name>\<name>.cst` (local disk).
-* Log, used parameters, generated history, `.s2p`: `results\<name>\` next to the scripts.
+* Log, parameters, history, `.s2p`, `_line.csv`, `_line.png`: `results\<name>\`.
 
 ## Safety nets
 
 1. Nothing reaches CST unless the offline check passes (missing solids, overlaps,
-   ports off their edges, notches beyond the electrode, …).
-2. Parameters are written to CST and read back.
+   ports off the domain face, strips touching the rib, cells beyond EL_L, …).
+2. Parameters are written to CST and read back; an expression CST cannot evaluate
+   is replaced by its number (logged).
 3. Each history block is checked; on the first error the run stops, prints the
-   failing VBA, and saves `<name>_FAILED.cst` for inspection.
-4. After the build, CST is asked whether each of the expected solids exists.
+   failing VBA and saves `<name>_FAILED.cst`.
+4. CST is asked whether every expected solid exists.
 5. An existing project name is refused (CST would block on an overwrite dialog).
