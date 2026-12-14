@@ -185,11 +185,10 @@ def main():
     log("Model saved.  >>> Stage A done: inspect the model in CST.")
 
     # ---- 6. optional mesh check ------------------------------------------
-    if a.stage in ("mesh", "solve"):
+    if a.stage == "mesh":
         try:
             mesh = sub(mws, "Mesh")
-            if a.stage == "mesh":
-                call(mesh, "Update")
+            call(mesh, "Update")
             cells = call(mesh, "GetNumberOfMeshCells")
             log(f"Mesh cells: {int(cells):,}")
         except Exception as ex:                       # noqa: BLE001
@@ -211,6 +210,10 @@ def main():
             log(f"Solver finished: {tsim:.0f} s (CST), {time.time() - t0:.0f} s wall clock.")
         except Exception:                             # noqa: BLE001
             log(f"Solver finished: {time.time() - t0:.0f} s wall clock.")
+        try:
+            log(f"Mesh cells used: {int(call(sub(mws, 'Mesh'), 'GetNumberOfMeshCells')):,}")
+        except Exception:                             # noqa: BLE001
+            pass
         call(mws, "Save")
         try:
             freqs, S = read_sparams(mws, log)
