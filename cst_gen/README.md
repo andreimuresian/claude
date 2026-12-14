@@ -32,6 +32,14 @@ One go (no inspection): `python run.py --design yue2024 --stage solve --name Y1`
 
 Variants without editing files: `--set GTOP=3/1000 --set EL_L=1`, `--profile draft`.
 
+### Check the geometry by hand, without Python touching CST (e.g. while another run solves)
+
+```bat
+python make_macro.py --design yue2024 --name Y1 --tapeout YUE2024
+```
+writes `claude\YUE2024\Y1\Y1.bas`. In CST: new empty project → Macros → VBA editor →
+open (or paste) the `.bas` → Run. It stores the parameters and adds all history blocks.
+
 ## Profiles (`settings.py`)
 
 | | draft | normal | accurate |
