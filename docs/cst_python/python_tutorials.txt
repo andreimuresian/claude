@@ -1,0 +1,3832 @@
+CST Studio Suite Python Tutorial
+This tutorial shows how to control CST Studio Suite via Python, and provides examples along the way.
+
+Getting started
+
+Getting Started
+Setup
+Creating a Project
+Save Project
+Load an existing Project
+Run Scripts from CST Studio Suite
+3D Simulation
+
+Shape Modeling
+Create a new Shape
+Automation of the Shape creation
+Setting the Units
+Creating a new Material
+Working with created Items
+Simulation Setup
+Example PCB geometry
+Creating Discrete Ports
+Creating Discrete Face Ports
+Solver Setup
+Run solver
+3D Simulation Results
+Getting the TreePaths
+Get Results from a running CST Studio Suite instance
+Get Results from files
+Import Data as Result
+Circuits & Systems
+
+Creating & Connecting Components
+Blocks
+External Port
+Nets
+Circuit Probe
+Project Parameters
+Model setup
+Project Units
+Creating Project Parameters
+Task Definition
+Simulation Tasks
+Parameter Sweep
+Simulation Task Results
+Reading Results from a running CST Studio Suite instance
+Reading Results from files
+PCBs & Packages
+
+Getting Started
+Import PCB
+Modify PCB nets
+Modify PCB Stackup
+Changing layer thickness
+Changing the Materials
+Components and Parts in PCB Studio
+Mount/unmount components
+Part Library
+Component Translation Table / BOM
+EDA import settings
+Accessing the dialog
+Script configuration
+Example
+Settings for 3D simulation
+Generate code from Import dialog
+Examples
+3D Simulation: Ports & Lumped Elements
+Working with Traces
+Get the Traces
+Change width of Trace
+Replace Traces.
+Working with Shapes
+Modify a Shape
+Create a Shape
+Advanced Geometry Operations
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Getting Started
+Setup
+There are two options on what Python interpreter to use. Either you can use the bundled interpreter version that comes with the CST Studio Suite installation, or you can use a custom Python interpreter.
+
+Bundled Python interpreter
+The CST Studio Suite installation comes with a working Python interpreter, which requires no further setup to start using it with the CST Python Libraries. Various packages like numpy and scipy are pre-installed. You can find it under:
+
+Windows: “<CST_STUDIO_SUITE_FOLDER>\AMD64\python\python”
+
+Linux: “<CST_STUDIO_SUITE_FOLDER>/LinuxAMD64/python/python”
+
+where <CST_STUDIO_SUITE_FOLDER> should be replaced with the path to the CST Studio Suite installation on your system.
+
+Custom Python interpreter
+To make sure your interpreter is able to load the CST Python Libraries, a minimal package can be installed that links to the actual CST Studio Suite installation:
+
+pip install --no-index --find-links "<CST_STUDIO_SUITE_FOLDER>/Library/Python/repo/simple" cst-studio-suite-link
+where <CST_STUDIO_SUITE_FOLDER> should be replaced with the path to the CST Studio Suite installation on your system. Do not install this package if you don’t have CST Studio Suite installed on the same machine as the python interpreter.
+
+Note
+
+Under Linux the above package requires you to set an environment variable named `CST_STUDIO_SUITE_LINK_INSTALLPATH_2025` pointing to the installation path of the CST Studio Suite.
+Consult your operating system user manual on how to set environment variables.
+
+Testing your environment
+You have successfully set up your Python environment if you are able to execute the following code without an error:
+
+import cst
+
+print(cst.__file__)  # should print '<PATH_TO_CST_AMD64>\python_cst_libraries\cst\__init__.py'
+Creating a Project
+import cst.interface
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# start a new mws project
+prj = de.new_mws()
+
+# save the project
+prj.save(os.path.join(project_dir, "new_project.cst"), allow_overwrite=True)
+As shown in the example code above, to create a Project you need to first import the cst.interface package and then create and start a DesignEnvironment using cst.interface.DesignEnvironment.connect_to_any_or_new(). Using cst.interface.DesignEnvironment.new(), it is also possible to start a new DesignEnvironment and not give the option to connect to an existing DesignEnvironment. Both variants return an instance of DesignEnvironment. A pop-up window will let you know that Quiet/Scripting mode is active.
+
+
+
+This means that any input directly into the Environment window will be ignored. To switch to interactive mode, use the button in the pop-up window.
+
+Now that an environment is running, a project can be created. Depending on what type of project you need, use one of the commands from the table below on the previously created DesignEnvironment.
+
+Command
+
+Project Type
+
+new_cs()
+
+CST Cable Studio project
+
+new_ds()
+
+CST Design Studio project
+
+new_ems()
+
+CST EM Studio project
+
+new_fd3d()
+
+Filter Designer 3D project
+
+new_mps()
+
+CST Mphysics Studio project
+
+new_mws()
+
+CST Microwave Studio project
+
+new_pcbs()
+
+CST PCB Studio project
+
+new_ps()
+
+CST Particle Studio project
+
+Save Project
+To save the project after working on it, you need to run save() on your project instance. This will save your project to the path it was saved before or open a “Save As” window, if it has not been saved before. You can also specify the path directly as a string when calling the method.
+
+prj.save("<Path_to_desired_Folder>\project_name.cst")
+
+If the desired path already exists, and you want to overwrite this file, you need to set allow_overwrite to True.
+
+prj.save("<Path_to_desired_Folder>\project_name.cst", allow_overwrite=True)
+
+Load an existing Project
+import cst.interface
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+
+def main():
+    # connect to a running DesignEnvironment or start a new one
+    de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+    # define the filepath to the existing project
+    cst_file = os.path.join(project_dir, "new_project.cst")
+
+    # open the project
+    prj = de.open_project(cst_file)
+
+    # work with your project
+
+    # save the project
+    prj.save()
+
+
+if __name__ == "__main__":
+    main()
+As shown in the example code above, an existing Project can be loaded by using open_project("<file_path>") on the DesignEnvironment instance.
+
+Run Scripts from CST Studio Suite
+CST Studio Suite offers the option to run created scripts on the current DesignEnvironment. For this, the desired python script has to be saved in one of the “CST library directories” in the subdirectory “/Python/scripts/”. The CST library directories can be found in “File: Manage libraries”. Either you can create a new Library path or use one of the already created directories. Here, we will use the newly created “E:/work/code_examples” path which is highlighted in the image below.
+
+
+
+import time
+from cst.interface import get_current_project
+
+prj = get_current_project()
+de = prj.design_environment
+
+with de.quiet_mode_enabled():
+    # Enable Quiet/Scripting mode, while script is running
+    print(prj.filename())
+    time.sleep(5)
+The created script, which is seen above, determines the currently active project and prints its filename. While the filename is being printed the quiet_mode is enabled using quiet_mode_enabled() on the DesignEnvironment variable. The script has to be located in “/Python/scripts/” under the previously added directory to be recognised by the CST Studio Suite. For the path added above, this would be “E:\work\code_examples\Python\scripts”. New scripts can only be recognised after updating the Python menu. To update the menu, press “Update Menu” under “Home: Macros -> Python”. Now we can see the new “example python script” in the Python menu as seen below.
+
+
+
+Running it will start a console window that shows us the filename of the current Project.
+
+Note
+
+The scripts will be executed using the integrated python interpreter!
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Shape Modeling
+For Shape modeling, Visual Basic (VBA) code is used in combination with the python API. For more information on VBA, have a look at the Visual Basic documentation
+
+Create a new Shape
+import cst.interface
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# create a new Microwave Studio project
+prj = de.new_mws()
+
+# define a String holding the VBA code for creating a Brick
+vba_code = """
+With Brick
+     .Reset
+     .Name "solid1"
+     .Component "component1"
+     .Material "PEC"
+     .Xrange "0", "3"
+     .Yrange "0", "4"
+     .Zrange "0", "5"
+     .Create
+End With
+"""
+
+# add the VBA code to the History List
+prj.model3d.add_to_history("create brick", vba_code)
+We can define a shape and its properties in a VBA code. Different shapes have different properties that have to be set. For now, we will use a Brick shape. Here is an example VBA code for creating a Brick.
+
+With Brick
+     .Reset
+     .Name "solid1"
+     .Component "component1"
+     .Material "PEC"
+     .Xrange "0", "3"
+     .Yrange "0", "4"
+     .Zrange "0", "5"
+     .Create
+End With
+To execute a VBA code, it needs to be added to the history using prj.model3d.add_to_history("Step_name", vba_code). As shown below, this creates a new Brick and a history block in the modeler.
+
+
+
+If the defined component does not exist, it will be created automatically.
+
+Automation of the Shape creation
+Using the code from above combined with a simple loop and formatted strings, we can create multiple Bricks.
+
+import os
+import cst.interface
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# create a new Microwave Studio project
+prj = de.new_mws()
+
+for x in range(0, 10, 2):
+    vba = f"""
+    With Brick
+         .Reset
+         .Name "solid_{x}"
+         .Component "component_solid"
+         .Material "PEC"
+         .Xrange "{x}", "{x + 1}"
+         .Yrange "0", "4"
+         .Zrange "0", "5"
+         .Create
+    End With
+    """
+    prj.model3d.add_to_history(f"brick at {x}", vba)
+
+prj.save(os.path.join(project_dir, "multiple_shapes.cst"), allow_overwrite=True)
+Note
+
+It is important that the Name of *each* shape is unique. Trying to create a shape with an already existing name will result in a RuntimeError.
+Running the code creates five Brick shapes, as seen below.
+
+
+
+Setting the Units
+So far, the Python scripts added geometries with coordinates and dimensions assuming the default length unit, without actually checking which unit is set. When creating a new empty project, the first history block should set the units for the project, which all further constructions will use.
+
+import cst.interface
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# create a new Microwave Studio project
+prj = de.new_mws()
+
+# define a String holding the VBA code for setting the units
+unit_vba = """
+With Units
+     .SetUnit ("Length", "mm")
+     .SetUnit ("Frequency","GHz")
+     .SetUnit ("Time", "s")
+     .SetUnit ("Temperature", "K")
+End With
+"""
+
+# add the VBA code to the History List
+prj.model3d.add_to_history("set units", unit_vba)
+Setting the units of your project follows the same pattern as creating a Shape. For this, you need to create a String containing the corresponding VBA code for setting the units and add that code to the History List. This process is shown in the example code above.
+
+The following table shows the different dimensions and their supported units.
+
+dimension
+
+supported units
+
+Length
+
+nm, um, mm, cm, m, mil, in, ft
+
+Time
+
+fs, ps, ns, us, ms, s
+
+Frequency
+
+Hz, kHz, MHz, GHz, THz, PHz
+
+Temperature
+
+degC, K, degF
+
+For more information on the Units Object and the different Methods for Units, have a look at the Units page of the VBA documentation.
+
+Creating a new Material
+Usually data is not defined directly in the Python script, but rather read or imported from other files. In this example, we create materials by importing their properties from a JSON file.
+
+import cst.interface
+import json
+import os
+
+file_dir = os.path.dirname(__file__)
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# create a new Microwave Studio project
+prj = de.new_mws()
+
+# load materials from JSON file
+with open(os.path.join(file_dir, "materials.json")) as json_file:
+    materials = json.load(json_file)
+
+# iterate through materials
+for key, material in materials.items():
+    # VBA for creating a new Material
+    material_vba = f"""
+    With Material
+         .Reset
+         .Name "{key}"
+         .Folder "ImportedMaterials"
+         .Rho "{material['density_g_mm3'] * 1000}"
+         .ThermalConductivity "{material['ThermalConductivity']}"
+         .Epsilon "{material['permittivity']}"
+         .Mu "{material['permeability']}"
+         .Sigma "{material['Sigma']}"
+    """
+
+    if "TanD" in material.keys():
+        # only add "TanD" if the value is not 0
+        if material["TanD"] == 0:
+            material_vba += """
+            .TanDGiven "False"
+            """
+        else:
+            material_vba += f"""     .TanD "{material['TanD']}"
+         .TanDGiven "True"
+            """
+
+    # add TanDFreq only if the key is given
+    if "tan_delta_freq" in material.keys():
+        material_vba += f""" .TanDFreq "{material['tan_delta_freq']}"
+        """
+
+    material_vba += """.Create
+    End With
+    """
+
+    # add the VBA code_examples to the History List
+    prj.model3d.add_to_history(f"import {key}", material_vba)
+The JSON file used in the above example is shown below. Here the materials are represented as a nested python dictionary. Below the used JSON code, one of the newly created materials’ property window can be seen.
+
+{
+    "FR-4": {
+        "permittivity": 4.2,
+        "permeability": 1,
+        "Sigma": 0,
+        "TanD": 0.02,
+        "tan_delta_freq": 10,
+        "density_g_mm3": 1.85,
+        "ThermalConductivity": 0.3
+    },
+    "G-10": {
+        "permittivity": 5,
+        "permeability": 1,
+        "Sigma": 0,
+        "TanD": 0.03,
+        "density_g_mm3": 1.8,
+        "ThermalConductivity": 0.29
+    },
+    "Copper": {
+
+        "permittivity": 1,
+        "permeability": 1,
+        "Sigma": 5.96e+7,
+        "TanD": 0,
+        "density_g_mm3": 8.9,
+        "ThermalConductivity": 400.0
+    }
+}
+
+
+You will have to adapt the retrieval of the properties according to your storage format of the materials. Also make sure your values correspond to the units for the specific property in CST Studio.
+
+Note
+
+The Units for the material properties are fixed and do not change when setting the project units.
+All possible material properties and their corresponding VBA-names are listed in the VBA documentation in the Material Objects section. As the unit for the density is kg\m³ in CST Studio Suite, the value has to be converted as its given value is in g/cm³. This can either be done by hand (in this case, multiplying it by 1000) or using the cst.units package. An example for the second approach can be seen in the code below. This way, the material units can also be read from material file and converted automatically.
+
+from cst.units import kg, g, m, cm
+
+density = 1.85 * (g/cm**3)
+density = density.convert_to(kg/m**3)
+density_val = density.value 
+
+Working with created Items
+To work with everything that has been created, the prj.model3d.get_tree_items() method can be used to get an overview of the current contents of our project. This returns a flat list of all tree paths. Among many other things, we can find our shapes here. For example, the shape selected in the Navigation Tree below would be returned in the list of all tree paths as 'Components\nonElectricComponents\sub_comp\nonElectric_0'
+
+
+
+For the following examples we will define two functions get_shapes_including(name, prj) and get_components_including(name, prj). We will use these to keep the following example codes as simple as possible.
+
+def get_shapes_including(name: str, prj: "cst.interface.Project") -> Iterator[str]:
+    """
+    Create iterator to iterate over all 3D Shapes, whose name includes `name`.
+    """
+
+    for item in prj.model3d.get_tree_items():
+
+        # split the path
+        split_item = item.split("\\")
+
+        # Only get items from "Components"
+        if "Components" in split_item[0]:
+
+            # Only get items including the given name
+            if name in split_item[-1]:
+
+                # get components the item is assigned to
+                components = split_item[1:-1]
+
+                # get the shape name
+                shape = split_item[-1]
+
+                # join components & path to get the path to the shape
+                component_path = "/".join(components)
+
+                shape_path = ":".join([component_path, shape])
+
+                # check if found item is a shape
+                if prj.model3d.Solid.DoesExist(shape_path):
+                    yield shape_path
+def get_components_including(name: str, prj: "cst.interface.Project") -> Iterator[str]:
+    """
+    Create iterator to iterate over all 3D Components, whose name includes `name`.
+    """
+
+    for item in prj.model3d.get_tree_items():
+        # split the path
+        split_item = item.split("\\")
+
+        # make sure we are only deleting shapes or components
+        if "Components" == split_item[0]:
+
+            # search for our components (item-names are in last item of split_item)
+            if name in split_item[-1]:
+
+                # get components
+                components = split_item[1:]
+
+                # join components to the component path and append
+                component_path = "/".join(components)
+
+                # check if found item is a Component
+                if prj.model3d.Component.DoesExist(component_path):
+                    yield component_path
+These functions will yield all items in the Components branch of our Navigation Tree that include the given name in their name. Using prj.model3d.Solid.DoesExist() we ensure that the item found is a shape. The same way prj.model3d.Component.DoesExist() is used in get_components_including to ensure that the item found is a component. The formatting of shapes is different to the formatting of components. The items from get_shapes_including will yield strings that are formatted like this, for example: “component1/sub_component1:solid1”
+
+The items from get_components_including will yield strings that are formatted like this, for example: “component1/sub_component1”
+
+Deleting Shapes
+import cst.interface
+import os
+from structure_helper import get_shapes_including
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# define the filepath to the existing project
+cst_file = os.path.join(project_dir, "multiple_shapes.cst")
+
+# open the project
+prj = de.open_project(cst_file)
+
+to_be_removed = "undefined_"
+
+for shape_path in get_shapes_including(to_be_removed, prj):
+
+    # define the VBA code_examples & add to the history list
+    delete_vba = f'Solid.Delete "{shape_path}"'
+
+    prj.model3d.add_to_history(f"delete shape: {shape_path}", delete_vba)
+The Code shown above gets the shape paths of all Navigation Tree items using the function defined before. It then deletes all shapes that include the string “undefined_”. This code will only delete shapes, as the VBA code for deleting shapes is different to the code for deleting components. The component “undefined_test” includes the given string. As explained earlier, its path won’t be returned because we checked, if a shape with this name exists using the Solid.DoesExist() method.
+
+After running the code, the Navigation Tree below shows the results. All shapes that included the “undefined_” string, seen at the beginning of Working with created Items, are removed.
+
+
+
+Deleting components
+import cst.interface
+import os
+from structure_helper import get_components_including
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# define the filepath to the existing project
+cst_file = os.path.join(project_dir, "multiple_shapes.cst")
+
+# open the project
+prj = de.open_project(cst_file)
+
+to_be_removed = "_comp"
+
+with de.quiet_mode_enabled():
+
+    for component_path in get_components_including(to_be_removed, prj):
+        # define the VBA code_examples & add to the history list
+        delete_vba = f'Component.Delete "{component_path}"'
+
+        prj.model3d.add_to_history(f"delete component: {component_path}", delete_vba)
+To delete components including a specific string, we can use the previously defined function get_components_including to get the component paths that include “_comp”. Running this code will delete all components (and their content) that have “_comp” in their name. After using it on a project with the same components and shapes as seen at the beginning of Working with created Items, the components “sub_comp” are deleted from “nonElectricComponents” and “undefinedComponents”. The resulting Navigation Tree can be seen below.
+
+
+
+Creating a Script
+Instead of adjusting the project path for every Project we want to delete components in, we can instead write a script that does this for the active project in CST Studio Suite. For this, we’ll change the example from above to work as a script.
+
+from cst.interface import get_current_project
+from _impl.component_functions import get_components_including
+
+prj = get_current_project()
+de = prj.design_environment
+
+with de.quiet_mode_enabled():
+    to_be_removed = input("Components, including what string would you like to remove?")
+    for component_path in get_components_including(to_be_removed, prj):
+
+        # define the VBA code_examples & add to the history list
+        delete_vba = f'Component.Delete "{component_path}"'
+
+        prj.model3d.add_to_history(f"delete component: {component_path}", delete_vba)
+We import our get_components_including function (defined in Working with created Items) which is saved in the “component_functions” file, which is saved in a subfolder of our “Python\scripts” folder. In order for the subfolder to not appear as a script folder in the DesignEnvironment, it must begin with an underscore, so that it will be ignored when adding the scripts to the menu.
+
+After getting an input from the user, that defines what components should be deleted, the same process as in Deleting Components is started. Instead of getting the input from the console, you can also write a User interface using Tkinter or PySide 2. Both are installed on the integrated interpreter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Simulation Setup
+Example PCB geometry
+In this section, we are going to quickly set up a simple pcb_geometry for later examples. It represents a simple printed circuit board (PCB) consisting of a ground plane, a substrate layer and a signal trace. Two new materials (Copper & FR-4) are created and assigned to the corresponding shapes. As you can see below, a VBA code is created by lining up the needed VBA codes for each step. The resulting code is then added to the History List.
+
+def create_pcb_geometry(prj: "cst.interface.Project"):
+    """
+    Create pcb geometry for example purposes
+    """
+    create_pcb_geometry_vba = """
+    With Material
+         .Reset
+         .Name "Copper (annealed)"
+         .Folder ""
+         .FrqType "static"
+         .Type "Normal"
+         .SetMaterialUnit "Hz", "mm"
+         .Epsilon "1"
+         .Mu "1.0"
+         .Kappa "5.8e+007"
+         .TanD "0.0"
+         .TanDFreq "0.0"
+         .TanDGiven "False"
+         .TanDModel "ConstTanD"
+         .KappaM "0"
+         .TanDM "0.0"
+         .TanDMFreq "0.0"
+         .TanDMGiven "False"
+         .TanDMModel "ConstTanD"
+         .DispModelEps "None"
+         .DispModelMu "None"
+         .DispersiveFittingSchemeEps "Nth Order"
+         .DispersiveFittingSchemeMu "Nth Order"
+         .UseGeneralDispersionEps "False"
+         .UseGeneralDispersionMu "False"
+         .FrqType "all"
+         .Type "Lossy metal"
+         .SetMaterialUnit "GHz", "mm"
+         .Mu "1.0"
+         .Kappa "5.8e+007"
+         .Rho "8930.0"
+         .ThermalType "Normal"
+         .ThermalConductivity "401.0"
+         .SpecificHeat "390", "J/K/kg"
+         .MetabolicRate "0"
+         .BloodFlow "0"
+         .VoxelConvection "0"
+         .MechanicsType "Isotropic"
+         .YoungsModulus "120"
+         .PoissonsRatio "0.33"
+         .ThermalExpansionRate "17"
+         .Colour "1", "1", "0"
+         .Wireframe "False"
+         .Reflection "False"
+         .Allowoutline "True"
+         .Transparentoutline "False"
+         .Transparency "0"
+         .Create
+    End With
+    With Material
+         .Reset
+         .Name "FR-4 (lossy)"
+         .Folder ""
+         .FrqType "all"
+         .Type "Normal"
+         .SetMaterialUnit "GHz", "mm"
+         .Epsilon "4.3"
+         .Mu "1.0"
+         .Kappa "0.0"
+         .TanD "0.025"
+         .TanDFreq "10.0"
+         .TanDGiven "True"
+         .TanDModel "ConstTanD"
+         .KappaM "0.0"
+         .TanDM "0.0"
+         .TanDMFreq "0.0"
+         .TanDMGiven "False"
+         .TanDMModel "ConstKappa"
+         .DispModelEps "None"
+         .DispModelMu "None"
+         .DispersiveFittingSchemeEps "General 1st"
+         .DispersiveFittingSchemeMu "General 1st"
+         .UseGeneralDispersionEps "False"
+         .UseGeneralDispersionMu "False"
+         .Rho "0.0"
+         .ThermalType "Normal"
+         .ThermalConductivity "0.3"
+         .SetActiveMaterial "all"
+         .Colour "0.94", "0.82", "0.76"
+         .Wireframe "False"
+         .Transparency "0.9"
+         .Create
+    End With
+    With Brick
+         .Reset
+         .Name "pcb"
+         .Component "component1"
+         .Material "Copper (annealed)"
+         .Xrange "0", "300"
+         .Yrange "0", "75"
+         .Zrange "-1.235", "-1.2"
+         .Create
+    End With
+    With Brick
+         .Reset
+         .Name "substrate_layer"
+         .Component "component1"
+         .Material "FR-4 (lossy)"
+         .Xrange "-0", "300"
+         .Yrange "-0", "75"
+         .Zrange "-1.2", "0"
+         .Create
+    End With
+    With Polygon
+         .Reset
+         .Name "polygon1"
+         .Curve "curve1"
+         .Point "50", "50"
+         .LineTo "100", "50"
+         .LineTo "100", "25"
+         .LineTo "150", "25"
+         .LineTo "150", "50"
+         .LineTo "200", "50"
+         .LineTo "200", "25"
+         .LineTo "250", "25"
+         .Create
+    End With
+    With TraceFromCurve
+         .Reset
+         .Name "signal"
+         .Component "component1"
+         .Material "Copper (annealed)"
+         .Curve "curve1:polygon1"
+         .Thickness "0.035"
+         .Width "2"
+         .RoundStart "False"
+         .RoundEnd "False"
+         .DeleteCurve "True"
+         .GapType "2"
+         .Create
+    End With
+    """
+    prj.model3d.add_to_history("create example PCB geometry", create_pcb_geometry_vba)
+The signal shape is created by a polygon curve starting at (50,50,0) and ending at (250,25,0). The curve is then used to create a trace with a width of 2. The resulting shape starts with an edge at [(49,50,0),(51,50,0)] and ends with one at [(250, 24, 0), (250, 26, 0)].
+
+In future projects, we can call the create_pcb_geometry function and pass our project, resulting in a PCB geometry like the one seen below.
+
+
+
+Creating Discrete Ports
+Using the previously created example geometry, we set up discrete ports between signal and ground.
+
+import cst.interface
+from example_environment import (
+    create_pcb_geometry,
+)
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# create a new Microwave Studio project
+prj = de.new_mws()
+
+# create the example environment
+create_pcb_geometry(prj)
+
+
+port_num = [1, 2]
+
+# [((start point signal),(same point at height of pcb)),((end point signal),(same point at height of pcb))]
+port_coords = [((50, 50, 0), (50, 50, -1.2)), ((250, 25, 0), (250, 25, -1.2))]
+
+vba_code = ""
+for num, coords in zip(port_num, port_coords):
+    discrete_port_vba = f"""
+    With DiscretePort
+         .Reset
+         .PortNumber "{num}"
+         .Type "SParameter"
+         .Label ""
+         .Folder ""
+         .Impedance "50.0"
+         .Voltage "1.0"
+         .Current "1.0"
+         .Monitor "True"
+         .Radius "0.0"
+         .SetP1 "False", "{coords[0][0]}", "{coords[0][1]}", "{coords[0][2]}"
+         .SetP2 "False", "{coords[1][0]}", "{coords[1][1]}", "{coords[1][2]}"
+         .InvertDirection "False"
+         .LocalCoordinates "False"
+         .Wire ""
+         .Position "end1"
+         .Create
+    End With
+    """
+    vba_code += discrete_port_vba
+
+prj.model3d.add_to_history("create discrete edge ports", vba_code)
+As shown in Example geometry it is possible to combine multiple VBA code strings and add the resulting string to the History List in one go. We will use this in the current and in future examples as well.
+
+In the example code above, after creating a new project as usual, we call the “create_pcb_geometry” function to set up our project. Next, we define our port numbers and the coordinates we want to create the ports at. For the coordinates, we use the center points of the start and end of the signal trace and the same points at the elevation of the ground plane. Finally, we assemble our VBA code for both discrete ports and add it to the History List. The resulting ports are shown in the image below.
+
+
+
+Creating Discrete Face Ports
+With a similar procedure as for the discrete edge ports, we can also create discrete face ports.
+
+import cst.interface
+from example_environment import (
+    create_pcb_geometry,
+)
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# create a new Microwave Studio project
+prj = de.new_mws()
+
+# create the example environment
+create_pcb_geometry(prj)
+
+# define the coordinates of the vertices
+port1_coords = (((50, 49, 0), (50, 51, 0)), ((50, 49, -1.2), (50, 51, -1.2)))
+port2_coords = (((250, 24, 0), (250, 26, 0)), ((250, 24, -1.2), (250, 26, -1.2)))
+
+edge_coords = (port1_coords, port2_coords)
+
+edges_vba = []
+
+for coords in edge_coords:
+    vertex1 = coords[0][0]
+    vertex2 = coords[0][1]
+    vertex3 = coords[1][0]
+    vertex4 = coords[1][1]
+    add_edges_vba = f"""
+    Pick.AddEdge "{vertex1[0]}","{vertex1[1]}","{vertex1[2]}",\
+        "{vertex2[0]}","{vertex2[1]}","{vertex2[2]}"
+    Pick.AddEdge "{vertex3[0]}","{vertex3[1]}","{vertex3[2]}",\
+        "{vertex4[0]}","{vertex4[1]}","{vertex4[2]}"
+    """
+    edges_vba.append(add_edges_vba)
+
+port_num = [1, 2]
+vba_code = ""
+for num, edge_vba in zip(port_num, edges_vba):
+    discrete_port_vba = f"""
+{edge_vba}
+With DiscreteFacePort
+     .Reset
+     .PortNumber "{num}"
+     .Type "SParameter"
+     .Label ""
+     .Folder ""
+     .Impedance "50.0"
+     .VoltageAmplitude "1.0"
+     .CurrentAmplitude "1.0"
+     .Monitor "True"
+     .CenterEdge "True"
+     .SetP1 "True","0","0","0"
+     .SetP2 "True","0","0","0"
+     .LocalCoordinates "False"
+     .InvertDirection "False"
+     .UseProjection "False"
+     .ReverseProjection "False"
+     .FaceType "Linear"
+     .Create
+End With
+
+    """
+    vba_code += discrete_port_vba
+
+prj.model3d.add_to_history("create discrete face ports", vba_code)
+Instead of points, the discrete face ports are defined between edges. So to create the discrete face ports, we need to pick the two edges first. For this, the corresponding PickEdge commands for each port are created and put in a list. We then iterate through the list of port numbers and the list of PickEdge commands so that we first pick the two needed edges, and then create the corresponding discrete face port. The created ports are shown in the image below.
+
+
+
+For further steps, the creation of discrete face ports was added as a function create_discrete_face_ports(prj). A corresponding function to create discrete edge ports was also added (create_discrete_edge_ports(prj)). These functions are created to fit the example geometry specifically and won’t work with different geometries.
+
+Solver Setup
+After defining ports, we can start setting up our solver. For this example the function setup_td_solver(prj) is created.
+
+def setup_td_solver(prj: "cst.interface.Project", min_freq: float, max_freq: float):
+    """
+    Set up a high-frequency solver with default values
+    """
+    solver_vba = f"""
+    Solver.FrequencyRange "{min_freq}", "{max_freq}"
+    ChangeSolverType "HF Time Domain"
+    """
+
+    prj.model3d.add_to_history("setup solver", solver_vba)
+In the code above, the necessary steps for setting up a time domain solver with default values are bundled into one VBA code.
+
+First, we need to set a frequency range. It is set to the two parameters (“min_freq” & “max_freq”) that are passed when calling the function. Next, we make sure that the solver type is set to “HF Time Domain”. Finally, the created VBA code is added to the History List of the passed project instance.
+
+Run solver
+After using the created function from Solver Setup to set up the solver, the solver can be started.
+
+import os
+import cst.interface
+from example_environment import (
+    create_pcb_geometry,
+    create_discrete_face_ports,
+    setup_td_solver,
+)
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# create a new Microwave Studio project
+prj = de.new_mws()
+
+# create the example environment and set up the solver
+create_pcb_geometry(prj)
+create_discrete_face_ports(prj)
+setup_td_solver(prj, 0, 10)
+
+# start the solver
+prj.model3d.run_solver()
+
+
+# get SimulationTime
+solver_time = prj.model3d.Solver.GetTotalSimulationTime()
+print(f"Solver finished after {solver_time} seconds")
+
+# save the project
+prj.save(os.path.join(project_dir, "simulation_done.cst"), allow_overwrite=True)
+The function prj.model3d.run_solver() will start the solver. If the run was not successful, an exception will be raised. This behavior will be shown further down in this section. When the solver is finished, prj.model3d.Solver.GetTotalSimulationTime() is used to read the simulation time of the complete solver run. It is also possible to start the solver, using the prj.model3d.start_solver() method. Unlike run_solver(), start_solver() will not block the current thread. To check if the solver is running, prj.model3d.is_solver_running() can be used.
+
+As mentioned before, when the solver does not finish successfully, start_solver will raise an exception. Running the code below shows this behavior.
+
+import cst.interface
+
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+prj = de.new_mws()
+
+# de.set_quiet_mode(False)
+de.set_quiet_mode(True)
+
+try:
+    prj.model3d.run_solver()
+except RuntimeError:
+    print(prj.get_messages())
+While in quiet/scripting mode, the DesignEnvironment won’t open any pop-up windows of any kind. Using prj.get_messages() we can get the messages, that are in the Message Window of CST Studio Suite. These tell the details on the successful or failed solver run.
+
+[{'text': 'Solver run failed. Frequency range not set correctly.', 'type': 'ERROR'},
+ {'text': '1 error occurred.', 'type': 'ERROR'}]
+If we try the same code, but insert de.set_quiet_mode(False) before running the solver, we don’t run in to an error. Instead, a pop-up is opened asking for the frequency range for the solver run.
+
+
+
+If the frequency range is set, the solver will start after clicking on “OK”. Otherwise, the same exception is raised as before.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+3D Simulation Results
+After successfully running the solver on our model, the next step is to read and then use the results from the solver.
+
+There are two ways to read the results. One is to extract the results from a project in a running instance of CST Studio Suite. The second way is to retrieve the results from the project files. Both ways require the TreePaths of the results.
+
+Getting the TreePaths
+We can create a helper function to retrieve the TreePaths.
+
+def get_1d_s_param_paths(mod: Union["interface.Project.Model3D", "results.ResultModule"]) -> Iterator[str]:
+    """
+    Gets all 1D S-Parameter results from prj and yields them.
+    """
+
+    tree_items = mod.get_tree_items()
+
+    for tree_item in tree_items:
+        tree_item_comp = tree_item.split("\\")
+
+        # S-Parameter results have at least 3 "TreePathComponents"
+        if len(tree_item_comp) > 2:
+            if tree_item_comp[0].startswith("1D Results"):
+                if tree_item_comp[1].startswith("S-Parameters") and not tree_item.endswith("S-parameters"):
+                    yield tree_item
+Similar to the get_shapes_including function, we defined in Structure Modeling/Working with created Items , get_1d_s_param_paths yields all 1D S-Parameter results of our project. This will work for both ways of retrieving the results. The shown code can easily be changed to get other types of results, by changing the if-conditions.
+
+Get Results from a running CST Studio Suite instance
+In this section, we will be looking at how to get the results from a running instance of CST Studio Suite and working with these results.
+
+Getting the Results
+Using the function defined in Getting the TreePaths to get the TreePaths we need, we can continue by getting the resultIDs of the TreeItems and then the results.
+
+import cst.interface
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+de.set_quiet_mode(True)
+
+# define the filepath to the existing project
+cst_file = os.path.join(project_dir, "simulation_done.cst")
+
+# open the project and get model3d
+prj = de.open_project(cst_file)
+mod = prj.model3d
+
+for item_path in get_1d_s_param_paths(mod):
+    result_id = prj.model3d.ResultTree.GetResultIDsFromTreeItem(item_path)
+    result = prj.model3d.ResultTree.GetResultFromTreeItem(item_path, result_id[0])
+
+    # Work with the provided Results here
+The resultID of a result is retrieved, using prj.model3d.ResultTree.GetResultIDsFromTreeItem() and passing the corresponding TreePath. With the TreePath and the resultID the Result can be retrieved, using prj.model3d.ResultTree.GetResultFromTreeItem(). In this case, this will return a Result1D Object, which contains the data of the results.
+
+Working with the results
+Now that we have the results as a Result1D object, we can start working with the results. This section shows example codes of what you can do with the results.
+
+for item_path in get_1d_s_param_paths(mod):
+    result_id = prj.model3d.ResultTree.GetResultIDsFromTreeItem(item_path)
+    result = prj.model3d.ResultTree.GetResultFromTreeItem(item_path, result_id[0])
+
+    # Work with the provided Results here
+
+    x, y = result1d_to_numpy(result)
+
+    x_max, y_max = get_complex_max(x, y)
+    x_min, y_min = get_complex_min(x, y)
+
+    y_db = deci_bell_of(y)
+    y_db_max = deci_bell_of(y_max)
+    print(y_db_max)
+
+    plt.plot(x, y_db)
+    plt.plot(x_max, y_db_max, "ro")
+    plt.grid(True)
+    plt.show(block=False)
+    plt.pause(5)
+    plt.close()
+
+In the code, shown above, we get the frequency (x) and parameter (y) values by using the created helper function result1d_to_numpy().
+
+def result1d_to_numpy(res: "interface.Project.Result1D") -> (np.ndarray, np.ndarray):
+    """
+    converts Result1D object to numpy arrays of x(float) and of y(complex) values
+    """
+    x = np.array(res.GetArray("x"))
+
+    y_complex = [complex(yre, yim) for yre, yim in zip(res.GetArray("yre"), res.GetArray("yim"))]
+    y = np.array(y_complex)
+
+    return x, y
+This function gets the x values, the imaginary y values and the real y values from the Result1D object. The imaginary (yim) and real (yre) values for y are combined in the numpy array y. The function then returns these values in a numpy array.
+
+Using the helper function get_complex_max() and get_complex_min(), we can get the maximum and minimum of the y array and the x value, where y reaches this value.
+
+def get_complex_max(x: np.ndarray, y: np.ndarray) -> (float, complex):
+    """
+    returns the x and y values where y reaches its maximum value
+    """
+    r_index = np.argmax(np.abs(y))
+    return x[r_index], y[r_index]
+def get_complex_min(x: np.ndarray, y: np.ndarray) -> (float, complex):
+    """
+    returns the x and y values where y reaches its minimum value
+    """
+    r_index = np.argmin(np.abs(y))
+    return x[r_index], y[r_index]
+We can also calculate the dB values from the complex values. The helper function deci_bell_of() does this for a complex value or for arrays of complex values.
+
+def deci_bell_of(y: Union[complex, np.ndarray]) -> Union[float, np.ndarray]:
+    """
+    returns the dB value(s) of y
+    """
+    return 20 * np.log10(np.abs(y))
+These values can also be plotted using matplotlib as seen in the first code of this section
+
+Get Results from files
+To access the results without a running instance of CST Studio Suite, the cst.results module can be used. It allows reading one-dimensional result curves and data points of CST project files.
+
+Getting the Results
+import cst.results
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# define the filepath to the project
+cst_file = os.path.join(project_dir, "simulation_done.cst")
+
+# define the project
+# prj = cst.results.ProjectFile(cst_file)
+
+# define the project if it's opened in an Instance of CST Studio Suite
+prj = cst.results.ProjectFile(cst_file, allow_interactive=True)
+
+res_acc = prj.get_3d()
+
+
+for item_path in get_1d_s_param_paths(res_acc):
+
+    result = res_acc.get_result_item(item_path)
+
+    # Work with the provided Results here
+Instead of opening a CST Project, we need to define a ProjectFile to access its data. After defining the ProjectFile we can create a ResultModule instance using get_3d() on our ProjectFile. Using this, the get_1d_s_param_res() can be called to get the TreePaths of our results. With the TreePaths we can simply call res_acc.get_result_item(item_path) which will return a ResultItem, that contains the data of the results.
+
+Working with the results
+Now that we have the results as a ResultItem object, we can start working with the results. This section shows example codes of what you can do with the results.
+
+for item_path in get_1d_s_param_paths(res_acc):
+
+    result = res_acc.get_result_item(item_path)
+
+    # Work with the provided Results here
+
+    x = np.array(result.get_xdata())
+    y = np.array(result.get_ydata())
+
+    x_max, y_max = get_complex_max(x, y)
+    x_min, y_min = get_complex_min(x, y)
+
+    y_db = deci_bell_of(y)
+    y_db_max = deci_bell_of(y_max)
+    print(y_db_max)
+
+    plt.plot(x, y_db)
+    plt.plot(x_max, y_db_max, "ro")
+    plt.grid(True)
+    plt.show(block=False)
+    plt.pause(5)
+    plt.close()
+
+We can use .get_xdata() and .get_ydata() on the result item. Each of these methods returns a list of results. In this case .get_xdata() will return a list of frequencies and .get_ydata() will return a list of complex parameter values. Using np.array() we convert these lists to numpy arrays so that it is easier to work with them later on.
+
+Now that we have numpy arrays of the results, we can use the same helper functions as in Working with the results.
+
+Import Data as Result
+Instead of exporting data, it is also possible to import data.
+
+import cst.interface
+from helpers import getx, gety
+import numpy as np
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+de.set_quiet_mode(True)
+
+# define the filepath to the project
+cst_file = os.path.join(project_dir, "simulation_done.cst")
+
+# open the project
+prj = de.open_project(cst_file)
+
+
+new_result = prj.model3d.Result1D("")
+
+
+# Create x and y values as Lists
+x = getx()
+y = np.array(gety())
+
+assert len(x) == len(y), "x and y must be the same length"
+
+new_result.Initialize(len(x))
+
+# Set x and y values
+new_result.SetArray(x, "x")
+new_result.SetArray(y.tolist(), "y")
+
+new_result.Save("newResult")
+
+new_result.AddToTree("CustomResults\\newResult1D")
+In the code above, we create an empty Result1D instance. Using the helper functions getx() and gety() we create our data. To show how the process would work with numpy arrays, the result of gety() is converted to a numpy array. We create a Result1D object and initialize it with the length of our data using .Initialize(len(x)). .SetArray() sets the data to the corresponding list that is passed. Here we convert our numpy array to a list, as .SetArray() does not expect a numpy array. Before inserting the new result, the Result1D object has to be saved. After running .AddToTree() with the desired path, the result can be found in that path.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Creating & Connecting Components
+When working with the Design Studio, the most important parts are the blocks that implement the physical behavior of an elementary subsystem.
+
+Blocks
+The code below shows a function to create a simple block. Each step is described in more detail further down.
+
+def create_block(
+    project: "cst.interface.Project",
+    type: str,
+    *,
+    name: str = None,
+    property: dict = None,
+    position: tuple[int, int] = None,
+    rotation: int = None,
+):
+    """Creates a new block in the given project of the given type, more attributes or the block are optional"""
+    block = project.schematic.Block
+    block.Reset()
+    block.Type(type)
+    if name:
+        block.Name(name)
+    if property:
+        for key, value in property.items():
+            block.SetDoubleProperty(key, value)
+    if position:
+        block.Position(position[0], position[1])
+    if rotation:
+        block.Rotate(rotation)
+    block.Create()
+This function is used in the following code block and its results are shown in the image below the code.
+
+import cst.interface
+import os
+from helper_functions import create_block
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+
+"""Creating two simple blocks"""
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# start a new ds project
+prj = de.new_ds()
+
+create_block(prj, r"CircuitBasic\Capacitor")
+create_block(
+    prj,
+    r"CircuitBasic\Inductor",
+    name="IND",
+    position=(50200, 50200),
+    rotation=90,
+    property={"Inductance": "1.6"},
+)
+
+# save the project
+prj.save(os.path.join(project_dir, "simple_blocks.cst"), allow_overwrite=True)
+
+prj.close()
+
+
+Using prj.schematic.Block we can reference the Block-Object. The method Reset() makes sure that the block has no set attributes.
+
+Note
+
+Be aware, that calling `prj.schematic.Block` does not create a new instance of a block, but references the Object. So you should always use the `Reset()` method before working with a new or different block, to make sure that no attributes from the previous block are transferred.
+Block Types
+block.Type(r"CircuitBasic\Inductor")
+Before creating a block, its Type has to be specified. After creation, the Type of the block cannot be modified.
+
+A list of all possible block Types can be found here.
+
+The code shown above would set the block to an inductor. The methods GetTypeName() or GetTypeShortName() return the type of the currently active block.
+
+Block Name
+# set name when creating or activate a block for modification
+block.Name("IND_1")
+
+# rename active block
+block.SetName("IND_1")
+As shown above, there are two ways to set the name of a block. When creating a block, the name is set using Name("block_name"). (If no name is set, a default name will be assigned. But this makes it harder to find/identify the block later.)
+
+Using the Name("block_name") method, we can also activate an already existing block. Afterwards modifications will apply to this block.
+
+One of these modifications could be assigning a new name using SetName("block_name"): The existing block activated by Name is renamed to the new name set by SetName.
+
+Block Properties
+block.SetDoubleProperty("Inductance", "1.6")
+The property of a block can be set as seen above. Depending on what property is to be set and what value is to be assigned, one of the following methods has to be chosen.
+
+SetDoubleProperty(propertyname, value)
+
+SetIntegerProperty(propertyname, value)
+
+SetBoolProperty(propertyname, value)
+
+SetStringProperty(propertyname, value)
+
+SetDoubleArrayProperty(propertyname,value)
+
+SetIntegerArrayProperty(propertyname, value)
+
+SetStringArrayProperty(propertyname, value)
+
+The “propertyname” and the “value” are passed as string. The list of properties available is individual for each type of block and can be found in the block category of the Circuits & Systems Online Help.
+
+The properies of the blocks can also be set or changed after they are created.
+
+Block creation
+block.Create()
+To create a block the method Create() is used.
+
+Move Blocks
+block.Position(100, 100)
+The Position of a Block is set to the center of the schematic (50000, 50000) by default. If a Block already exists at this position, the default for the next block will be moved slightly to the right and bottom. Using the Position method and passing two integer values, the Position can be set absolutely. The Move method moves the block relatively by the given offsets in X- and Y-direction.
+
+Rotate Blocks
+block.Rotate(90)
+To Rotate a Block, Rotate is used. This method rotates the block by the given angle in degrees. A block may only be rotated by multiples of 90 degrees.
+
+Working with created Blocks
+The code below shows how it is possible to work with already created blocks in a project.
+
+import cst.interface
+import os
+from helper_functions import get_block_names
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# define the filepath to the existing project
+cst_file = os.path.join(project_dir, "simple_blocks.cst")
+
+# open the project
+prj = de.open_project(cst_file)
+
+block = prj.schematic.Block
+
+for name in get_block_names(prj):
+    block.Reset()
+    block.Name(name)
+    if block.GetTypeName() == "Capacitor":
+        block.SetDoubleProperty("Capacitance", "35")
+
+prj.save()
+
+prj.close()
+For this example, we load the project that was created earlier in this chapter. We want to give the capacitor a value for its capacitance, as we did not declare this when it was created. This code uses the function get_block_names. This function is shown below. It returns all block names as a list of the project that is passed to it. We iterate through the names that get_block_names returns. Using the method Name on the Block-Object we can activate the block. To check if the type of the block is “Capacitor” we can use GetTypeName, which returns the type-name as string. Now we can change the property value the same way as in Block Properties.
+
+def get_block_names(project: "cst.interface.Project") -> list[str]:
+    """Yields all block names of the given project"""
+    names = []
+    block = project.schematic.Block
+    block.StartBlockNameIteration()
+    while True:
+        name = block.GetNextBlockName()
+        if name == "":
+            break
+        else:
+            names.append(name)
+    return names
+The result of this is shown in the image below. The changed capacitance is shown in the “Block Parameter List” and beneath the block itself.
+
+
+
+External Port
+External Ports represent sources or sinks of your system. Depending on the defined task, the type of a source/sink may vary. For instance, a source may deliver a pulse signal for a time domain simulation task, and it may deliver a specific complex amplitude for an AC simulation task.
+
+def create_external_port(
+    project: "cst.interface.Project",
+    *,
+    name: str = None,
+    label: str = None,
+    position: (int, int) = None,
+    rotation: int = None,
+):
+    """Creates a new external port in the given project, more attributes or the block are optional"""
+
+    port = project.schematic.ExternalPort
+    port.Reset()
+    if name:
+        port.Name(name)
+    if label:
+        port.SetLabel(label)
+    if position:
+        port.Position(position[0], position[1])
+    if rotation:
+        port.Rotate(rotation)
+    port.Create()
+To create External Ports, we can use the function shown above. The Ports are created similar to blocks, except that they do not need a type. Additionally ports can have a label. The label is an textual identifier of the external port that is shown in rounded brackets after the port name when referring to it. All Parameters of the ports can be changed after creation.
+
+Using the following code, we add two external ports to the project from earlier.
+
+import cst.interface
+import os
+from helper_functions import create_external_port
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# define the filepath to the existing project
+cst_file = os.path.join(project_dir, "simple_blocks.cst")
+
+# open the project
+prj = de.open_project(cst_file)
+
+create_external_port(prj)
+create_external_port(prj, label="Port2", position=(49750, 50000))
+
+prj.close()
+The ports are created as seen in the image below.
+
+
+
+Nets
+The Net Object is an object referring to the electrical connection topology on the schematic. Use this object to query or manipulate the connection topology.
+
+For connecting the components, we created the function connect_components. The project instance is passed, as well as an array holding the components and the corresponding pins for the specific net.
+
+def connect_components(project: "cst.interface.Project", net_list: list[list], *, net_name: str = ""):
+    """
+    Creates a net and connects the components given as ["Component Type", "Component Name", Port index]
+    within the net.
+    """
+
+    net = project.schematic.Net
+    net.AddComponentPorts(net_name, net_list, False)
+    net.Apply()
+This function connects the pins of the components given in the array “net_list”. Each element in the array has to have three elements:
+
+Componenttype (“Block”, “Externalport” or “Probe”)
+
+Componentname
+
+Pin number of the component that should be connected to the net
+
+In the code below, this is used to connect the two blocks created earlier in this guide.
+
+import cst.interface
+import os
+from helper_functions import connect_components
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# define the filepath to the existing project
+cst_file = os.path.join(project_dir, "simple_blocks.cst")
+
+# open the project
+prj = de.open_project(cst_file)
+
+# Define components to be connected ["Component Type", "Component Name", Port index]
+component1 = ["Block", "CAP1", 1]
+component2 = ["Block", "IND", 0]
+
+connect_components(prj, [component1, component2])
+
+prj.close()
+After running this, the two blocks are connected.
+
+
+
+Circuit Probe
+Probes can be placed on any connector. They record voltages, currents and quantities derived from those for circuit simulation tasks.
+
+def create_probe(
+    project: "cst.interface.Project",
+    type: str,
+    comp_name: str,
+    pin_name: str,
+    dir_inwards: bool,
+    *,
+    name: str = None,
+):
+    """Creates a new circuit probe, at the given component (type,name & pin) in the given direction"""
+
+    probe = project.schematic.CircuitProbe
+    probe.Reset()
+    probe.SetBlockPin(type, comp_name, pin_name, dir_inwards)
+    if name:
+        probe.Name(name)
+    probe.Create()
+The above code shows a function that creates a Circuit Probe. This function needs:
+
+the current project
+
+the component type (“B” for Block or “P” for Port) it should be connected to
+
+the pinname of that component
+
+a boolean to indicate if the probe should be in the direction of the given component or not
+
+Optional, a name can be passed for the probe. If no name is passed, a default name is set.
+
+Note
+
+Probes can only be created by referencing a connected pin of a component!
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Project Parameters
+Model setup
+For the further course of the guide, we will set up the “Lumped Filter” example from the “Getting Started Book” CST Studio Suite - Circuit Simulation and SAM.
+
+import cst.interface  # noqa: E402
+import os  # noqa: E402
+from parameter_helper_functions import create_block, create_external_port, connect_components  # noqa: E402
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# start a new ds project
+prj = de.new_ds()
+
+# Create Block Components from source
+for block_name, block in blocks.items():
+    create_block(
+        prj,
+        block["Type"],
+        name=block_name,
+        position=block["Position"],
+        property=block.get("Properties"),
+        rotation=block.get("Rotation"),
+    )
+
+# Create External Ports
+for port_name, port in ports.items():
+    create_external_port(prj, name=port_name, position=port["Position"])
+
+# Connect Cuircuit based on each net defined in nets
+for net in nets:
+    connect_components(prj, net)
+
+# save the project
+prj.save(os.path.join(project_dir, "lumped_filter.cst"), allow_overwrite=True)
+
+First, we define two dictionaries that define our blocks and external ports. Additionally, we create a list of nets to define which component pins should be connected. These definitions can be seen below.
+
+blocks = {
+    "IND_1": {
+        "Type": r"CircuitBasic\Inductor",
+        "Properties": {"Inductance": "44"},
+        "Position": (49500, 50000),
+    },
+    "IND_2": {
+        "Type": r"CircuitBasic\Inductor",
+        "Properties": {"Inductance": "1.6"},
+        "Position": (49000, 50200),
+        "Rotation": -90,
+    },
+    "IND_3": {
+        "Type": r"CircuitBasic\Inductor",
+        "Properties": {"Inductance": "1.6"},
+        "Position": (50250, 50200),
+        "Rotation": 90,
+    },
+    "CAP_1": {
+        "Type": r"CircuitBasic\Capacitor",
+        "Properties": {"Capacitance": "1.2"},
+        "Position": (49750, 50000),
+    },
+    "CAP_2": {
+        "Type": r"CircuitBasic\Capacitor",
+        "Properties": {"Capacitance": "35"},
+        "Position": (49250, 50200),
+        "Rotation": -90,
+    },
+    "CAP_3": {
+        "Type": r"CircuitBasic\Capacitor",
+        "Properties": {"Capacitance": "35"},
+        "Position": (50000, 50200),
+        "Rotation": 90,
+    },
+    "GND_1": {"Type": r"Ground", "Position": (49000, 50400)},
+    "GND_2": {"Type": r"Ground", "Position": (49250, 50400)},
+    "GND_3": {"Type": r"Ground", "Position": (50000, 50400)},
+    "GND_4": {"Type": r"Ground", "Position": (50250, 50400)},
+}
+
+ports = {"1": {"Position": (48750, 50000)}, "2": {"Position": (50500, 50000)}}
+
+nets = [
+    [("Block", "IND_2", 1), ("Block", "CAP_2", 1), ("Block", "IND_1", 0), ("ExternalPort", "1", 0)],
+    [("Block", "CAP_1", 0), ("Block", "IND_1", 1)],
+    [("Block", "CAP_1", 1), ("Block", "CAP_3", 0), ("Block", "IND_3", 0), ("ExternalPort", "2", 0)],
+    [("Block", "IND_2", 0), ("Block", "GND_1", 0)],
+    [("Block", "CAP_2", 0), ("Block", "GND_2", 0)],
+    [("Block", "CAP_3", 1), ("Block", "GND_3", 0)],
+    [("Block", "IND_3", 1), ("Block", "GND_4", 0)],
+]
+To create the “Lumped Filter” setup, we use functions created in the Creating & Connecting Components guide.
+
+The result of the code is seen in the image below.
+
+
+
+Project Units
+In these examples, we are using the default project units. Nonetheless, we will show how to change them. By using project.schematic.Units.SetUnit the project units can be changed. The dimension that you want to change and the unit that it should be set to need to be passed to this method.
+
+A table of the available dimensions and their possible units is listed below.
+
+dimension
+
+supported units
+
+Length
+
+nm, um, mm, cm, m, mil, in, ft
+
+Time
+
+fs, ps, ns, us, ms, s
+
+Frequency
+
+Hz, kHz, MHz, GHz, THz, PHz
+
+Temperature
+
+degC, K, degF
+
+Voltage
+
+nV, uV, mV, V ,kV, MV
+
+Current
+
+nA, uA, mA, A, kA, MA
+
+Resistance
+
+uOhm, mOhm, Ohm, kOhm, MOhm, GOhm
+
+Conductance
+
+nS, uS, mS, S
+
+Capacitance
+
+fF, pF, nF, uF, mF, F
+
+Inductance
+
+pH, nH, uH, mH, H
+
+Creating Project Parameters
+Instead of setting the parameters of a block to a specific value, we now want to use project parameters. For the lumped filter example, we will create the project parameters “C1”, “C2”, “L1” and “L2”.
+
+import cst.interface
+import os
+from parameter_helper_functions import create_parameter, replace_values_with_parameters
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# define the filepath to the existing project
+cst_file = os.path.join(project_dir, "lumped_filter.cst")
+
+# open the project
+prj = de.open_project(cst_file)
+
+# Define parameters with values and (optional) description
+parameters = {
+    "C1": {"value": 1.2, "description": "Capacitance"},
+    "C2": {"value": 35, "description": "Capacitance"},
+    "L1": {"value": 44, "description": "Inductance"},
+    "L2": {"value": 1.6, "description": "Inductance"},
+}
+
+# Create parameter values
+for key, parameter in parameters.items():
+    create_parameter(prj, key, parameter["value"], description=parameter["description"])
+
+replace_values_with_parameters(prj, parameters)
+
+prj.save()
+The code above uses the function create_parameter. This function either calls project.schematic.StoreParameterWithDescription if a description was passed, or it calls project.schematic.StoreParameter if no description was passed. The function is shown below.
+
+def create_parameter(project: "cst.interface.Project", name: str, value: float, *, description: str = None):
+    if description:
+        project.schematic.StoreParameterWithDescription(name, value, description)
+    else:
+        project.schematic.StoreParameter(name, value)
+The resulting projects Parameter List can be seen below.
+
+
+
+Next, we will have to change the values of the blocks that were created earlier. For this, we create the function replace_values_with_parameters.
+
+def replace_values_with_parameters(project: "cst.interface.Project", parameters: dict):
+    block = project.schematic.Block
+    for block_name in get_block_names(project):
+        block.Reset()
+        block.Name(block_name)
+        type = block.GetTypeShortName()
+        if type == "CAP":
+            value = project.schematic.Block.GetProperty("Capacitance")
+            for key, parameter in parameters.items():
+                if parameter["description"] == "Capacitance":
+                    if str(parameter["value"]) == value:
+                        block.SetDoubleProperty("Capacitance", key)
+
+        elif type == "IND":
+            value = project.schematic.Block.GetProperty("Inductance")
+            for key, parameter in parameters.items():
+                if parameter["description"] == "Inductance":
+                    if str(parameter["value"]) == value:
+                        block.SetDoubleProperty("Inductance", key)
+The function checks all blocks of the project, whether the assigned value is in the parameter list that was passed. If that is the case, it changes the value to that parameter.
+
+Note
+
+This function was created specifically for this use case and is not suitable for every project.
+The result can be seen in the image below.
+
+
+
+In the next example, we want to create new parameters for each block in our project. For this, some basic blocks are created in a new project as seen below.
+
+
+
+All of these blocks, except for the ground blocks, have a value for their specific property. Some have the same value, but in our case, we want separate parameters for these blocks.
+
+The function below completes this task.
+
+def create_parameter_from_blocks(project: "cst.interface.Project"):
+    block = project.schematic.Block
+    for block_name in get_block_names(project):
+        block.Reset()
+        block.Name(block_name)
+        block_type = block.GetTypeShortName()
+        if block_type == "CAP":
+            value = project.schematic.Block.GetProperty("Capacitance")
+            parameter_name = "C"
+        elif block_type == "IND":
+            value = project.schematic.Block.GetProperty("Inductance")
+            parameter_name = "L"
+        elif block_type == "RES":
+            value = project.schematic.Block.GetProperty("Resistance")
+            parameter_name = "R"
+        else:
+            break
+
+        parameter_index = 1
+        proj_parameter_name = parameter_name + str(parameter_index)
+        while project.schematic.DoesParameterExist(proj_parameter_name):
+            parameter_index += 1
+            proj_parameter_name = parameter_name + str(parameter_index)
+
+        create_parameter(project, proj_parameter_name, value)
+
+        assign_parameter_to_block(project, block_name, proj_parameter_name)
+We use the previously created function get_block_names to iterate through the blocks of the project. Using the Block methods, we determine whether the block is of the type of one of the block types that we want to parameterize or not. If it is, we get the value of its corresponding property and determine an unused parameter name. The parameter name is created by choosing the first letter according to the block type (“R”, “L”, C”), and then appending a number to make it unique. The number is choosen by iteratively testing the existance of parameter names using project.schematic.DoesParameterExist.
+
+To create the parameter, we can use the function create_parameter, that was shown at the beginning of this chapter. Using assign_parameter_to_block, shown below, we can assign the created parameter to the block it was created from.
+
+def assign_parameter_to_block(project: "cst.interface.Project", block_name: str, parameter_name: str):
+    block = project.schematic.Block
+    block.Reset()
+    block.Name(block_name)
+    block_type = block.GetTypeShortName()
+    if block_type == "CAP":
+        block.SetDoubleProperty("Capacitance", parameter_name)
+    elif block_type == "IND":
+        block.SetDoubleProperty("Inductance", parameter_name)
+    elif block_type == "RES":
+        block.SetDoubleProperty("Resistance", parameter_name)
+The results can be seen below.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Task Definition
+CST Design Studio provides several simulation tasks. Those tasks can be customized, added and removed from the project and enabled or disabled.
+
+Note
+
+Not every task is compatible with every model as the presence of some special components may be required. E.g., an S-parameter simulation does not work without external ports.
+Simulation Tasks
+Here we will create a Simulation Task. Specifically, we intend to calculate the S-Parameters for the lumped filter design, that was created in the Project Parameters guide.
+
+For the creation of a task we created the helper function create_simulation_task which is seen below.
+
+def create_simulation_task(
+    project: "cst.interface.Project", task_type: str, name: str, *, properties: dict = None
+):
+    """Creates a simulation task of the given type and with the given name and properties"""
+    task = project.schematic.SimulationTask
+    task.Reset()
+    task.Type(task_type)
+    if name:
+        task.Name(name)
+    if properties:
+        for property_name, property in properties.items():
+            task.SetProperty(property_name, property)
+    task.Create()
+The function needs the current project, the type of task and a name for the task. Optionally, it is possible to pass properties for the task in a key-value-dictionary. The possible parameters depend on the type of the task. A table of all parameters can be found here.
+
+import cst.interface
+import os
+from task_helper_functions import create_simulation_task
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# define the filepath to the existing project
+cst_file = os.path.join(project_dir, "lumped_filter.cst")
+
+# open the project
+prj = de.open_project(cst_file)
+
+# Save Project as a new one
+prj.save(os.path.join(project_dir, "lumped_filter_s_parameter.cst"), allow_overwrite=True)
+
+# Change project units
+prj.schematic.Units.SetUnit("Frequency", "MHz")
+prj.schematic.Units.SetUnit("Time", "us")
+
+# create a Task
+create_simulation_task(prj, "s-parameters", "Task1", properties={"fmin": "400", "fmax": "1000"})
+
+# Run Task
+prj.schematic.UpdateResults()
+
+# Save Project
+prj.save()
+Using this function, we can now create the task fitting to our schematic. Our circuit should operate in the MHz / μs range. So we change the project units to the wanted units using SetUnits. We set the Minimum and Maximum frequencies for the task as properties. The resulting Task Parameter list is shown below.
+
+
+
+To start this task we call prj.schematic.UpdateResults. This updates all created tasks in the project. It is also possible to only update a specific task by calling Update on the SimulationTask-Object.
+
+Parameter Sweep
+Using Parameter Sweeps, we can see how the results change when these parameters are modified. The following code shows how a parameter sweep can be set up and started.
+
+import cst.interface
+import os
+from task_helper_functions import create_simulation_task, create_parameter_sweep, move_task_in_tree
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# define the filepath to the existing project
+cst_file = os.path.join(project_dir, "lumped_filter.cst")
+
+# open the project
+prj = de.open_project(cst_file)
+
+# Save project as a new one
+prj.save(os.path.join(project_dir, "lumped_filter_parameter_sweep.cst"), allow_overwrite=True)
+
+# Change project units
+prj.schematic.Units.SetUnit("Frequency", "MHz")
+prj.schematic.Units.SetUnit("Time", "us")
+
+# create a Task
+create_simulation_task(prj, "s-parameters", "SPara1", properties={"fmin": "400", "fmax": "1000"})
+
+# create parameter sweep Task
+create_simulation_task(prj, "parameter sweep", "Sweep1")
+
+# assign Task1 to Parameter Sweep
+move_task_in_tree(prj, parent_name="Sweep1", child_name="SPara1")
+
+# Define parameters to be checked
+parameter_to_sweep = {
+    "C2": {"from": 33, "to": 37, "samples": 5, "logarithmic_sweep": False},
+}
+
+# Create Parameter Sweep
+create_parameter_sweep(prj, "Sweep1", "SPara1", parameter_to_sweep)
+
+# Save project
+prj.save()
+def move_task_in_tree(
+    project: "cst.interface.Project", *, parent_name: str, child_name: str, next_task_name: str = None
+):
+    """Moves the Task with the child_name. Parent_name defines the new parents name and if "next_task name" is given,
+    the task is moved above the task with next_task_name"""
+    task = project.schematic.SimulationTask
+    task.Reset()
+    task.Name(child_name)
+    task.MoveInTree(parent_name, next_task_name if next_task_name else "")
+def create_parameter_sweep(
+    project: "cst.interface.Project", sweep_name: str, sequence_name: str, parameter: dict
+):
+    """creates a parameter sweep of the simulation task with sweep_name"""
+    # sweep = project.schematic.ParameterSweep
+    # sweep.SetSimulationType(sweep_name)
+    # sweep.AddSequence(sequence_name)
+    # for key, value in parameter.items():
+    #    sweep.AddParameter_Samples(sequence_name, key, value["from"], value["to"], value["steps"],
+    #                               value["logarithmic_sweep"])
+    # AddParameter_Samples nicht freigegeben, also execute_vba_code
+
+    sweep_code = f"""Sub Main
+    With DSParameterSweep
+        .SetSimulationType ("{sweep_name}")
+        .AddSequence ("{sequence_name}")"""
+    for parameter_name, parameter_value in parameter.items():
+        sweep_code += f"""
+        .AddParameter_Samples ("{sequence_name}", "{parameter_name}", {parameter_value["from"]}, \
+{parameter_value["to"]}, {parameter_value["samples"]}, {parameter_value["logarithmic_sweep"]})"""
+    sweep_code += """
+        .Start
+    End With
+    End Sub
+    """
+    project.schematic.execute_vba_code(sweep_code)
+We create the same Task as in Simulation Tasks. Next, we need to create a simulation task of the type “parameter sweep”. Like all other Simulation control tasks, a parameter sweep task cannot be executed on its own. It needs to be associated with another simulation task. In our case, we want the parameter sweep to execute an S-Parameter task for each parameter combination. For this, we use the created function move_task_in_tree. This function moves the task with the given “child_name” to the task with the given “parent_name”. If “next_task_name” is passed as well, the task is inserted before the task with this name. Otherwise, it appended at the end of the child list.
+
+The Navigation tree should look something like this.
+
+
+
+The function create_parameter_sweep creates a parameter sweep and executes it. The passed “sweep_name” represents the name of the parameter sweep Simulation Task, created before. “sequence_name” represents the name of the simulation task. The parameters that should be swept are passed as a dictionary. This includes the parameter name that should be modified, the start and end value, the number of samples that should be checked between the start and end value, and a boolean value that determines the type of the sweep. “Logarithmic sweep” if this value is true, or “Linear sweep” if this value is false.
+
+After the parameter sweep has finished, the navigation tree adds the results to the S-parameter task. 
+
+The next guide will show how to work with the results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Simulation Task Results
+As mentioned in the Results Guide of the 3D simulations, there are two ways to read the results. One is to extract the results from a running instance of CST Studio Suite. The other is to retrieve the results from the project files.
+
+Reading Results from a running CST Studio Suite instance
+To read the results from our project, we need the resultIDs. For this, we created the function get_result_id_names.
+
+def get_result_id_names(project: "cst.interface.Project", task_path: str) -> list[tuple]:
+    """Gets all resultID names of the given task"""
+    child_names_ids = []
+    res_tree = project.schematic.ResultTree
+    child = res_tree.GetFirstChildName(rf"Tasks\{task_path}")
+    while child != "":
+        child_names_ids.append((child, res_tree.GetResultIDsFromTreeItem(child)))
+        child = res_tree.GetNextItemName(child)
+    return child_names_ids
+The function yields tuples of a tree_item and result_names of the tree_item. It only checks inside the given “task_path”. This is done, using the GetFirstChildName and GetNextItemName methods of the schematic.ResultTree Object. The GetFirstChildName method, returns the first child tree item of the given navigation tree path. GetNectItemName then returns the next tree item in the same level as the given tree item.
+
+When calling the function for the tasks in the navigation tree shown below, the “task_path” should be “Sweep1\SPara1\S-Parameters”. In this case, we want to look at the S-Parameters.
+
+
+
+The “result_names” returned from the get_result_id_names may include multiple names. This occurs if the chosen task has multiple results. For example, the parameter sweep has a result for each parameter combination.
+
+The following code iterates through each result and gets the minimum and maximum values of the results.
+
+import cst.interface
+import os
+
+from result_helper_functions import (
+    get_result_id_names,
+    result1d_to_numpy,
+    get_complex_max,
+    get_complex_min,
+    get_parameter_combination,
+)
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# connect to a running DesignEnvironment or start a new one
+de = cst.interface.DesignEnvironment.connect_to_any_or_new()
+
+# define the filepath to the existing project
+cst_file = os.path.join(project_dir, "lumped_filter_parameter_sweep.cst")
+
+# open the project
+prj = de.open_project(cst_file)
+
+#
+for tree_item, result_names in get_result_id_names(prj, r"Sweep1\SPara1\S-Parameters"):
+    for result_name in result_names:
+        # get the parameter combination for this result
+        parameter_combi = get_parameter_combination(prj, result_name)
+
+        # get result object
+        result = prj.schematic.ResultTree.GetResultFromTreeItem(tree_item, result_name)
+
+        # Work with the results
+        np_results = result1d_to_numpy(result)
+        max_val = get_complex_max(np_results[0], np_results[1])
+        min_val = get_complex_min(np_results[0], np_results[1])
+        print(tree_item, result_name, "Max: ", max_val, "Min: ", min_val, "Parameters", parameter_combi)
+Here we use helper functions that were created in the Results Guide of the 3D simulations.
+
+These functions create numpy arrays from our results (result1d_to_numpy) and return the min/max value of a given result array(get_complex_max/get_complex_min).
+
+Using get_parameter_combination we retrieve the parameter combination for this result.
+
+def get_parameter_combination(project: "cst.interface.Project", result_id: str) -> dict:
+    """Returns the parameter combination associated with the result with the given result_id"""
+
+    run_id_pattern = r".*:.*:(\d+)"
+    id_string = re.findall(run_id_pattern, result_id)
+    run_id_int = int(id_string[0])
+
+    project_name = project.filename()
+    result_project = cst.results.ProjectFile(project_name, allow_interactive=True)
+    res_mod = result_project.get_schematic()
+    return res_mod.get_parameter_combination(run_id_int)
+This is done by getting the “run_id” of the result and then passing it to GetParameterCombination. The parameter combination includes all parameters, and not just the parameters that are changed during the parameter sweep.
+
+Reading Results from files
+To read the results without a running instance of CST Studio Suite we use the “cst.results” package.
+
+import cst.results
+import os
+import numpy as np
+
+from result_helper_functions import (
+    get_complex_max,
+    get_complex_min,
+)
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+project_dir = os.path.join(file_dir, "projects")
+
+# define the filepath to the project
+cst_file = os.path.join(project_dir, "lumped_filter_parameter_sweep.cst")
+
+# define the project if it's opened in an Instance of CST Studio Suite
+prj = cst.results.ProjectFile(cst_file, allow_interactive=True)
+
+# get ResultModule from the project
+res_mod = prj.get_schematic()
+
+for tree_item in res_mod.get_tree_items():
+    # only check S-Parameters
+    if "S-Parameters" in tree_item:
+        run_ids = res_mod.get_run_ids(tree_item)
+        for run_id in run_ids:
+            result_item = res_mod.get_result_item(tree_item, run_id)
+
+            # Get Result Data as tuple (x, (yre,yim))
+            result = result_item.get_data()
+
+            # Get the results in separate lists
+            x = np.array(result_item.get_xdata())
+            y = np.array(result_item.get_ydata())
+
+            parameter_combi = res_mod.get_parameter_combination(run_id)
+
+            # Work with the results
+            max_val = get_complex_max(x, y)
+            min_val = get_complex_min(x, y)
+            print(
+                tree_item,
+                "; Run_ID: ",
+                run_id,
+                "Max: ",
+                max_val,
+                "Min: ",
+                min_val,
+                "Parameters",
+                parameter_combi,
+            )
+This is done by defining the path to the project file that we want to read results from. With the path we can create an instance of cst.results.ProjectFile. Using this instance, we can create an instance of cst.results.ResultModule of our project. The ResultModule allows us to use methods like get_tree_items() to retrieve the items in the Task branch of the navigation Tree. Another method we can use is get_run_ids to get the different “run_ids” of the specific tree item we pass to the method. Using a specific “run_id” we can retrieve the result item (get_result_item) and its parameter combination (get_parameter_combination). The result item lets us retrieve the values of the result. For this we can use get_data to get the results as a list of tuples in the shape (x, (yre,yim)). We can also use get_xdata and get_ydata to get the values in separate lists.
+
+Now as mentioned before, we can use the functions created in the Results Guide of the 3D simulations to work with these results.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Getting Started
+To work with PCBs, the “cst.eda” python package is provided. This package provides an interface to the layout of a Printed Circuit Board or a Package. For now, we will be using the “pcb_api” module. The Online Help article for the cst.eda package shows more details on the package.
+
+Import PCB
+Using the cst.eda package, PCBs can be imported for 3D simulation or to PCBStudio. Both options need an instance of “cst.eda.pcb_api.PCB” and both options create a copy of the PCB. This means any changes done to the PCB after importing will not affect the imported model.
+
+The pcb_api.PCB instance is created using the convert_from() method with the path to our ECAD file. For the following code examples, we will be using an example PCB: “cst_phone”.
+
+Import to 3D project
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+from pcb_getting_started_helper import print_pcb_info
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# get some info of the PCB
+print_pcb_info(pcb)
+
+# Here you can modify your PCB. For more information, have a look at the following guides.
+
+# connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new MWS project
+prj_3d = de.new_mws()
+# copy the PCB into the project and generate the 3D model
+pcb.import_to(prj_3d)
+# the project now contains a copy of "pcb". Further changes to "pcb" do not propagate.
+It is possible to import the PCB to 3D to a CST Microwave, EM or Mphysics Studio project. For this we use the import_to() method with the 3D project on the PCB instance. This creates a 3D model of our example file. It can be seen in the image below.
+
+
+
+To get some info of the PCB we can use the pcb instance and its attributes. Below is the function print_pcb_info() that prints the number of components, layers and nets of the passed PCB.
+
+def print_pcb_info(pcb: "pcb_api.PCB") -> None:
+    """Prints general information for the passed PCB"""
+    components = pcb.components
+    print(f"PCB has {len(components)} components")
+
+    layers = pcb.stackup.layers
+    print(f"PCB has {len(layers)} layers")
+
+    nets = pcb.nets
+    print(f"PCB has {len(nets)} nets")
+Passing the imported pcb to this function results in the following output.
+
+PCB has 154 components
+PCB has 21 layers
+PCB has 154 nets
+Import to 2D project
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+from pcb_getting_started_helper import print_pcb_info
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# get some info of the PCB
+print_pcb_info(pcb)
+
+# Here you can modify your PCB. For more information, have a look at the following guides.
+
+# connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new PCBS project
+prj_2d = de.new_pcbs()
+# copy the PCB into the project, replacing the previous (empty) design
+prj_2d.pcbs.set_pcb(pcb)
+# PCBStudio now has a copy of "pcb". Further changes to "pcb" do not propagate.
+It is also possible to import the PCB as 2D to a PCBStudio project. This is done by using the set_pcb() method with the PCB object on the PCBStudio project.
+
+This replaces the previous (empty) PCB in the PCBStudio project with a copy of our example file.
+
+
+
+Again we can use the created function print_pcb_info(). This results in the same output as before, since the PCB itself is the same.
+
+PCB has 154 components
+PCB has 21 layers
+PCB has 154 nets
+In the following guides, we will show you how to modify different properties of the PCB.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Modify PCB nets
+There are different attributes of a PCB that can be modified. These modifications are done on the instance of the PCB object. This means that the changes will not automatically appear in a project if the PCB was imported before the changes were made.
+
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+import os
+import re
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new PCBS project
+prj = de.new_pcbs()
+# import the pcb to the project
+prj.pcbs.set_pcb(pcb)
+
+# Regular expression to match "1V", "3V", "3V3", ...
+pattern = re.compile(r"\d+V")
+
+# Iterate through all nets of the pcb and find matches in their names
+for net in pcb.nets:
+    if pattern.match(net.name):
+        net.net_type = pcb_api.NetType.Power
+
+# create a new PCBS project
+prj2 = de.new_pcbs()
+# import the pcb to the project
+prj2.pcbs.set_pcb(pcb)
+In the code above, we initiate a PCB instance as described before and load it into a project. Then we modify the net type of all nets, that start with pattern “number + ‘V’” to “NetType.Power”. This is done by iterating through pcb.nets and using regular expressions. After the modification, we create a new project and load the PCB into it. The image below shows the nets of both projects after running the code shown above.
+
+On the left side we can see a few nets of the first project and on the right a few nets of the second project.
+
+
+
+As the PCB was imported to the first project before the PCB was modified, the modifications are not present in this project. We can see that all the nets that fit the pattern have the net type “power” in the right image.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Modify PCB Stackup
+A lot of different modifications can be done to the PCB. In addition to modifying the nets we can also make changes to the layers of our PCB.
+
+Changing layer thickness
+Project length-unit vs. PCB length-unit
+As the PCB-instance is independent of the project-instance, the “cst.eda.pcb_api.PCB.length_unit” is not necessarily equal to the length-unit of the project.
+
+Using length_unit on a PCB instance, returns its set unit for lengths as a “pcb.LengthUnit” object.
+
+from cst.eda import pcb_api
+import cst.units
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# get a layer from the PCB
+layer = pcb.layer("GND_1")
+
+# Set layer thickness to 10 um
+layer.thickness = 10 * cst.units.um
+
+# Print layer thickness
+print(layer.thickness * pcb.length_unit.unit)
+
+# Convert the PCB to use micrometers
+pcb.set_length_unit(pcb_api.LengthUnit.micrometer)
+
+# Print layer thickness
+print(layer.thickness * pcb.length_unit.unit)
+In the code above, we set the thickness of the “GND_1” layer to 10 micrometer. Then we print the thickness value with the length unit of the PCB. Here we use pcb.length_unit.unit to get the current length_unit from the PCB and then convert it to a “Unit.unit”. After this we change the length unit of the PCB to pcb_api.LengthUnit.micrometer and call the same print command. This will produce the following output:
+
+0.39370078740157477 mil
+10 μm
+The value is set to the intended value but also converted to the PCB’s length-unit. This allows us to set the thickness of layers depending on our data we have, the pcb_api will take care of unit conversions.
+
+Modify thickness
+Now that we know the relation between the project units and the PCB units, we can continue on to the next example.
+
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+import cst.units
+import json
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# Connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# Import to a pcbs project
+prj_2d = de.new_pcbs()
+prj_2d.pcbs.set_pcb(pcb)
+
+# Get layer Data from files
+with open(os.path.join(file_dir, "modify_stackup", "pcb_layer_thickness.json")) as json_file:
+    layers_dict = json.load(json_file)
+
+with open(os.path.join(file_dir, "modify_stackup", "pcb_layer_thickness_substrates.json")) as json_file:
+    substrate_layers_dict = json.load(json_file)
+
+# Combine all layer_dicts
+all_layers_dict = layers_dict | substrate_layers_dict
+
+# Strings for deserialisation of Units
+unit_dict = {"mm": cst.units.mm, "mil": cst.units.mil}
+
+# Iterate through all entries of layers_dict
+for name, values in layers_dict.items():
+    layer = pcb.layer(name)
+    unit = unit_dict[values["Unit"]]
+    layer.thickness = values["Thickness"] * unit
+
+# Import to a pcbs project
+prj2_2d = de.new_pcbs()
+prj2_2d.pcbs.set_pcb(pcb)
+In the example above, we import stackup information from two JSON files. The items of the dictionary use the layer names as key. Each item has a unit value and a thickness value.
+
+The dictionaries are shown below. Note, that the input files use different length-units.
+
+layers_dict = {
+  "TOP_SOLDER":   {"Thickness": 0.118,"Unit": "mil"},
+  "SIGNAL_1":     {"Thickness": 0.137,"Unit": "mil"},
+  "SIGNAL_2":     {"Thickness": 0.137,"Unit": "mil"},
+  "SIGNAL_HS_1":  {"Thickness": 1,"Unit": "mil"},
+  "SIGNAL_HS_2":  {"Thickness": 1,"Unit": "mil"},
+  "GND_1":        {"Thickness": 1,"Unit": "mil"},
+  "GND_2":        {"Thickness": 1,"Unit": "mil"},
+  "GND_2_1":      {"Thickness": 1,"Unit": "mil"},
+  "GND_3":        {"Thickness": 1,"Unit": "mil"},
+  "PWR_PLANE1":   {"Thickness": 1.35,"Unit": "mil"},
+  "PWR_PLANE2_N_CTRL":  {"Thickness": 1.35,"Unit": "mil"},
+  "BOTTOM_SOLDER":      {"Thickness": 0.118,"Unit": "mil"}
+}
+
+substrate_layers_dict = {
+  "SUBSTRATE-1":  {"Thickness": 0.2,"Unit": "mm"},
+  "SUBSTRATE-2":  {"Thickness": 0.125,"Unit": "mm"},
+  "SUBSTRATE-3":  {"Thickness": 0.125,"Unit": "mm"},
+  "SUBSTRATE-4":  {"Thickness": 0.2,"Unit": "mm"},
+  "SUBSTRATE-5":  {"Thickness": 0.2,"Unit": "mm"},
+  "SUBSTRATE-6":  {"Thickness": 0.2,"Unit": "mm"},
+  "SUBSTRATE-7":  {"Thickness": 0.125,"Unit": "mm"},
+  "SUBSTRATE-8":  {"Thickness": 0.125,"Unit": "mm"},
+  "SUBSTRATE-9":  {"Thickness": 0.2,"Unit": "mm"}
+}
+We combine these two dictionaries into one, so that we can iterate through all layers.
+
+To convert the unit from string-type of our dictionary to a cst.units.Unit, we use the created “unit_dict”. It holds the unit strings and the corresponding “cst.units.Unit”.
+
+The code iterates through the items of the file and adjusts the thickness of the PCB layers. The layer is retrieved using pcb.layer(name). The set thickness depends on the “Thickness” values and on the unit given in the “Unit” value of the items.
+
+Below we can see the layer stackup of the projects (left: before changes; right: after changes). All input values were converted to millimeter, the PCB’s length-unit.
+
+
+
+Changing the Materials
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+from cst.units import g, cm
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# Connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+
+# Import to a EMS project to show differences
+prj_3d = de.new_ems()
+pcb.import_to(prj_3d)
+
+# Create a material
+material_fr4_lossy = pcb.load_material_from_library("FR4 (lossy)", "FR-4 (lossy)")
+material_fr4_lossy.unlink_from_library()
+
+# Change property of material
+material_fr4_lossy.rho = 1.9 * (g / cm**3)
+
+# Show the changed value
+print(f"{material_fr4_lossy.rho:.3f}")
+
+# Iterate through all layers of the PCB
+for layer in pcb.stackup.layers:
+    if layer.material.name == "FR4":
+        layer.material = material_fr4_lossy
+
+# Import to a EMS project
+prj_3d = de.new_ems()
+pcb.import_to(prj_3d)
+In the code above we create an instance of pcb_api.PCB as usual. To show the differences later on, we import the unmodified PCB into a project.
+
+After this we create a new material using load_material_from_library with the name we want the material to have and the library name of this material.
+
+Before applying this material to some layers we want to change some of its properties. For this we first need to call its method unlink_from_library(). This decouples our instance of the material from the library material, and we can now change its properties. Here we can use the cst.units package again, to set the values of our properties.
+
+As the density of the library material is 0, we want to set this to a value. For this we choose 1.9 g/cm³. After applying this value, we print the property. This results in an output as seen below.
+
+1900.000
+The value changed as it was converted to SI units (kg/m³) automatically when assigning it to the material. Now that the material fits our expectations, we can continue to apply the material to some of our layers.
+
+Using pcb.stackup.layers we can iterate through each layer of our PCB. Here we can check for the material name and change it to the newly created material, if the current material name is “FR4”.
+
+
+
+The image above shows the substrate layers’ material of the PCB without changes, and the image below shows the substrate layers’ material of the PCB after the changes. The material “FR4” is replaced by the chosen “FR4 (lossy)” material.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Components and Parts in PCB Studio
+Mount/unmount components
+Using the set_mounted_components we can modify which components are mounted on the PCB.
+
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new PCBS project
+prj = de.new_pcbs()
+# import the PCB to the project
+prj.pcbs.set_pcb(pcb)
+
+# Get a dictionary of the mounting status of all components
+mounted_components = prj.pcbs.get_mounted_components()
+
+# Show mounted components
+print(mounted_components)
+
+# List of components to unmount
+unmounted_components = {
+    "L3": False,
+    "L4": False,
+    "L5": False,
+    "L6": False,
+    "L7": False,
+    "L9": False,
+    "L10": False,
+    "L11": False,
+}
+
+# Modify the mounting status according to the list
+prj.pcbs.set_mounted_components(unmounted_components)
+The code above will get the mounting status of all components using get_mounted_components and print them. The method will return a dictionary containing the component names (refdes) as keys and a bool value indicating if the component is mounted (True) or not (False).
+
+To mount or unmount components, a dictionary of the same layout is needed. Components that are not listed in the dictionary will not be modified. In the code, we created a dictionary that list the components to unmount (False). Using set_mounted_components we update the PCB with this dictionary. The image below shows the navigation tree afterwards.
+
+
+
+The components that are listed in the dictionary in the code are now marked as unmounted (Yellow ‘X’ symbol).
+
+Part Library
+Using ‘prj.pcbs.import_layout’ to import a PCB from a file also imports its part library.
+
+from cst.interface import DesignEnvironment
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new PCBS project
+prj = de.new_pcbs()
+
+# import the pcb to the project
+prj.pcbs.import_layout(pcb_file, "odb++")
+
+# Get the part library
+part_library = prj.pcbs.get_part_library()
+
+# Modify a part of the Part library
+part_library.add_RLC("11", "R", R=11.0, C=1.0e-12, L=1.0e-9)
+
+# Set the modified part library
+prj.pcbs.set_part_library(part_library)
+Using get_part_library returns the current part library. On this instance we can use add_RLC to add a new part.
+
+In the code shown above, we added a new resistor with the name “11”. The type of the part is set by a String “R” for a resistor, “L” for a coil and “C” for a capacitor.
+
+The part library has to be set for the new parts to be accessible in the project. This is done using pcbs.set_part_library on our project. The image below shows the new part.
+
+
+
+Component Translation Table / BOM
+Now that we have a new part in the part library, we can use it. The assignments between the part library and components are made in the “Component Translation Table” or “BOM”. After creating a new part in the part library as explained in the previous chapter, we want to assign a component to this part.
+
+from cst.interface import DesignEnvironment
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new PCBS project
+prj = de.new_pcbs()
+
+# import the pcb to the project
+prj.pcbs.import_layout(pcb_file, "odb++")
+
+# Get the part library
+part_library = prj.pcbs.get_part_library()
+
+# Modify a part of the Part library
+part_library.add_RLC("11", "R", R=11.0, C=1.0e-12, L=1.0e-9)
+
+# Set the modified part library
+prj.pcbs.set_part_library(part_library)
+
+# Create a Dictionary to set the Part for R6 to the created one
+bom = {"R6": "11"}
+
+# Set the modified bom
+prj.pcbs.set_bom(bom)
+In the code above we create a dictionary “bom”. Using pcbs.set_bom we can set the created “bom” in our project. The dictionary should be structured in such a way that the component names are given as keys and the part names as values. We set the value of the ‘R6’ component to the created part ‘11’.
+
+The image below shows a section of the “Component Translation Table” and we can see that the newly created part is referenced by “R6”.
+
+
+
+The highlighted row shows the component “R6” and its assigned part “11”.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+EDA import settings
+CST Studio supports the import of various ECAD formats. Unfortunately, not all information needed/useful for simulation is conveyed in each data format. Using Python, the import can be extended to algorithmically enrich the imported data. The EDA Import Settings dialog contains settings for importing EDA files. All settings only affect new imports. Here you can define Python scripts to run during import for post-processing of the import data.
+
+Accessing the dialog
+There are three ways to access the “EDA Import Settings” dialog. One way is from a PCBS project. Navigate to “Home > Import/Export > EDA Settings…” as shown in the image below.
+
+
+
+A similar approach is from a Microwave, EM or Mphysics Studio project. In one of these projects, navigate to “Modeling > Import/Export > 2D/EDA Files > EDA Import Settings…”. This can be seen in the image below.
+
+
+
+The third option to open the dialog, is via the PCB import dialog. In the dialog, navigate to “Import > Settings…”. This is shown in the image below.
+
+
+
+Note
+
+You can find more information on the EDA Import dialog here.
+Each of these three options will open the EDA Import Settings dialog. It should look similar to the dialog in the image below.
+
+
+
+Script configuration
+In the EDA Import Settings dialog, you can add paths to scripts that should be run when importing a PCB. If multiple paths are set, they will be run in the configured order. Scripts can be referenced via an absolute path to run scripts from the local disk, or from network shares. It is possible to use (environment) variables like $(HOME) to construct paths. Scripts can also be referenced relative to the import source by using $(SRC). This variable contains the path to the ECAD source being imported.
+
+The default configuration specifies to run a Python script $(SRC).py. When importing ECAD data from e:\data\example_pcb.xml, CST Studio will look for a file e:\data\example_pcb.xml.py. If such a file exists, it will be run during the import.
+
+The configured script must define an entry point named “user_script”. The code below can be used as a template.
+
+import cst.eda.pcb_api as pcb_api
+
+def user_script(pcb, **kwargs):
+    pass
+Example
+We added the path to the script shown below to the Import Settings.
+
+import cst.eda.pcb_api as pcb_api
+import re
+
+
+def user_script(pcb, **kwargs):
+    # Regular expression to match "1V", "3V", "3V3", ...
+    pattern = re.compile(r"\d+V")
+
+    # Iterate through all nets of the pcb and find matches in their names
+    for net in pcb.nets:
+        if pattern.match(net.name):
+            net.net_type = pcb_api.NetType.Power
+This code has the same logic as a previous code. It searches the names of the PCB nets for a pattern. The net type of the nets with matching names is changed to “Power”.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Settings for 3D simulation
+When creating a 3D model for a PCB or package, PCB.simulation_settings control the 3D model generation, and allow adding excitations and monitors.
+
+Using the methods and properties of the “SimulationSettings” class, it is possible to modify the settings. The details on what properties can be modified can be found in the section of the SimulationSettings in the Online Help.
+
+Generate code from Import dialog
+It is possible to use the “CST EDA Import” dialog, to create the settings needed and retrieve them as Python code.
+
+The import dialog is opened when importing a PCB to 3D, and can be reopened afterward via the context menu of the navigation tree. More information about the import dialogue can be found here.
+
+The 3D simulation settings can be edited in the import dialog. The following section will show some examples. Once your settings are done, select “Simulation > Create ‘user_script’…” as shown below.
+
+
+
+Now choose a location and name for the script. The script will be opened afterwards. To use the settings you created, copy the generated code to your script and adjust it as needed.
+
+Note
+
+If no location is set, the generated files are located in a temporary folder. You should save them in a secure place or copy the generated code to another file.
+Examples
+In the following, we show a few examples of what is possible with the procedure shown above.
+
+Before applying any of the changes, we need to create an instance of a PCB. This is done as usual by calling pcb_api.PCB.convert_from() and passing the path to our ECAD design file. After this, we can insert the code for handling settings for our 3D simulation.
+
+Area Selection
+We can limit the area of the PCB that is imported to the 3D project.
+
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+from cst.units import mil
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# SimulationSettings.selection_areas
+pcb.simulation_settings.delete_all_selection_areas(disable_area_restrictions=False)
+sel_area = pcb.simulation_settings.select_polygonal_area(
+    [
+        (-300, 2160),
+        (-300, 1100),
+        (1440, 1100),
+        (1440, 2160),
+    ],
+    enable_area_restrictions=False,
+    unit=mil,
+)
+sel_area.layers = [
+    "BOTTOM_SOLDER",
+    "GND_1",
+    "GND_2",
+    "GND_2_1",
+    "GND_3",
+    "PWR_PLANE1",
+    "PWR_PLANE2_N_CTRL",
+    "SIGNAL_1",
+    "SIGNAL_2",
+    "SIGNAL_HS_1",
+    "SIGNAL_HS_2",
+    "SUBSTRATE-1",
+    "SUBSTRATE-2",
+    "SUBSTRATE-3",
+    "SUBSTRATE-4",
+    "SUBSTRATE-5",
+    "SUBSTRATE-6",
+    "SUBSTRATE-7",
+    "SUBSTRATE-8",
+    "SUBSTRATE-9",
+    "TOP_SOLDER",
+]
+
+pcb.simulation_settings.restrict_to_selected_area = True
+
+
+# Connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new MWS project
+prj_3d = de.new_mws()
+# import the pcb to the project
+pcb.import_to(prj_3d)
+As seen in the code above we can select an area by passing pcb.simulation_settings.select_polygonal_area a list of coordinates. We also set the selected layers of this area. In our case, these are all layers of the PCB. Before importing the PCB to a 3D project, we need to enable pcb.simulation_settings.restrict_to_selected_area by setting it to True. Now we can import the PCB to a project as usual.
+
+In the image below, we can see the selected area of the PCB imported to a 3D project.
+
+
+
+Net Selection
+Limiting the nets of the PCB is also fairly easy to implement.
+
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# Net selection
+pcb.simulation_settings.restrict_to_selected_nets = True
+pcb.simulation_settings.selected_nets = [
+    "1V2",
+    "1V2_",
+    "1V5",
+    "1V5_",
+    "1V5_F",
+    "3V3",
+    "3V3_",
+    "3V3_AF",
+    "3V3_P",
+    "3V3_PF1",
+    "3V3_PF2",
+    "3V3_PF3",
+    "3V3_P_",
+    "3V3_VRF",
+]
+
+# Connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new MWS project
+prj_3d = de.new_mws()
+# import the pcb to the project
+pcb.import_to(prj_3d)
+As seen above, we also need to set the simulation_settings.restrict_to_selected_nets property of our pcb to True. Then we can specify the nets we want to use by setting the property simulation_settings.selected_nets to a list of strings corresponding to the nets.
+
+The resulting PCB can be seen in the image below.
+
+
+
+Port definition
+Discrete ports can be defined by referencing component pins. The following code shows multiple examples of discrete ports.
+
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+from cst.units import Ohm
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# SimulationSettings.discrete_ports
+
+# Create differential port between two pins
+pin = pcb.component("C2").pin("1")
+discrete_port = pcb.simulation_settings.discrete_port(pin)
+discrete_port.use_pec_sheet = False
+discrete_port.impedance = 100 * Ohm
+discrete_port.label = "C2_1_2"
+discrete_port.reference_pins = ["2"]
+
+# Create PEC-sheet ports at two pins with ground reference
+pin = pcb.component("U8").pin("C3")
+discrete_port = pcb.simulation_settings.discrete_port(pin)
+discrete_port.use_pec_sheet = True
+discrete_port.reference_nets = ["GND"]
+
+pin = pcb.component("U8").pin("D3")
+discrete_port = pcb.simulation_settings.discrete_port(pin)
+discrete_port.use_pec_sheet = True
+discrete_port.reference_nets = ["GND"]
+
+# Create single-ended ports at two pins to ground plane
+pin = pcb.component("C6").pin("1")
+discrete_port = pcb.simulation_settings.discrete_port(pin)
+discrete_port.use_pec_sheet = False
+discrete_port.reference_nets = ["GND"]
+
+pin = pcb.component("C6").pin("2")
+discrete_port = pcb.simulation_settings.discrete_port(pin)
+discrete_port.use_pec_sheet = False
+discrete_port.reference_nets = ["GND"]
+#
+
+# Connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new MWS project
+prj_3d = de.new_mws()
+# import the pcb to the project
+pcb.import_to(prj_3d)
+The first port is defined using the two pins of a component. Here “C2” and its pins “1” and “2” are used.
+
+The result for this port is seen below. The port is created, where the component “C2” would have been.
+
+
+
+The second and third ports are defined using a pin of a component and a reference net. The second port is between the pin “C3” of the “U8” component and the “GND” net. The third port is between the pin “D3” of the “U8” component and the “GND” net.
+
+The resulting ports are shown below. The PEC sheet is shown in a transparent grey color.
+
+
+
+The last two ports are defined between the pins of the component “C6” and the “GND” net. The “GND” reference is located on the ground plane layer below. This can be seen in the image below.
+
+
+
+Special Settings
+By default, the components on the PCB are elevated by 0.2mm. The following code changes this setting.
+
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+from cst.units import mm
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# Special Settings: Port elevation
+pcb.simulation_settings.port_elevation_absolute = 5 * mm
+
+# Connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new MWS project
+prj_3d = de.new_mws()
+# import the pcb to the project
+pcb.import_to(prj_3d)
+To change the elevation of our components on the PCB, we need to change the simulation_settings.port_elevation_absolute property of the PCB. In the code above, we set it to 5mm. It is recommended to specify the unit as well as the PCBs length_unit is used as default unit.
+
+The elevated components are shown in the image below.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+3D Simulation: Ports & Lumped Elements
+In this chapter, we will use the functions explained in the Settings for 3D Simulation-Chapter. The goal is to move components from the PCB onto the schematic, and model their behavior with circuit elements.
+
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+from settings_for_3d_sim_helper import (
+    create_differential_port_for_component,
+    create_standard_inductor_model_circuit,
+)
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# SimulationSettings.discrete_ports
+
+# Create differential port between two pins for L4 - L7
+create_differential_port_for_component(pcb, refdes="L4")
+create_differential_port_for_component(pcb, refdes="L5")
+create_differential_port_for_component(pcb, refdes="L6")
+create_differential_port_for_component(pcb, refdes="L7")
+
+# Connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new MWS project
+prj_3d = de.new_mws()
+# import the pcb to the project
+pcb.import_to(prj_3d)
+
+# Get the schematic Block of the PCB
+block = prj_3d.schematic.Block
+block.StartBlockNameIteration()
+
+# PCB Block is the only Block in the project at the moment
+pcb_block_name = block.GetNextBlockName()
+block.Name(pcb_block_name)
+
+for c in range(0, block.GetNumberOfPorts()):
+    # Get the block again, as it is reset in "Create_standard_inductor_model_circuit"
+    block.Reset()
+    block.Name(pcb_block_name)
+
+    port_name = block.GetPortName(c)
+    print(port_name)
+    create_standard_inductor_model_circuit(prj_3d, port_name, pcb_block_name)
+After creating an instance of our Example-PCB, we create a differential port between the two pins of the elements we want to replace. In our case, this is L4, L5, L6 and L7. This is done using the create_differential_port_between_two_pins() function.
+
+def create_differential_port_for_component(pcb: "pcb_api.PCB", refdes: str):
+    """Creates a differential port between two pins of the given component."""
+
+    comp = pcb.component(refdes)
+    pins = comp.pins
+    assert len(pins) == 2
+
+    # Create differential port between two pins
+    discrete_port = pcb.simulation_settings.discrete_port(pins[0])
+    discrete_port.use_pec_sheet = False
+    discrete_port.reference_pins = [pins[1].name]
+The function needs:
+
+an instance of “pcb_api.PCB”
+
+a component name
+
+The function then queries the API for the pins of the component, and whether there are exactly two pins. It then creates a discrete port between the two pins.
+
+The first pin is passed to pcb.simulation_settings.discrete_port(pin).
+
+The second pin is then put into reference_pins.
+
+By setting use_pec_sheet = False we instruct the 3D model creation, to not create a component PEC sheet, but instead create a horizontal port. All other settings are left at their default value.
+
+After this is done for all four components that we want to replace, we are ready to import the pcb to a 3D project. This is done as usually, using pcb.import_to().
+
+As shown below, we can see the differential ports on our PCB.
+
+
+
+Now we can insert the equivalent circuits for the four inductors. To do this, we iterate through the pins of the PCB and pass the pin to create_standard_inductor_model_circuit().
+
+def create_standard_inductor_model_circuit(
+    prj: "cst.interface.Project",
+    port_name: str,
+    pcb_block_name: str,
+    L: float = 470,
+    R: float = 0.001,
+    C: float = 1,
+):
+    """Creates a standard inductor model circuit in the given project."""
+
+    # Get X- and Y-Position of the Pin in the Schematic
+    pcb_block = prj.schematic.Block
+    pcb_block.Reset()
+    pcb_block.Name(pcb_block_name)
+
+    # Get the port index from the given port name
+    port_index = pcb_block.GetPortIndex(port_name)
+
+    # Get the pin index from the port index
+    pin_index = pcb_block.GetPinIndexFromPortIndex(port_index)
+
+    pin_pos_x = pcb_block.GetPinPositionX(pin_index)
+    pin_pos_y = pcb_block.GetPinPositionY(pin_index)
+
+    # Get the layout of the Pin
+    layout = pcb_block.GetPinLayout(pin_index)
+
+    # Depending on the layout, Change settings for the Position of the model circuit
+    if layout[0] == "RIGHT":
+        sign = 1
+        rotation = 180
+    else:
+        sign = -1
+        rotation = 0
+
+    translator_x = sign * (300 + layout[1] * 600)
+
+    # Set X-Position for the components
+    component_pos_x = pin_pos_x + translator_x
+
+    # Create Inductor
+    create_block(
+        prj,
+        r"CircuitBasic\Inductor",
+        name=f"L{pin_index}",
+        position=(component_pos_x + (sign * 100), pin_pos_y - 100),
+        property={"Inductance": f"{L}"},
+        rotation=rotation,
+    )
+
+    # Create Resistor
+    create_block(
+        prj,
+        r"CircuitBasic\Resistor",
+        name=f"R{pin_index}",
+        position=(component_pos_x - (sign * 100), pin_pos_y - 100),
+        property={"Resistance": f"{R}"},
+        rotation=rotation,
+    )
+
+    # Create Capacitor
+    create_block(
+        prj,
+        r"CircuitBasic\Capacitor",
+        name=f"C{pin_index}",
+        position=(component_pos_x, pin_pos_y),
+        property={"Capacitance": f"{C}"},
+        rotation=rotation,
+    )
+
+    # Create Ground
+    create_block(
+        prj,
+        r"Ground",
+        name=f"GND{pin_index}",
+        position=(component_pos_x + (sign * 200), pin_pos_y + 25),
+    )
+
+    # Create list of component pins that should be connected
+    component_pins1 = [
+        ["Block", pcb_block_name, pin_index],
+        ["Block", f"R{pin_index}", 1],
+        ["Block", f"C{pin_index}", 1],
+    ]
+    component_pins2 = [["Block", f"L{pin_index}", 1], ["Block", f"R{pin_index}", 0]]
+    component_pins3 = [
+        ["Block", f"GND{pin_index}", 0],
+        ["Block", f"L{pin_index}", 0],
+        ["Block", f"C{pin_index}", 0],
+    ]
+
+    # Connect pins of each list of component pins
+    net = prj.schematic.Net
+    net.AddComponentPorts("", component_pins1, False)
+    net.AddComponentPorts("", component_pins2, False)
+    net.AddComponentPorts("", component_pins3, False)
+    net.Apply()
+As we want all four circuits to have the same values, the only thing that varies is the position of the components. These depend on the position of the pins in the schematic. To determine if the pin is on the right, or the left side of our PCB Block, we can use the GetPinLayout(pin) method on the PCB block. This returns a tuple of two values. The first one is a string stating what side the pin is positioned on the block. The values can be “LEFT”, “RIGHT”, “TOP” or “BOTTOM”. The second value of the tuple represents the position of the pin on the stated side.
+
+In the code shown above, we know that the pins will only be either on the “LEFT” side of the block or on the “RIGHT”. If the pin is on the right, we set the value of the “rotation” variable to 180. This will determine the rotation of the components later on so that we can easily create a mirrored circuit. The variable “sign” also depends on the side that the pin is. This variable determines if we translate the components to the right, or to the left.
+
+Using these calculations, a ground block and the three blocks required for the equivalent circuit are created. The position of each block is altered slightly from the previously calculated positions. Finally, three nets are created, connecting the components according to the equivalent circuit for the inductor.
+
+The resulting schematic can be seen below.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Working with Traces
+The physical data model of a PCB describes the stackup, materials and geometries. Traces are defined as geometries (GeoItem) of a PCB. Here the Physical data model is described in more detail.
+
+The trace geometries on the PCB are represented as “TraceGI”. This class is a subclass of the “GeoItem” class.
+
+Get the Traces
+To get the traces, we will use the pcb_api module.
+
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+from cst.units import mil
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# Layer of trace to be changed
+layer = pcb.layer("SIGNAL_1")
+
+# Net of trace to be changed
+net = pcb.net("D_IRQ")
+
+# get all traces from this Layer in this specific net
+trace_items = layer.geo_items(traces=True, net=net)
+
+# Check trace_items
+print(trace_items)
+In this example, we want to get the traces that are on the “SIGNAL_1” layer and belong to the “D_IRQ” net. We create an instance of our example PCB, using the method shown in the previous tutorials. Using the instance, we can extract the layer and a net using their names. Calling layer.geo_items(traces=True, net=net) gives us all traces on that layer, that belong to the defined net. We also could call net.geo_items(traces=True, layer=layer). This would give the same result.
+
+To check the result, we can print the returned list of “pcb_api.TraceGI”.
+
+Change width of Trace
+Using the same approach to get the traces as above, we can continue and modify the properties of the traces before importing them to our CST-Project.
+
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+from cst.units import mil
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# Layer of trace to be changed
+layer = pcb.layer("SIGNAL_1")
+
+# Net of trace to be changed
+net = pcb.net("D_IRQ")
+
+# get all traces from this Layer in this specific net
+trace_items = layer.geo_items(traces=True, net=net)
+
+# Check trace_items
+print(trace_items)
+
+# change trace width:
+for trace in trace_items:
+    trace.width = 7.5 * mil
+
+# connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new PCBS project
+prj_2d = de.new_pcbs()
+# copy the PCB into the project, replacing the previous (empty) design
+prj_2d.pcbs.set_pcb(pcb)
+# PCBStudio now has a copy of "pcb". Further changes to "pcb" do not propagate.
+In this case, we change the width of the trace that was returned.
+
+First, we need to extract the trace we want from the list that was returned. Now we can change the properties of the trace. To show the difference in size, we will change the trace’s width from 5 mil to 7.5 mil.
+
+The image below shows the resulting trace highlighted in a PCB Studio project.
+
+
+
+Before changing the width, its width was the same as the trace below. The difference can now be seen in the image.
+
+Replace Traces.
+For this example, we want to replace the traces shown in the image below.
+
+
+
+The code below shows the procedure of this example.
+
+from cst.eda import pcb_api, geometry2d
+from cst.interface import DesignEnvironment
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# Layer of trace to be changed
+layer = pcb.layer("PWR_PLANE2_N_CTRL")
+
+# Net of trace to be changed
+net = pcb.net("ULP_W1")
+
+# Get all Traces from this Layer in this specific net
+trace_items = layer.geo_items(traces=True, net=net)
+
+# Delete all existing Traces on this layer in this net
+while len(trace_items) > 0:
+    trace_items[0].delete()
+    trace_items = layer.geo_items(traces=True, net=net)
+
+# Create SegmentString between the three padstacks
+line = geometry2d.SegmentString.create_polyline([(1650, 2715), (1650, 2885), (1778.61, 2974.34)])
+
+# Create trace on layer in net
+layer.create_trace(line, width=5, net=net)
+
+# connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new PCBS project
+prj_2d = de.new_pcbs()
+# copy the PCB into the project, replacing the previous (empty) design
+prj_2d.pcbs.set_pcb(pcb)
+# PCBStudio now has a copy of "pcb". Further changes to "pcb" do not propagate.
+After importing the PCB as usual, we define the layer and net we will be working on. As we want to change the traces to a different path, and we know the positions of the padstacks that we want to connect, we simply delete the existing traces. This is done by iterating through and deleting all traces, returned from layer.geo_items(traces=True, net=net).
+
+Now that the existing traces are gone, we can create a SegmentString that connects the padstacks the way we want them to. The three padstacks we are looking at are at the positions (1650, 2715),(1650, 2885) and (1778.61, 2974.34).
+
+To create segment strings, we can use the cst.eda.geometry2d package. To define the first section of our segment string we call geometry2d.SegmentString.create_polyline() and pass the positions of the three padstacks. This returns a segment string of two segments. We could use the method append_line() on the returned segment string, to add further lines.
+
+Passing the resulting segment string to layer.create_trace() we can create the new trace. We also have to pass the width of the trace and what net it should be added to.
+
+The resulting trace is shown in the image below.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Working with Shapes
+The physical data model of a PCB describes the stackup, materials and geometries. Shapes are defined as geometries (GeoItem) of a PCB. Here the Physical data model is described in more detail.
+
+The shape geometries on the PCB are represented as “ShapeGI”. This class is a subclass of the “GeoItem” class.
+
+Modify a Shape
+Modify PCB outline
+In this example, we will add a slot hole to the outline of our PCB.
+
+from cst.eda import pcb_api, geometry2d
+from cst.interface import DesignEnvironment
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# Get the current outline of the PCB
+outline = pcb.get_outline()
+
+# Create an empty SegmentString
+new_hole = geometry2d.SegmentString()
+
+# Describe a slot hole by appending lines and arcs
+new_hole.append_line((1700, 3550), (1950, 3550))
+new_hole.append_arc((1950, 3450), radius=50, orientation=-1)
+new_hole.append_line((1700, 3450))
+new_hole.append_arc((1700, 3550), radius=50, orientation=-1)
+
+# Insert the created hole into the outline
+outline.holes.append(new_hole)
+
+# Set the new outline as the outline of the PCB
+pcb.set_outline(outline)
+
+# connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new PCBS project
+prj_2d = de.new_pcbs()
+
+# copy the PCB into the project, replacing the previous (empty) design
+prj_2d.pcbs.set_pcb(pcb)
+After creating the instance of the example PCB, we can get the PCBs outline using pcb.get_outline(). This returns a “geometry2d.Shape” object, which we call “outline”. Next, we create the “new_hole”. We start it as an empty “geometry2d.SegmentString” and append lines and arcs according to the shape we want to create. Once we appended the first segment, we only need to pass the end point of the next segment. The end point of the previous segment is used as start point if only one point is passed. When appending arcs, we choose the orientation “-1” as we want the arc to run clockwise from the first to the second point we passed. The overall orientation of the shape is not important to the API. This means we could also define the “new_hole” the opposite way, and it would generate the same result.
+
+Note
+
+Be sure to use the correct unit when defining the SegmentString. By default these values will have the same unit as the PCB.
+After defining the segment string we can add it as a hole to our shape “outline”. Here we simply call outline.holes.append(new_hole). Before importing the PCB to a project, we first need to set the altered shape as the outline of the PCB. So we call pcb.set_outline(outline). Now we can import the PCB.
+
+The images below show the original outline (left) and the altered outline (right) of the example PCB.
+
+
+
+Modify the shell of a ShapeGI
+In this chapter, we will be modifying the shell of a ShapeGI. The original ShapeGI is highlighted in the image below. The goal is to extend the shape into the top right area of the PCB.
+
+
+
+from cst.eda import pcb_api, geometry2d
+from cst.interface import DesignEnvironment
+from shape_helper import get_most_right_shape
+import os
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# Specify Layer
+layer = pcb.layer("SIGNAL_HS_1")
+
+# Specify Net
+net = pcb.net("GND")
+
+# Get Shape, that is the furthest right
+shape = get_most_right_shape(layer, net)
+
+shell = shape.get_geometry().shell
+
+# Create segments, to be added
+lines = []
+lines.append(geometry2d.Line((1594, 3594), (1594, 3004)))
+lines.append(geometry2d.Line((2342, 3594), (1594, 3594)))
+lines.append(geometry2d.Line((2342, 3004), (2342, 3594)))
+
+# Create replacement line for segment at index 5
+replacement_line = geometry2d.Line((1594, 3004), (768, 3004))
+
+# Set index
+index = 5
+
+# Replace Line at set index
+shell[index] = replacement_line
+
+# Insert new lines
+for line in lines:
+    shell.insert(index, line)
+
+# Create the new Shape from the new shell and the holes from the original shape
+new_shape = geometry2d.Shape(shell, shape.get_geometry().holes)
+
+# Set the geometry of the right shapeGI to the new shape
+shape.set_geometry(new_shape)
+
+# connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new PCBS project
+prj_2d = de.new_pcbs()
+
+# copy the PCB into the project, replacing the previous (empty) design
+prj_2d.pcbs.set_pcb(pcb)
+After creating the pcb_file as usual, we define the layer and net that we want to work on. In this case, the shape is on the “SIGNAL_HS_1” layer and belongs to the “GND” net. This combination of net and layer has multiple shapes that belong to it. We created a function that returns the pcb_api.ShapeGI that is the furthest right. The function is defined as get_most_right_shape() and can be seen below.
+
+def get_most_right_shape(layer: "pcb_api.PCB.layer", net: "pcb_api.PCB.net") -> "pcb_api.ShapeGI":
+    """Find Shape, that is the furthest right"""
+
+    shape_right = max(
+        layer.geo_items(shapes=True, net=net),
+        key=lambda x: geometry2d.BoundingBox(x.get_geometry().shell).center[0],
+    )
+    return shape_right
+Now that we have defined the shape that we want to modify as “shape”, we can get its shell geometry. This we save as “shell”.
+
+Next, we create a list of Segments, we want to add to the shell. As the shell is a closed SegmentString, we need to modify one of its segments, so that the shell is closed and intact after adding the new segments. For this, we define “replacement_line” as a segment.
+
+In our case, the segment we want to replace has index 5 in the shell. This is also the position, that our new segments should be inserted at.
+
+We set our “replacement_line” as the segment at index 5 in shell. Then we iterate through the list of segments to be added and insert them. The segments are inserted at the index passed to shell.insert().
+
+Now we can create a new shape, using the modified shell and the holes from the original shape. The new shape “new_shape” is set as the geometry of the ShapeGI variable “shape”.
+
+To check the results, we import the pcb to a project. In the image below, the modified ShapeGI is highlighted.
+
+
+
+Create a Shape
+For this example, instead of enlarging the existing shape like in “Modify the shell of a ShapeGI”, we want to create a new shape that fills the area.
+
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+import os
+from shape_helper import create_shape_from_coord_list
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# Specify Layer
+layer = pcb.layer("SIGNAL_HS_1")
+
+# Specify Net
+net = pcb.net("GND")
+
+# Define Shape coordinates as a list of coordinates
+shape_coords = [(1594, 3594), (1594, 3004), (2342, 3004), (2342, 3594)]
+
+# Create a new ShapeGI from the coordinates
+new_shape = create_shape_from_coord_list(shape_coords)
+
+# add new shape
+layer.create_shape(new_shape, net)
+# net.create_shape(new_shape, layer)
+
+# connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new PCBS project
+prj_2d = de.new_pcbs()
+
+# copy the PCB into the project, replacing the previous (empty) design
+prj_2d.pcbs.set_pcb(pcb)
+Again, we first define the PCB. Using the PCB, we define the layer and net we are working with. Here we also create a list of coordinates for the shape we want to create. To create a “geometry2d.Shape” from a list of coordinates, we added the function create_shape_from_coord_list.
+
+def create_shape_from_coord_list(
+    coords: list, *, hole_list: list = None, closed: bool = True
+) -> "geometry2d.Shape":
+    """Create a Shape from a list of coordinates"""
+    if closed:
+        # Check that List is not "closed" already
+        if coords[0] != coords[-1]:
+            # Add first Point to end to "close" the polygon
+            coords.append(coords[0])
+    ext_curve = geometry2d.Curve.create_polyline(coords)
+    holes = []
+    if hole_list:
+        for hole in hole_list:
+            holes.append(geometry2d.Curve.create_polyline(hole))
+    shape = geometry2d.Shape(ext_curve, holes)
+
+    return shape
+This function expects a list of coordinates for the shell and optionally a list of coordinate lists for holes. The function checks if the passed coordinates result in a closed shape, if not, the first coordinate is added to the end of the list. Then “ext_curve” is created using geometry2d.Curve.create_polyline and passing the coordinates. If the list of coordinates for the holes is not empty, for each hole, a polyline is also created and appended to the list “holes”. Now the “shape” is created using “ext_curve” for the shell and the created list of polylines for the holes. This is done using geometry.Shape(ext_curve, holes).
+
+The created shape is returned from create_shape_from_coord_list and saved as “new_shape”. Using layer.create_shape(new_shape, net) we can create “new_shape” on the layer in the net that where both defined earlier. It also is possible to call net.create_shape(new_shape, layer) instead. The result is the same.
+
+The image below shows the newly created shape on the defined layer.
+
+
+
+Advanced Geometry Operations
+This chapter will go over how to retrieve and work with the shapes of our PCB using a third-party Python geometry package.
+
+from cst.eda import pcb_api
+from cst.interface import DesignEnvironment
+import os
+from shape_helper import create_shapely_polygon_from_shape, create_shape_from_shapely_polygon
+
+file_dir = os.path.dirname(os.path.dirname(__file__))
+data_dir = os.path.join(file_dir, "data")
+
+# path to the ECAD file
+pcb_file = os.path.join(data_dir, "cst_phone.tgz")
+
+# Create an instance of a PCB
+pcb = pcb_api.PCB.convert_from(pcb_file)
+
+# Specify Layer
+layer = pcb.layer("PWR_PLANE2_N_CTRL")
+
+# Specify Net
+net = pcb.net("VSYS")
+
+# Get all Shapes from this Layer and Net
+shape_items = layer.geo_items(shapes=True, net=net)
+
+# Convert the shape_item to a shapely.Polygon
+shapely_polygon = create_shapely_polygon_from_shape(shape_items[0].get_geometry(), 100 * pcb.tolerance)
+
+# Erode Polygon
+eroded_polygon = shapely_polygon.buffer(-2)
+
+# Convert eroded shapely.Polygon to a ShapeGI
+eroded_shape = create_shape_from_shapely_polygon(eroded_polygon)
+
+# Remove original shape
+shape_items[0].delete()
+
+# add eroded shape
+layer.create_shape(eroded_shape, net)
+
+# connect to a running DesignEnvironment or start a new one
+de = DesignEnvironment.connect_to_any_or_new()
+
+# create a new PCBS project
+prj_2d_2 = de.new_pcbs()
+
+# copy the PCB into the project, replacing the previous (empty) design
+prj_2d_2.pcbs.set_pcb(pcb)
+The main idea of the procedure we will show here is to convert our ShapeGI to a commonly used format. Then change the geometry and convert it back to a ShapeGI. Here we use the Shapely library as it uses similar definitions for shapes.
+
+As usually we first create an instance of our example PCB using pcb_api.PCB.convert_from(). Since shapes and traces are both GeoItems, the procedure of retrieving a shape is similar to the procedure for traces.
+
+We specify from what layer and net we want the shapes, using pcb.layer() and pcb.net(). Now we can get a list of all the shape items on the layer that are in the net using layer.geo_items(shapes=True, net=net).
+
+To change the geometry of the shape, we will be using the Shapely library. To convert a shape to a ”shapely.Polygon” we created the function create_shapely_polygon_from_shape() shown below. We pass the shape and the “max_facet_length” that we want. The “max_facet_length” describes the maximum length of facets in arc approximations for the shape.
+
+def create_shapely_polygon_from_shape(geometry: "geometry2d.Shape", max_facet_length: float) -> Polygon:
+    """Create a shapely polygon from Shape"""
+    shell = geometry.shell.approximate_polyline(max_facet_length)
+    holes = []
+    for hole_geom in geometry.holes:
+        holes.append(hole_geom.approximate_polyline(max_facet_length))
+
+    return Polygon(shell, holes)
+The function extracts the shell and holes from our shape and creates a shapely.Polygon using these values. The polygon is then returned. Now we can modify this polygon using other methods from the Shapely library. In the main code, we erode the polygon, using the ”buffer” method and pass a negative value. This creates a smaller shape that has a larger clearance distance to the drills and other shapes in our PCB. Then we want to convert it back into a ShapeGI to insert this shape into the PCB. For this, we created another function. create_shape_from_shapely_polygon() is shown below.
+
+def create_shape_from_shapely_polygon(polygon: Polygon) -> "geometry2d.Shape":
+    """Create a geometry2d.Shape from a shapely Polygon"""
+    ext_curve = geometry2d.Curve.create_polyline(polygon.exterior.coords)
+    holes = []
+    for linearring in polygon.interiors:
+        holes.append(geometry2d.Curve.create_polyline(linearring.coords))
+    shape = geometry2d.Shape(ext_curve, holes)
+    return shape
+Here the properties of the shapely.Polygon are used to create a geometry2d.Shape. The created shape is then returned.
+
+Before we insert the shape to our PCB, we delete the original shape.
+
+Then we use the layer.create_shape() function and pass the shape and what net it should be added to. Alternatively we could use the net.create_shape() function and pass the layer instead. But this would not work if the erosion caused the original shape to split into two separate shapes.
+
+The original (left) and resulting (right) shape are shown in the image below.
+
+
+
+We can see that the original shape was eroded. This can be seen well in the top right corner of the shape, where two cutouts for the drills were combined into one due to the modifications we made.
