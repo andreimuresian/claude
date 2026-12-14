@@ -52,6 +52,8 @@ class _Obj:
                 return 1
             if self._n == "Solver" and meth == "GetTotalSimulationTime":
                 return 1234.0
+            if self._n == "Mesh" and meth in ("GetMinimumEdgeLength", "GetMaximumEdgeLength"):
+                raise AttributeError(meth)          # unknown in the fake; optional in run.py
             if self._n == "Mesh" and meth == "GetNumberOfMeshCells":
                 return 12_345_678
             if self._n == "ResultTree" and meth == "GetResultIDsFromTreeItem":

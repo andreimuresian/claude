@@ -1,0 +1,10 @@
+"""Registry of the designs the generator can build."""
+import importlib
+
+NAMES = ["trail", "yue2024"]
+
+
+def get(name):
+    if name not in NAMES:
+        raise SystemExit(f"unknown design '{name}'. Choose from: {', '.join(NAMES)}")
+    return importlib.import_module(f"design_{name}")

@@ -1,12 +1,20 @@
 """
-Build (and optionally solve) the T-rail TFLN line in CST from params.py.
+Build, inspect and solve a design in CST.
 
-  python run.py                     stage A: check offline, build the model, save, leave it open
-  python run.py --stage mesh        stage B: as A + generate the mesh and print the cell count
-  python run.py --stage solve       stage C: as A + run the time-domain solver + export S-parameters
+  python run.py --design yue2024 --stage mesh     build + mesh, save, leave open: INSPECT IN CST
+  python run.py --project <file.cst> --length 5   solve a project you already checked (+ export)
+  python run.py --design yue2024 --stage solve    build + mesh + solve + export in one go
+
+  stages:  build  offline check + pre-flight report, build the model, save, leave it open
+           mesh   as build + generate the mesh (cell count from CST)   <- recommended
+           solve  as mesh + time-domain solver + S-parameters + n, Z, loss
   options:
-    --name RUN                      run name (default: TRAIL_<date>_<time>)
+    --design trail|yue2024          which design (default trail = your verified T-rail line)
+    --profile draft|normal|accurate accuracy/speed profile (new designs; see settings.py)
+    --name RUN                      run name (default: <design>_<date>_<time>)
     --set GAP=5/1000 --set WS=...   override parameters for this run (expressions in mm)
+    --project <file.cst>            solve an existing project (skips the build)
+    --length L                      line length (mm) for n, Z, loss (default: EL_L)
     --close                         close the project in CST at the end
     --template C:\\path\\empty.cst  start from this (empty) project instead of a new one
     --dry-run                       rehearse everything with a simulated CST (no CST needed)
@@ -22,8 +30,11 @@ import sys
 import time
 
 import check
-import model
+import designs
+import extract
 import params as P
+import preflight
+import settings as ST
 from cst_com import call, connect, sub
 from expr import evaluate_all
 
@@ -69,56 +80,164 @@ def read_sparams(mws, log, nports=2):
 
 def write_s2p(path, freqs, S):
     with open(path, "w", encoding="utf-8") as f:
-        f.write("! T-rail TFLN line - S-parameters read from the CST result tree\n")
+        f.write("! S-parameters read from the CST result tree (reference 50 ohm)\n")
         f.write("# GHz S RI R 50\n")
         for k, fr in enumerate(freqs):
             vals = [S[(1, 1)][k], S[(2, 1)][k], S[(1, 2)][k], S[(2, 2)][k]]
             f.write(f"{fr:.9g} " + " ".join(f"{z.real:.9e} {z.imag:.9e}" for z in vals) + "\n")
 
 
+def store_parameters(mws, params, values, log):
+    """Store every parameter; read each back. An expression CST cannot evaluate
+    (e.g. a function name) is replaced by its numeric value, with a warning."""
+    for n, (e, d) in params.items():
+        call(mws, "StoreParameter", n, e)
+        try:
+            got = float(call(mws, "RestoreDoubleParameter", n))
+        except Exception:                                  # noqa: BLE001
+            got = None
+        if got is None or abs(got - values[n]) > 1e-9 * max(1.0, abs(values[n])):
+            call(mws, "StoreParameter", n, f"{values[n]:.12g}")
+            got = float(call(mws, "RestoreDoubleParameter", n))
+            log(f"  note: CST did not evaluate {n} = {e}; stored the number {values[n]:.12g} instead")
+            if abs(got - values[n]) > 1e-9 * max(1.0, abs(values[n])):
+                raise ValueError(f"{n}: CST has {got}, expected {values[n]}")
+
+
+def solve_and_export(mws, log, res_dir, name, length_mm, sim):
+    log("Solver started (this can take long; the window stays busy) ...")
+    t0 = time.time()
+    solver = sub(mws, "Solver")
+    ok = call(solver, "Start")
+    if not ok:
+        raise RuntimeError("solver returned failure (see the CST message window)")
+    try:
+        log(f"Solver finished: {call(solver, 'GetTotalSimulationTime'):.0f} s (CST), {time.time() - t0:.0f} s wall clock.")
+    except Exception:                                     # noqa: BLE001
+        log(f"Solver finished: {time.time() - t0:.0f} s wall clock.")
+    try:
+        log(f"Mesh cells used: {int(call(sub(mws, 'Mesh'), 'GetNumberOfMeshCells')):,}")
+    except Exception:                                     # noqa: BLE001
+        pass
+    call(mws, "Save")
+    s2p = os.path.join(res_dir, f"{name}.s2p")
+    try:
+        freqs, S = read_sparams(mws, log)
+        write_s2p(s2p, freqs, S)
+        log(f"S-parameters written: {s2p}")
+    except Exception as ex:                               # noqa: BLE001
+        log(f"(could not read S-parameters from the result tree: {ex})")
+        log("  The results are saved in the project; export them by hand if needed.")
+        return
+    try:                                                  # CST's own Touchstone writer, as a bonus
+        ts = sub(mws, "TOUCHSTONE")
+        call(ts, "Reset")
+        call(ts, "FileName", os.path.join(res_dir, f"{name}_cst"))
+        call(ts, "Impedance", 50)
+        call(ts, "FrequencyRange", "Full")
+        call(ts, "Renormalize", True)
+        call(ts, "UseARResults", False)
+        call(ts, "SetNSamples", sim.get("TOUCHSTONE_SAMPLES", 1001))
+        call(ts, "Write")
+        log(f"CST Touchstone export written: {name}_cst.s2p")
+    except Exception as ex:                               # noqa: BLE001
+        log(f"(CST Touchstone export skipped: {ex})")
+    try:
+        rows, csv, png = extract.run(s2p, length_mm, name)
+        log(f"Line parameters (ABCD method, length {length_mm} mm):")
+        for line in extract.summary(rows):
+            log(line)
+        log(f"  written: {csv}" + (f", {png}" if png else ""))
+    except Exception as ex:                               # noqa: BLE001
+        log(f"(line-parameter extraction skipped: {ex})")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--design", default="trail", choices=designs.NAMES)
+    ap.add_argument("--profile", default="normal", choices=list(ST.PROFILES))
     ap.add_argument("--stage", choices=["build", "mesh", "solve"], default="build")
-    ap.add_argument("--name", default=f"TRAIL_{datetime.datetime.now():%Y%m%d_%H%M}")
+    ap.add_argument("--name")
     ap.add_argument("--set", action="append", default=[], metavar="NAME=EXPR")
+    ap.add_argument("--project", help="existing .cst to solve (skips the build)")
+    ap.add_argument("--length", type=float, help="line length in mm for n, Z, loss")
     ap.add_argument("--close", action="store_true")
     ap.add_argument("--template")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
-    # ---- parameters (with command-line overrides) ------------------------
-    params = dict(P.PARAMS)
-    for s in a.set:
-        name, _, expr = s.partition("=")
-        name = name.strip()
-        if name not in params:
-            sys.exit(f"--set: unknown parameter '{name}'. Known: {', '.join(params)}")
-        params[name] = (expr.strip(), params[name][1])
-    values = evaluate_all(params)
+    # ---- solve an existing (already inspected) project --------------------
+    if a.project:
+        prj_path = os.path.abspath(a.project)
+        name = a.name or os.path.splitext(os.path.basename(prj_path))[0]
+        res_dir = os.path.join(P.RESULTS_DIR, name)
+        os.makedirs(res_dir, exist_ok=True)
+        log = Log(os.path.join(res_dir, "run_log_solve.txt"))
+        log(f"Solve existing project {prj_path}  {'(DRY RUN)' if a.dry_run else ''}")
+        if not a.dry_run and not os.path.exists(prj_path):
+            fail(log, "project file not found")
+        length = a.length
+        if length is None:
+            fail(log, "give the line length between the ports with --length (mm), e.g. --length 5")
+        try:
+            app = connect(a.dry_run)
+            call(app, "OpenFile", prj_path)
+            mws = call(app, "Active3D")
+            solve_and_export(mws, log, res_dir, name, length, {})
+        except SystemExit:
+            raise
+        except Exception as ex:                           # noqa: BLE001
+            fail(log, f"{ex}")
+        if a.close:
+            call(mws, "Quit")
+        log("DONE.")
+        return
 
-    run_dir = os.path.join(P.LOCAL_RUN_DIR, a.name)
-    res_dir = os.path.join(P.RESULTS_DIR, a.name)
+    design = designs.get(a.design)
+    prof = ST.profile(a.profile)
+    name = a.name or f"{a.design.upper()}_{datetime.datetime.now():%Y%m%d_%H%M}"
+
+    # ---- parameters (with command-line overrides) ------------------------
+    params = dict(design.PARAMS)
+    for s in a.set:
+        pname, _, expr = s.partition("=")
+        pname = pname.strip()
+        if pname not in params:
+            sys.exit(f"--set: unknown parameter '{pname}'. Known: {', '.join(params)}")
+        params[pname] = (expr.strip(), params[pname][1])
+    values = evaluate_all(params)
+    sim = design.SIM
+    length = a.length if a.length is not None else values["EL_L"]
+
+    run_dir = os.path.join(P.LOCAL_RUN_DIR, name)
+    res_dir = os.path.join(P.RESULTS_DIR, name)
     os.makedirs(run_dir, exist_ok=True)
     os.makedirs(res_dir, exist_ok=True)
-    prj_path = os.path.join(run_dir, f"{a.name}.cst")
+    prj_path = os.path.join(run_dir, f"{name}.cst")
     if os.path.exists(prj_path):
         sys.exit(f"{prj_path} already exists - choose another --name (CST would block on an overwrite dialog).")
     log = Log(os.path.join(res_dir, "run_log.txt"))
-    log(f"Run '{a.name}'  stage={a.stage}  {'(DRY RUN - simulated CST)' if a.dry_run else ''}")
+    log(f"Run '{name}'  design={a.design}  profile={a.profile}  stage={a.stage}  "
+        f"{'(DRY RUN - simulated CST)' if a.dry_run else ''}")
     log(f"Project: {prj_path}")
     log(f"Results: {res_dir}")
 
-    # ---- 1. offline check: nothing reaches CST unless this passes --------
-    hist, problems, _ = check.run_checks(params, P.SIM, verbose=False)
+    # ---- 1. offline check + pre-flight: nothing reaches CST unless this passes
+    hist, problems, R = check.run_checks(design, params, sim, a.profile, verbose=False)
     check.write_history(hist, os.path.join(res_dir, "generated_history.txt"))
     with open(os.path.join(res_dir, "params_used.txt"), "w", encoding="utf-8") as f:
         for n, (e, d) in params.items():
-            f.write(f"{n:12s} = {e:16s} = {values[n]:.6g} mm   ! {d}\n")
+            f.write(f"{n:12s} = {e:28s} = {values[n]:.6g}   ! {d}\n")
     if problems:
         for p in problems:
             log(f"  check: {p}")
-        fail(log, "offline check found problems - fix params.py first (CST was not touched)")
+        fail(log, "offline check found problems - fix the parameters first (CST was not touched)")
     log(f"Offline check OK: {len(hist)} history blocks, geometry verified.")
+    lines, warns = preflight.report(design, values, R, prof)
+    for line in lines:
+        log("  " + line)
+    for w in warns:
+        log(f"  WARNING: {w}")
 
     # ---- 2. CST: new project, saved on the local disk --------------------
     try:
@@ -144,12 +263,7 @@ def main():
 
     # ---- 3. parameters: stored directly (not as history blocks) ----------
     try:
-        for n, (e, d) in params.items():
-            call(mws, "StoreParameter", n, e)
-        for n in params:
-            got = float(call(mws, "RestoreDoubleParameter", n))
-            if abs(got - values[n]) > 1e-9 * max(1.0, abs(values[n])):
-                raise ValueError(f"{n}: CST has {got}, expected {values[n]}")
+        store_parameters(mws, params, values, log)
     except Exception as ex:                           # noqa: BLE001
         fail(log, f"setting parameters: {ex}", mws, prj_path)
     log(f"{len(params)} parameters stored and read back correctly.")
@@ -171,71 +285,46 @@ def main():
     log(f"History built in {time.time() - t0:.1f} s.")
 
     # ---- 5. verify in CST that every expected solid exists ---------------
+    expected = design.expected_solids(params)
     try:
         solid = sub(mws, "Solid")
-        missing = [n for n in model.expected_solids(params) if not call(solid, "DoesExist", n)]
+        missing = [n for n in expected if not call(solid, "DoesExist", n)]
     except Exception as ex:                           # noqa: BLE001
         missing = None
         log(f"(could not query solids: {ex}) - check the model visually")
     if missing:
         fail(log, f"solids missing in CST: {missing}", mws, prj_path)
     if missing is not None:
-        log(f"All {len(model.expected_solids(params))} expected solids exist in CST.")
+        log(f"All {len(expected)} expected solids exist in CST.")
     call(mws, "Save")
-    log("Model saved.  >>> Stage A done: inspect the model in CST.")
+    log("Model saved.")
 
-    # ---- 6. optional mesh check ------------------------------------------
-    if a.stage == "mesh":
+    # ---- 6. mesh (stages mesh and solve) ---------------------------------
+    if a.stage in ("mesh", "solve"):
         try:
             mesh = sub(mws, "Mesh")
+            t0 = time.time()
             call(mesh, "Update")
-            cells = call(mesh, "GetNumberOfMeshCells")
-            log(f"Mesh cells: {int(cells):,}")
+            log(f"Mesh generated in {time.time() - t0:.0f} s: {int(call(mesh, 'GetNumberOfMeshCells')):,} cells")
+            for q, lab in (("GetMinimumEdgeLength", "smallest mesh step"), ("GetMaximumEdgeLength", "largest mesh step")):
+                try:
+                    log(f"  {lab}: {float(call(mesh, q)) * 1e3:.3g} um")
+                except Exception:                     # noqa: BLE001
+                    pass
+            call(mws, "Save")
         except Exception as ex:                       # noqa: BLE001
-            log(f"(mesh query not available: {ex}) - not critical")
+            log(f"(mesh generation/query not available: {ex}) - not critical")
 
-    # ---- 7. optional solve + export --------------------------------------
+    if a.stage in ("build", "mesh"):
+        log(">>> READY: inspect the project in CST (geometry, ports, boundaries, mesh view).")
+        log(f"    Launch it with the Start button, or:  python run.py --project \"{prj_path}\" --length {length:g}")
+
+    # ---- 7. solve + export -------------------------------------------------
     if a.stage == "solve":
-        log("Solver started (this can take long; the window stays busy) ...")
-        t0 = time.time()
         try:
-            solver = sub(mws, "Solver")
-            ok = call(solver, "Start")
+            solve_and_export(mws, log, res_dir, name, length, sim)
         except Exception as ex:                       # noqa: BLE001
             fail(log, f"solver: {ex}", mws, prj_path)
-        if not ok:
-            fail(log, "solver returned failure (see the CST message window)", mws, prj_path)
-        try:
-            tsim = call(solver, "GetTotalSimulationTime")
-            log(f"Solver finished: {tsim:.0f} s (CST), {time.time() - t0:.0f} s wall clock.")
-        except Exception:                             # noqa: BLE001
-            log(f"Solver finished: {time.time() - t0:.0f} s wall clock.")
-        try:
-            log(f"Mesh cells used: {int(call(sub(mws, 'Mesh'), 'GetNumberOfMeshCells')):,}")
-        except Exception:                             # noqa: BLE001
-            pass
-        call(mws, "Save")
-        try:
-            freqs, S = read_sparams(mws, log)
-            s2p = os.path.join(res_dir, f"{a.name}.s2p")
-            write_s2p(s2p, freqs, S)
-            log(f"S-parameters written: {s2p}")
-        except Exception as ex:                       # noqa: BLE001
-            log(f"(could not read S-parameters from the result tree: {ex})")
-            log("  The results are saved in the project; export them by hand if needed.")
-        try:                                          # CST's own Touchstone writer, as a bonus
-            ts = sub(mws, "TOUCHSTONE")
-            call(ts, "Reset")
-            call(ts, "FileName", os.path.join(res_dir, f"{a.name}_cst"))
-            call(ts, "Impedance", 50)
-            call(ts, "FrequencyRange", "Full")
-            call(ts, "Renormalize", True)
-            call(ts, "UseARResults", False)
-            call(ts, "SetNSamples", P.SIM["TOUCHSTONE_SAMPLES"])
-            call(ts, "Write")
-            log(f"CST Touchstone export written: {a.name}_cst.s2p")
-        except Exception as ex:                       # noqa: BLE001
-            log(f"(CST Touchstone export skipped: {ex})")
 
     if a.close:
         call(mws, "Quit")

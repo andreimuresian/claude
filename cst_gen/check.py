@@ -16,7 +16,6 @@ import re
 import sys
 
 from expr import ev, evaluate_all
-import model
 import params as P
 
 _ARG = re.compile(r'"([^"]*)"|([^,\s]+)')
@@ -44,6 +43,21 @@ def _vol(b):
     return (b[1] - b[0]) * (b[3] - b[2]) * (b[5] - b[4])
 
 
+def _solid(mat, boxes=None, prisms=None):
+    return {"mat": mat, "boxes": boxes or [], "prisms": prisms or [], "holes": set()}
+
+
+def prism_box(q):
+    xs = [p[0] for p in q["poly"]]
+    ys = [p[1] for p in q["poly"]]
+    return [min(xs), max(xs), min(ys), max(ys), q["z0"], q["z1"]]
+
+
+def pieces(s):
+    """Boxes of a solid plus the bounding boxes of its prisms."""
+    return s["boxes"] + [prism_box(q) for q in s["prisms"]]
+
+
 def bbox(boxes):
     r = [float("inf"), float("-inf")] * 3
     for b in boxes:
@@ -57,8 +71,16 @@ class Replay:
         self.v = values
         self.S = {}                 # name -> {"mat":..., "boxes":[...]}
         self.mats = {"PEC", "Vacuum"}
+        self.mats_type = {"PEC": "PEC", "Vacuum": "diel"}
+        self.mats_eps = {"PEC": 1.0, "Vacuum": 1.0}
         self.groups = {}
         self.ports = []
+        self.boundary = {}
+        self.background = {}
+        self.mesh_steps = {}        # mesh group -> [nx, ny, nz] (STEPS_PER_DIM)
+        self.mesh_global = {}       # global MeshSettings .Set values
+        self.steady_db = None
+        self.freq = None
         self.errors = []
         self.wcs_on = False
         self.org = [0.0, 0.0, 0.0]
@@ -123,12 +145,39 @@ class Replay:
                 raise ValueError(f"brick {name} already exists")
             if p["Material"][0] not in self.mats:
                 raise ValueError(f'material {p["Material"][0]} not defined')
-            self.S[name] = {"mat": p["Material"][0], "boxes": [X + Y + Z]}
+            if not (X[1] > X[0] and Y[1] > Y[0] and Z[1] >= Z[0]):
+                raise ValueError(f"brick {name} has a negative or zero size")
+            self.S[name] = _solid(p["Material"][0], [X + Y + Z])
+        elif obj == "Extrude" and meth == "Create":
+            self._extrude(p)
+        elif obj == "Port" and meth == "Create":
+            self.ports.append({"n": p["PortNumber"][0], "wg": True,
+                               "X": [self.e(x) for x in p["Xrange"]], "Y": [self.e(x) for x in p["Yrange"]],
+                               "Z": [self.e(x) for x in p["Zrange"]], "ori": p["Orientation"][0]})
+        elif obj == "Boundary":
+            self.boundary[meth] = a[0]
+        elif obj == "Background" and meth.endswith("Space"):
+            self.background[meth] = self.e(a[0])
+        elif meth == "Set" and obj.startswith(".ItemMeshSettings"):
+            grp = re.search(r'"group\$([^"]+)"', obj)
+            if grp and a and a[0] == "VolumeRefinementNumSteps":
+                self.mesh_steps[grp.group(1)] = [int(float(x)) for x in a[1:4]]
+        elif meth == "Set" and obj == "MeshSettings" and len(a) >= 2:
+            self.mesh_global[a[0]] = a[1]
+        elif obj == "Solver" and meth == "SteadyStateLimit":
+            self.steady_db = float(a[0])
+        elif meth in ("Point", "LineTo"):
+            p.setdefault("_pts", []).append(a)
         elif obj == "Transform" and meth == "Transform":
             self._transform(p, a[1])
         elif obj == "Material" and meth == "Create":
             if "Name" in p:
-                self.mats.add(p["Name"][0])
+                n = p["Name"][0]
+                self.mats.add(n)
+                t = p.get("Type", ["Normal"])[0]
+                self.mats_type[n] = "metal" if "metal" in t.lower() or t == "PEC" else "diel"
+                eps = [self.e(p[k][0]) for k in ("Epsilon", "EpsilonX", "EpsilonY", "EpsilonZ") if k in p]
+                self.mats_eps[n] = max(eps) if eps else 1.0
         elif obj == "Solid" and meth == "Insert":
             self._insert(a[0], a[1])
         elif obj == "DiscreteFacePort" and meth == "Create":
@@ -138,15 +187,42 @@ class Replay:
         else:
             p[meth] = a
 
+    def _extrude(self, p):
+        if p["Mode"][0] != "Pointlist":
+            raise ValueError("only Pointlist extrusions are supported by the checker")
+        U = [self.e(x) for x in p["Uvector"]]
+        V = [self.e(x) for x in p["Vvector"]]
+        if U != [1.0, 0.0, 0.0] or V != [0.0, 1.0, 0.0]:
+            raise ValueError("checker supports extrusions with U = x, V = y only")
+        o, o0 = self.o(), [self.e(x) for x in p["Origin"]]
+        poly = [[self.e(u) + o0[0] + o[0], self.e(v) + o0[1] + o[1]] for u, v in p.get("_pts", [])]
+        if len(poly) > 1 and max(abs(poly[0][i] - poly[-1][i]) for i in (0, 1)) < 1e-12:
+            poly.pop()
+        if len(poly) < 3:
+            raise ValueError("extrusion needs at least 3 points")
+        area = sum(poly[i][0] * poly[i - 1][1] - poly[i - 1][0] * poly[i][1] for i in range(len(poly))) / 2
+        if abs(area) < 1e-15:
+            raise ValueError("extrusion profile has zero area")
+        h, z0 = self.e(p["Height"][0]), o0[2] + o[2]
+        name = f'{p["Component"][0]}:{p["Name"][0]}'
+        if name in self.S:
+            raise ValueError(f"solid {name} already exists")
+        if p["Material"][0] not in self.mats:
+            raise ValueError(f'material {p["Material"][0]} not defined')
+        self.S[name] = _solid(p["Material"][0], prisms=[{"poly": poly, "z0": min(z0, z0 + h), "z1": max(z0, z0 + h)}])
+
     def _transform(self, p, kind):
         name = p["Name"][0]
         s = self.get(name)
         copy = p.get("MultipleObjects", ["False"])[0] == "True"
+        group = p.get("GroupObjects", ["False"])[0] == "True"
         reps = round(self.e(p.get("Repetitions", ["1"])[0]))
         if kind == "Translate":
             vec = [self.e(x) for x in p["Vector"]]
             f = lambda b, k: [b[0] + k * vec[0], b[1] + k * vec[0], b[2] + k * vec[1],
                               b[3] + k * vec[1], b[4] + k * vec[2], b[5] + k * vec[2]]
+            g = lambda q, k: {"poly": [[x + k * vec[0], y + k * vec[1]] for x, y in q["poly"]],
+                              "z0": q["z0"] + k * vec[2], "z1": q["z1"] + k * vec[2]}
         elif kind == "Mirror":
             o = self.o()
             c = [self.e(x) + o[i] for i, x in enumerate(p["Center"])]
@@ -159,14 +235,29 @@ class Replay:
             def f(b, k):
                 r = list(b); r[2 * ax] = 2 * c[ax] - b[2 * ax + 1]; r[2 * ax + 1] = 2 * c[ax] - b[2 * ax]
                 return r
+
+            def g(q, k):
+                if ax == 2:
+                    return {"poly": q["poly"], "z0": 2 * c[2] - q["z1"], "z1": 2 * c[2] - q["z0"]}
+                poly = [list(pt) for pt in q["poly"]]
+                for pt in poly:
+                    pt[ax] = 2 * c[ax] - pt[ax]
+                return {"poly": poly[::-1], "z0": q["z0"], "z1": q["z1"]}
             reps = 1
         else:
             raise ValueError(f"transform {kind} not supported by the checker")
-        if copy:
+        if copy and group:                     # copies united with the original
+            b0, p0 = list(s["boxes"]), list(s["prisms"])
             for k in range(1, reps + 1):
-                self.S[self.next_name(name)] = {"mat": s["mat"], "boxes": [f(b, k) for b in s["boxes"]]}
+                s["boxes"] += [f(b, k) for b in b0]
+                s["prisms"] += [g(q, k) for q in p0]
+        elif copy:
+            for k in range(1, reps + 1):
+                self.S[self.next_name(name)] = _solid(s["mat"], [f(b, k) for b in s["boxes"]],
+                                                      [g(q, k) for q in s["prisms"]])
         else:
             s["boxes"] = [f(b, 1) for b in s["boxes"]]
+            s["prisms"] = [g(q, 1) for q in s["prisms"]]
 
     def _insert(self, a, b):
         A, B = self.get(a), self.get(b)
@@ -176,11 +267,13 @@ class Replay:
                 continue
             boxes = [piece for x in boxes for piece in _sub(x, bb)]
         A["boxes"] = boxes
+        A["holes"].add(b)          # prisms of b are cut too (not tracked as geometry)
 
     def _statement(self, cmd, a):
         if cmd == "Solid.Add":
             A, B = self.get(a[0]), self.get(a[1])
             A["boxes"] += B["boxes"]
+            A["prisms"] += B["prisms"]
             del self.S[a[1]]
         elif cmd == "Solid.ChangeMaterial":
             s = self.get(a[0])
@@ -199,16 +292,33 @@ class Replay:
             self.groups.setdefault(a[1], set()).add(a[0].replace("solid$", ""))
         elif cmd == "Group.RemoveItem":
             self.groups.get(a[1], set()).discard(a[0].replace("solid$", ""))
+        elif cmd == "Solver.FrequencyRange":
+            self.freq = [self.e(x) for x in a[:2]]
         elif cmd == "Pick.PickEdgeFromId":
             self.get(a[0])
         # all other commands (mesh, solver, boundaries, ...) do not change geometry
 
 
-def run_checks(params=None, sim=None, verbose=True):
-    params = params or P.PARAMS
-    sim = sim or P.SIM
+def domain_box(R):
+    """Bounding box of everything simulated, plus the background spaces."""
+    excluded = R.groups.get("Excluded from Simulation", set())
+    sol = [x for n, x in R.S.items() if n not in excluded and x["mat"] != "Vacuum"]
+    b = bbox([pc for x in sol for pc in pieces(x)])
+    bg = R.background
+    for i, ax in enumerate("XYZ"):
+        b[2 * i] -= bg.get(f"{ax}minSpace", 0.0)
+        b[2 * i + 1] += bg.get(f"{ax}maxSpace", 0.0)
+    return b
+
+
+def run_checks(design=None, params=None, sim=None, profile="normal", verbose=True):
+    """Build the history of `design` and replay it offline. Returns (hist, problems, replay)."""
+    import designs
+    design = design or designs.get("trail")
+    params = params or design.PARAMS
+    sim = sim or design.SIM
     values = evaluate_all(params)
-    hist = model.build_history(params, sim)
+    hist = design.build_history(params, sim, profile)
     R = Replay(values)
     for cap, code in hist:
         R.run_block(cap, code)
@@ -216,52 +326,53 @@ def run_checks(params=None, sim=None, verbose=True):
     problems = list(R.errors)
     excluded = R.groups.get("Excluded from Simulation", set())
     real = [(n, s) for n, s in R.S.items() if s["mat"] != "Vacuum" and n not in excluded]
+    bbs = [bbox(pieces(s)) for _, s in real]
     for i in range(len(real)):
         for j in range(i + 1, len(real)):
+            (na, sa), (nb, sb) = real[i], real[j]
+            if nb in sa["holes"] or na in sb["holes"]:
+                continue                       # joined by Solid.Insert
+            if any(min(bbs[i][2*k+1], bbs[j][2*k+1]) - max(bbs[i][2*k], bbs[j][2*k]) <= 0 for k in range(3)):
+                continue
             vol = 0.0
-            for a in real[i][1]["boxes"]:
-                for b in real[j][1]["boxes"]:
+            for a in pieces(sa):
+                for b in pieces(sb):
                     d = [min(a[2 * k + 1], b[2 * k + 1]) - max(a[2 * k], b[2 * k]) for k in range(3)]
                     if all(x > 0 for x in d):
                         vol += d[0] * d[1] * d[2]
             if vol > 1e-15:
-                problems.append(f"overlap: {real[i][0]} and {real[j][0]}")
-    for p in R.ports:
-        rect = "component1:PORT RECT" + ("" if p["n"] == "1" else "_1")
-        if rect not in R.S:
-            continue
-        b = bbox(R.S[rect]["boxes"])
-        e1 = [b[0], (b[2] + b[3]) / 2, b[4]]
-        e2 = [b[1], (b[2] + b[3]) / 2, b[4]]
-        if max(abs(x - y) for x, y in zip(e1 + e2, p["p1"] + p["p2"])) > 1e-9:
-            problems.append(f"port {p['n']} points {p['p1']}->{p['p2']} not on PORT RECT edges {e1}->{e2}")
-    for name in model.expected_solids(params):
+                problems.append(f"overlap: {na} and {nb}")
+    for name in design.expected_solids(params):
         if name not in R.S:
             problems.append(f"expected solid missing: {name}")
-
-    v = values
-    if v["W1"] + v["W2"] >= v["WG"]:
-        problems.append("design: W1 + W2 >= WG (notch cuts through the ground)")
-    if max(v["L1"], v["L2"]) >= v["PITCH"]:
-        problems.append("design: L1 or L2 >= PITCH (notches merge)")
-    if v["CAP_W"] > v["GAP"]:
-        problems.append("design: CAP_W > GAP (cap overlaps electrodes)")
-    last = v["PITCH"] / 2 + round(v["N_CELL"]) * v["PITCH"] + v["L2"] / 2
-    if last > v["EL_L"]:
-        problems.append(f"design: last notch ends at z = {last:.4f} mm > EL_L")
-    if v["EL_L"] > v["DEV_L"]:
-        problems.append("design: EL_L > DEV_L (electrodes longer than the chip)")
-    edge = v["BEND_RADIUS"] + v["WS"] / 2 + v["GAP"] + v["WG"]
-    if edge > v["DEV_W"] / 2:
-        problems.append("design: electrodes extend beyond DEV_W/2")
+    # waveguide ports: on a face of the computational domain, covering all metal
+    if any(p.get("wg") for p in R.ports):
+        dom = domain_box(R)
+        metal = bbox([pc for n, x in real if R.mats_type.get(x["mat"]) in ("metal", "PEC") for pc in pieces(x)])
+        for p in R.ports:
+            if not p.get("wg"):
+                continue
+            z = p["Z"][0]
+            want = dom[4] if p["ori"] == "zmin" else dom[5]
+            if abs(z - want) > 1e-9:
+                problems.append(f"port {p['n']}: at z = {z} mm, not on the domain face z = {want} mm")
+            if not (p["X"][0] <= metal[0] and p["X"][1] >= metal[1] and p["Y"][0] <= metal[2] and p["Y"][1] >= metal[3]):
+                problems.append(f"port {p['n']}: does not cover all electrodes")
+            if p["X"][0] < dom[0] - 1e-9 or p["X"][1] > dom[1] + 1e-9 or p["Y"][0] < dom[2] - 1e-9 or p["Y"][1] > dom[3] + 1e-9:
+                problems.append(f"port {p['n']}: extends outside the computational domain")
+    for grp in R.mesh_steps:
+        if not R.groups.get(grp):
+            problems.append(f"mesh group {grp} has local settings but no solids")
+    problems += design.design_checks(values, R)
 
     if verbose:
+        print(f"Design           : {design.NAME}  (profile {profile})")
         print(f"Blocks generated : {len(hist)}")
-        print(f"Solids after build: {len(R.S)}  (vacuum T-notches included)")
+        print(f"Solids after build: {len(R.S)}")
         for n, s in R.S.items():
             if "TEE" in n:
                 continue
-            b = bbox(s["boxes"])
+            b = bbox(pieces(s))
             print(f"  {n:34s} {s['mat']:16s} x {b[0]*1e3:9.2f}..{b[1]*1e3:9.2f}  "
                   f"y {b[2]*1e3:9.2f}..{b[3]*1e3:9.2f}  z {b[4]*1e3:8.1f}..{b[5]*1e3:8.1f} um")
         print("RESULT:", "OK - no problems found" if not problems else f"{len(problems)} PROBLEM(S)")
@@ -277,8 +388,15 @@ def write_history(hist, path):
 
 
 if __name__ == "__main__":
-    hist, problems, _ = run_checks()
-    out = os.path.join(P.HERE, "generated_history.txt")
+    import argparse
+    import designs
+    ap = argparse.ArgumentParser(description="Offline check of a design (no CST needed).")
+    ap.add_argument("--design", default="trail", choices=designs.NAMES)
+    ap.add_argument("--profile", default="normal")
+    a = ap.parse_args()
+    d = designs.get(a.design)
+    hist, problems, _ = run_checks(d, profile=a.profile)
+    out = os.path.join(P.HERE, f"generated_history_{a.design}.txt")
     write_history(hist, out)
     print(f"History written to {out}")
     sys.exit(1 if problems else 0)
