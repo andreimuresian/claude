@@ -1,4 +1,4 @@
-"""
+r"""
 Build, inspect and solve a design in CST.
 
   python run.py --design yue2024 --stage mesh     build + mesh, save, leave open: INSPECT IN CST
@@ -11,16 +11,17 @@ Build, inspect and solve a design in CST.
   options:
     --design trail|yue2024          which design (default trail = your verified T-rail line)
     --profile draft|normal|accurate accuracy/speed profile (new designs; see settings.py)
+    --tapeout NAME                  folder for this tapeout (default TAPEOUT in params.py)
     --name RUN                      run name (default: <design>_<date>_<time>)
     --set GAP=5/1000 --set WS=...   override parameters for this run (expressions in mm)
     --project <file.cst>            solve an existing project (skips the build)
     --length L                      line length (mm) for n, Z, loss (default: EL_L)
     --close                         close the project in CST at the end
-    --template C:\\path\\empty.cst  start from this (empty) project instead of a new one
+    --template C:\path\empty.cst  start from this (empty) project instead of a new one
     --dry-run                       rehearse everything with a simulated CST (no CST needed)
 
-The project is built and solved in LOCAL_RUN_DIR (local disk); the log, the
-generated history and the S-parameters are copied to RESULTS_DIR (params.py).
+Folders (params.py): project on the local disk in %USERPROFILE%\cst_runs\<TAPEOUT>\<run>\,
+results (log, history, .s2p, n/Z/loss) in claude\<TAPEOUT>\<run>\ next to cst_gen.
 """
 import argparse
 import datetime
@@ -158,6 +159,7 @@ def main():
     ap.add_argument("--profile", default="normal", choices=list(ST.PROFILES))
     ap.add_argument("--stage", choices=["build", "mesh", "solve"], default="build")
     ap.add_argument("--name")
+    ap.add_argument("--tapeout", default=P.TAPEOUT)
     ap.add_argument("--set", action="append", default=[], metavar="NAME=EXPR")
     ap.add_argument("--project", help="existing .cst to solve (skips the build)")
     ap.add_argument("--length", type=float, help="line length in mm for n, Z, loss")
@@ -170,7 +172,7 @@ def main():
     if a.project:
         prj_path = os.path.abspath(a.project)
         name = a.name or os.path.splitext(os.path.basename(prj_path))[0]
-        res_dir = os.path.join(P.RESULTS_DIR, name)
+        res_dir = os.path.join(P.RESULTS_ROOT, a.tapeout, name)
         os.makedirs(res_dir, exist_ok=True)
         log = Log(os.path.join(res_dir, "run_log_solve.txt"))
         log(f"Solve existing project {prj_path}  {'(DRY RUN)' if a.dry_run else ''}")
@@ -209,8 +211,8 @@ def main():
     sim = design.SIM
     length = a.length if a.length is not None else values["EL_L"]
 
-    run_dir = os.path.join(P.LOCAL_RUN_DIR, name)
-    res_dir = os.path.join(P.RESULTS_DIR, name)
+    run_dir = os.path.join(P.LOCAL_RUN_DIR, a.tapeout, name)
+    res_dir = os.path.join(P.RESULTS_ROOT, a.tapeout, name)
     os.makedirs(run_dir, exist_ok=True)
     os.makedirs(res_dir, exist_ok=True)
     prj_path = os.path.join(run_dir, f"{name}.cst")
@@ -219,6 +221,7 @@ def main():
     log = Log(os.path.join(res_dir, "run_log.txt"))
     log(f"Run '{name}'  design={a.design}  profile={a.profile}  stage={a.stage}  "
         f"{'(DRY RUN - simulated CST)' if a.dry_run else ''}")
+    log(f"Tapeout: {a.tapeout}")
     log(f"Project: {prj_path}")
     log(f"Results: {res_dir}")
 

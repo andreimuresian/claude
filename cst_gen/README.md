@@ -46,8 +46,11 @@ The verified `trail` design keeps its original settings (9 cells across the gap,
 
 ## Where things go
 
-* Project (large): `%USERPROFILE%\cst_runs\<name>\<name>.cst` (local disk).
-* Log, parameters, history, `.s2p`, `_line.csv`, `_line.png`: `results\<name>\`.
+One folder per tapeout (`--tapeout TO2025A`, default `TAPEOUT` in `params.py`):
+
+* Project (large): `%USERPROFILE%\cst_runs\<TAPEOUT>\<name>\<name>.cst` (local disk).
+* Log, parameters, history, `.s2p`, `_line.csv`, `_line.png`: `claude\<TAPEOUT>\<name>\`
+  (next to `cst_gen`).
 
 ## Safety nets
 

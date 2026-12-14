@@ -43,7 +43,10 @@ SIM = {
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# Projects are built and solved on the LOCAL disk (fast, safe for GB-sized results).
+# Default tapeout folder (override per run with --tapeout NAME).
+TAPEOUT = "GENERAL"
+# Results (log, history, .s2p, n/Z/loss) go to  claude\<TAPEOUT>\<run>\  (next to cst_gen).
+RESULTS_ROOT = os.path.dirname(HERE)
+# Projects are built and solved on the LOCAL disk (fast, safe for GB-sized results):
+#   %USERPROFILE%\cst_runs\<TAPEOUT>\<run>\<run>.cst
 LOCAL_RUN_DIR = os.path.join(os.environ.get("USERPROFILE", HERE), "cst_runs")
-# Small outputs (Touchstone, logs, generated history) are copied here.
-RESULTS_DIR = os.path.join(HERE, "results")
