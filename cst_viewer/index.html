@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CST history geometry check</title>
+<meta name="claude:search" content="Interactive 3D viewer that replays a CST Studio Suite VBA history list and renders the resulting geometry of a coplanar RF transmission line on thin-film lithium niobate. Edit parameters, toggle materials, rotate the model, and inspect cross-sections and top views. Resembles a CAD model viewer with a slice tool and solids table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mut:light-dark(#4a5068,#9aa3bf);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#c9d2ee,#2a3352);--cob:#1240e0;--warn:light-dark(#b42318,#ff8a80);--ok:light-dark(#067647,#7ee2a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(26px,4vw,40px)}h2{font-size:22px;margin-bottom:10px}
+header{background:var(--cob);color:#fff;padding:18px 20px}
+header p{margin:6px 0 0;max-width:70ch;opacity:.92;font-size:15px}
+main{max-width:1400px;margin:0 auto;padding:16px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;height:min(62vh,640px);min-height:380px;background:var(--zone);border:1px solid var(--line)}
+#view canvas{display:block;width:100%;height:100%}
+#tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:6px 8px;font-size:13px;display:none;max-width:320px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,select{font:inherit;font-size:15px;min-height:40px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--cob)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cob);outline-offset:1px}
+label{font-size:14px;color:var(--mut)}
+input[type=range]{width:140px}
+input[type=text],input[type=number],textarea{font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:4px 6px}
+aside{background:var(--zone);border:1px solid var(--line);padding:12px;max-height:calc(min(62vh,640px) + 120px);overflow:auto}
+.params{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:center}
+.params input{width:100%}
+.params span{font-size:13px;font-family:ui-monospace,monospace}
+.tag{font-size:11px;padding:0 4px;border:1px solid var(--line);margin-left:4px;color:var(--mut)}
+.tag.inf{border-color:var(--ok);color:var(--ok)}
+.mats label{display:flex;gap:6px;align-items:center;color:var(--ink);padding:2px 0}
+.sw{width:14px;height:14px;border:1px solid var(--line);display:inline-block}
+section{margin-top:22px}
+#slice{width:100%;height:380px;background:var(--zone);border:1px solid var(--line);display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-family:ui-monospace,monospace;font-size:13px}
+tr.sel{background:var(--zone)}
+.scroll{overflow-x:auto}
+ul.chk{margin:0;padding-left:18px}ul.chk li{margin:4px 0}
+.w{color:var(--warn)}.g{color:var(--ok)}
+.note{font-size:13px;color:var(--mut)}
+textarea{width:100%;height:80px;font-size:14px}
+details summary{cursor:pointer;min-height:32px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<h1>T-rail CPW on TFLN — rebuilt from the CST history</h1>
+<p>The page replays your history (bricks, transforms, WCS moves, Booleans, material changes) and draws the result. Change parameters on the right; everything is rebuilt like a CST history update.</p>
+</header>
+<main>
+<div class="top">
+ <div>
+  <div id="view"><div id="load">Loading 3D engine…</div><div id="tip"></div></div>
+  <div class="bar">
+   <button id="cIso">3D view</button><button id="cXs">Look along z</button><button id="cTop">Top view</button>
+   <label>Height ×<input type="range" id="hEx" min="1" max="100" value="20"> <b id="hExV">20</b></label>
+   <label>Length ×<input type="range" id="lEx" min="5" max="100" value="30"> <b id="lExV">0.30</b></label>
+  </div>
+  <p class="note">Axes as in CST: x = vertical (stack), y = lateral, z = propagation. Height and length are scaled only for display, because a 2 µm electrode on a 3 mm line cannot be seen at true scale. Hover over a solid to see its name.</p>
+ </div>
+ <aside>
+  <h2>Parameters (mm)</h2>
+  <p class="note">Values from your CST Parameter List. N_CELL is EL_L/PITCH−1 in CST; here it is entered as a number.</p>
+  <div class="params" id="params"></div>
+  <details style="margin-top:8px"><summary>Paste parameter list</summary>
+   <p class="note">Lines like <code>WS = 0.03</code> or copied CST Parameter List rows (name, then value).</p>
+   <textarea id="paste"></textarea><button id="apply">Apply</button>
+  </details>
+  <h2 style="margin-top:14px">Materials</h2>
+  <div class="mats" id="mats"></div>
+ </aside>
+</div>
+
+<section>
+ <h2>Checks</h2>
+ <ul class="chk" id="checks"></ul>
+</section>
+
+<section>
+ <h2>Slice</h2>
+ <div class="bar">
+  <select id="sMode"><option value="xs">Cross-section (y–x) at z</option><option value="top">Top view (z–y) at x</option></select>
+  <label id="sPosL">z = <input type="range" id="sPos" min="0" max="1000" value="300"> <b id="sPosV"></b></label>
+  <label>Window <select id="sWin"><option value="line">Around the line</option><option value="all">Whole chip</option></select></label>
+  <span class="note" id="sNote"></span>
+ </div>
+ <svg id="slice"></svg>
+</section>
+
+<section class="grid2">
+ <div>
+  <h2>Solids after the history</h2>
+  <div class="scroll"><table class="stack" id="solids"><thead><tr><th>Solid</th><th>Material</th><th>x (µm)</th><th>y (µm)</th><th>z (µm)</th><th>Boxes</th></tr></thead><tbody></tbody></table></div>
+ </div>
+ <div>
+  <h2>How I read the history</h2>
+  <ul class="chk">
+   <li><b>Stack (x up):</b> Si substrate → SiO₂ BOX → LN slab (top at x = 0) → Gold electrodes (0…MTX) with SiO₂ caps in the gaps.</li>
+   <li><b>LN is X-cut:</b> ε<sub>y</sub> = 28 (extraordinary) lies along y, the direction of the gap field; ε<sub>x</sub> = ε<sub>z</sub> = 43.</li>
+   <li><b>T-rails by subtraction:</b> vacuum T-shapes are <i>inserted</i> into the grounds only: a 2×10 µm neck opening at the gap edge, then a 22×76 µm pocket behind it. What remains is a 2 µm rail along each ground edge, cut every 200 µm by a 10 µm slot and tied to the ground body by 124 µm-long posts; 6 µm of solid ground stays behind the pockets. 15 cells per side, centred at z = 100, 300 … 2900 µm.</li>
+   <li><b>Whole line is shifted</b> by −BEND_RADIUS in y; the substrate layers are not.</li>
+   <li><b>Excitation:</b> zero-thickness PEC bridges at z = 0 and z = EL_L join the two grounds 5–15 µm above the metal; a discrete face port fills the 5 µm slot between the signal top and the bridge (a probe-like GSG feed).</li>
+   <li><b>Boundaries:</b> x<sub>min</sub> electric (PEC at the Si bottom), others open; 50 µm of air only above.</li>
+  </ul>
+ </div>
+</section>
+<details style="margin-top:22px"><summary>History replay log</summary><pre id="log" class="note"></pre></details>
+</main>
+
+<script id="hist" type="text/plain">
+' Geometry-relevant commands copied from the history (material property noise and mesh blocks dropped)
+Component.New "component1"
+With Brick
+ .Reset
+ .Name "SI"
+ .Component "component1"
+ .Material "PEC"
+ .Xrange "-SI_H-BOX_H-SLAB_H", "-BOX_H-SLAB_H"
+ .Yrange "-DEV_W/2", "DEV_W/2"
+ .Zrange "-L_OFF", "DEV_L+L_OFF"
+ .Create
+End With
+With Brick
+ .Reset
+ .Name "SIO2 BOX"
+ .Component "component1"
+ .Material "PEC"
+ .Xrange "-BOX_H-SLAB_H", "-SLAB_H"
+ .Yrange "-DEV_W/2", "DEV_W/2"
+ .Zrange "0", "DEV_L"
+ .Create
+End With
+With Brick
+ .Reset
+ .Name "SLAB"
+ .Component "component1"
+ .Material "PEC"
+ .Xrange "-SLAB_H", "0"
+ .Yrange "-DEV_W/2", "DEV_W/2"
+ .Zrange "0", "DEV_L"
+ .Create
+End With
+With Brick
+ .Reset
+ .Name "EL WS"
+ .Component "component1"
+ .Material "PEC"
+ .Xrange "0", "MTX"
+ .Yrange "-WS/2", "WS/2"
+ .Zrange "0", "EL_L"
+ .Create
+End With
+With Brick
+ .Reset
+ .Name "EL WG"
+ .Component "component1"
+ .Material "PEC"
+ .Xrange "0", "MTX"
+ .Yrange "-WG/2", "WG/2"
+ .Zrange "0", "EL_L"
+ .Create
+End With
+With Transform
+ .Reset
+ .Name "component1:EL WG"
+ .Vector "0", "WG/2+WS/2+GAP", "0"
+ .MultipleObjects "False"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+Pick.ClearAllPicks
+With Transform
+ .Reset
+ .Name "component1:EL WG"
+ .Origin "Free"
+ .Center "0", "0", "0"
+ .PlaneNormal "0", "1", "0"
+ .MultipleObjects "True"
+ .Repetitions "1"
+ .Transform "Shape", "Mirror"
+End With
+With Brick
+ .Reset
+ .Name "SIO2 CAP"
+ .Component "component1"
+ .Material "PEC"
+ .Xrange "0", "CAP_H"
+ .Yrange "-CAP_W/2", "CAP_W/2"
+ .Zrange "0", "EL_L"
+ .Create
+End With
+With Transform
+ .Reset
+ .Name "component1:SIO2 CAP"
+ .Vector "0", "(WS+GAP)/2", "0"
+ .MultipleObjects "False"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+With Transform
+ .Reset
+ .Name "component1:SIO2 CAP"
+ .Origin "Free"
+ .Center "0", "0", "0"
+ .PlaneNormal "0", "1", "0"
+ .MultipleObjects "True"
+ .Repetitions "1"
+ .Transform "Shape", "Mirror"
+End With
+With Material
+ .Reset
+ .Name "Silicon (lossy)"
+ .Type "Normal"
+ .Epsilon "11.9"
+ .Kappa "2.5e-004"
+ .Colour "0.94", "0.82", "0.76"
+ .Create
+End With
+With Material
+ .Reset
+ .Name "Gold"
+ .Type "Lossy metal"
+ .Sigma "4.561e+007"
+ .Colour "1", "1", "0"
+ .Create
+End With
+Solid.ChangeMaterial "component1:EL WG", "Gold"
+Solid.ChangeMaterial "component1:EL WG_1", "Gold"
+Solid.ChangeMaterial "component1:EL WS", "Gold"
+Solid.ChangeMaterial "component1:SI", "Silicon (lossy)"
+With Material
+ .Reset
+ .Name "SIO2"
+ .Type "Normal"
+ .Epsilon "3.9"
+ .Colour "0", "1", "1"
+ .Create
+End With
+Solid.ChangeMaterial "component1:SIO2 BOX", "SIO2"
+Solid.ChangeMaterial "component1:SIO2 CAP", "SIO2"
+Solid.ChangeMaterial "component1:SIO2 CAP_1", "SIO2"
+With Material
+ .Reset
+ .Name "LN"
+ .Type "Anisotropic"
+ .EpsilonX "43"
+ .EpsilonY "28"
+ .EpsilonZ "43"
+ .Colour "0", "0", "1"
+ .Create
+End With
+Solid.ChangeMaterial "component1:SLAB", "LN"
+With Brick
+ .Reset
+ .Name "PEC BRIDGE LAT"
+ .Component "component1"
+ .Material "PEC"
+ .Xrange "MTX", "MTX + 15/1000"
+ .Yrange "-WG/2", "WG/2"
+ .Zrange "0", "0"
+ .Create
+End With
+With Transform
+ .Reset
+ .Name "component1:PEC BRIDGE LAT"
+ .Vector "0", "WG/2+WS/2+GAP", "0"
+ .MultipleObjects "False"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+With Transform
+ .Reset
+ .Name "component1:PEC BRIDGE LAT"
+ .Origin "Free"
+ .Center "0", "0", "0"
+ .PlaneNormal "0", "1", "0"
+ .MultipleObjects "True"
+ .Repetitions "1"
+ .Transform "Shape", "Mirror"
+End With
+With Brick
+ .Reset
+ .Name "PEC BRIDGE CENTRAL"
+ .Component "component1"
+ .Material "PEC"
+ .Xrange "MTX+5/1000", "MTX+15/1000"
+ .Yrange "-(WS)/2-GAP", "(WS)/2+GAP"
+ .Zrange "0", "0"
+ .Create
+End With
+Solid.Add "component1:PEC BRIDGE CENTRAL", "component1:PEC BRIDGE LAT"
+Solid.Add "component1:PEC BRIDGE CENTRAL", "component1:PEC BRIDGE LAT_1"
+With Transform
+ .Reset
+ .Name "component1:PEC BRIDGE CENTRAL"
+ .Vector "0", "0", "EL_L"
+ .MultipleObjects "True"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+Solver.FrequencyRange "0.0", "80"
+With Brick
+ .Reset
+ .Name "PORT RECT"
+ .Component "component1"
+ .Material "Vacuum"
+ .Xrange "MTX", "MTX+5/1000"
+ .Yrange "-WS/2", "WS/2"
+ .Zrange "0", "0"
+ .Create
+End With
+With Transform
+ .Reset
+ .Name "component1:PORT RECT"
+ .Vector "0", "0", "EL_L"
+ .MultipleObjects "True"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+With Boundary
+ .Xmin "electric"
+ .Xmax "open"
+ .Ymin "open"
+ .Ymax "open"
+ .Zmin "open"
+ .Zmax "open"
+End With
+With Transform
+ .Reset
+ .Name "component1:EL WG"
+ .Vector "0", "-BEND_RADIUS", "0"
+ .MultipleObjects "False"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+With Transform
+ .Reset
+ .Name "component1:EL WG_1"
+ .Vector "0", "-BEND_RADIUS", "0"
+ .MultipleObjects "False"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+With Transform
+ .Reset
+ .Name "component1:EL WS"
+ .Vector "0", "-BEND_RADIUS", "0"
+ .MultipleObjects "False"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+With Transform
+ .Reset
+ .Name "component1:PEC BRIDGE CENTRAL"
+ .Vector "0", "-BEND_RADIUS", "0"
+ .MultipleObjects "False"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+With Transform
+ .Reset
+ .Name "component1:PEC BRIDGE CENTRAL_1"
+ .Vector "0", "-BEND_RADIUS", "0"
+ .MultipleObjects "False"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+With Transform
+ .Reset
+ .Name "component1:PORT RECT"
+ .Vector "0", "-BEND_RADIUS", "0"
+ .MultipleObjects "False"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+With Transform
+ .Reset
+ .Name "component1:PORT RECT_1"
+ .Vector "0", "-BEND_RADIUS", "0"
+ .MultipleObjects "False"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+With Transform
+ .Reset
+ .Name "component1:SIO2 CAP"
+ .Vector "0", "-BEND_RADIUS", "0"
+ .MultipleObjects "False"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+With Transform
+ .Reset
+ .Name "component1:SIO2 CAP_1"
+ .Vector "0", "-BEND_RADIUS", "0"
+ .MultipleObjects "False"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+Pick.ClearAllPicks
+With Background
+ .ResetBackground
+ .XminSpace "0.0"
+ .XmaxSpace "0.05"
+ .YminSpace "0.0"
+ .YmaxSpace "0.0"
+ .ZminSpace "0.0"
+ .ZmaxSpace "0.0"
+End With
+WCS.ActivateWCS "local"
+WCS.MoveWCS "local", "0.0", "-BEND_RADIUS", "0.0"
+WCS.MoveWCS "local", "0.0", "0.0", "PITCH/2"
+WCS.MoveWCS "local", "0.0", "WS/2+GAP", "0.0"
+With Brick
+ .Reset
+ .Name "TEE"
+ .Component "component1"
+ .Material "Vacuum"
+ .Xrange "0", "MTX"
+ .Yrange "0", "W1"
+ .Zrange "-L1/2", "L1/2"
+ .Create
+End With
+WCS.MoveWCS "local", "0.0", "W1", "0.0"
+With Brick
+ .Reset
+ .Name "TEE2"
+ .Component "component1"
+ .Material "Vacuum"
+ .Xrange "0", "MTX"
+ .Yrange "0", "W2"
+ .Zrange "-L2/2", "L2/2"
+ .Create
+End With
+Solid.Add "component1:TEE", "component1:TEE2"
+WCS.MoveWCS "local", "0.0", "-W1-GAP-WS/2", "0.0"
+With Transform
+ .Reset
+ .Name "component1:TEE"
+ .Origin "Free"
+ .Center "0", "0", "0"
+ .PlaneNormal "0", "1", "0"
+ .MultipleObjects "True"
+ .Repetitions "1"
+ .Transform "Shape", "Mirror"
+End With
+Pick.ClearAllPicks
+WCS.ActivateWCS "global"
+With Transform
+ .Reset
+ .Name "component1:TEE"
+ .Vector "0", "0", "PITCH"
+ .MultipleObjects "True"
+ .Repetitions "N_CELL"
+ .Transform "Shape", "Translate"
+End With
+With Transform
+ .Reset
+ .Name "component1:TEE_1"
+ .Vector "0", "0", "PITCH"
+ .MultipleObjects "True"
+ .Repetitions "N_CELL"
+ .Transform "Shape", "Translate"
+End With
+Solid.Insert "component1:EL WG", "component1:TEE"
+Solid.Insert "component1:EL WG", "component1:TEE_10"
+Solid.Insert "component1:EL WG", "component1:TEE_11"
+Solid.Insert "component1:EL WG", "component1:TEE_12"
+Solid.Insert "component1:EL WG", "component1:TEE_13"
+Solid.Insert "component1:EL WG", "component1:TEE_14"
+Solid.Insert "component1:EL WG", "component1:TEE_15"
+Solid.Insert "component1:EL WG", "component1:TEE_2"
+Solid.Insert "component1:EL WG", "component1:TEE_3"
+Solid.Insert "component1:EL WG", "component1:TEE_4"
+Solid.Insert "component1:EL WG", "component1:TEE_5"
+Solid.Insert "component1:EL WG", "component1:TEE_6"
+Solid.Insert "component1:EL WG", "component1:TEE_7"
+Solid.Insert "component1:EL WG", "component1:TEE_8"
+Solid.Insert "component1:EL WG", "component1:TEE_9"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_1"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_10"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_11"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_12"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_13"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_14"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_2"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_3"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_4"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_5"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_6"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_7"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_8"
+Solid.Insert "component1:EL WG_1", "component1:TEE_1_9"
+WCS.ActivateWCS "local"
+WCS.MoveWCS "local", "0.0", "0.0", "-PITCH/2"
+With Brick
+ .Reset
+ .Name "MESH RECT"
+ .Component "component1"
+ .Material "Vacuum"
+ .Xrange "0", "MTX"
+ .Yrange "-GAP/2", "GAP/2"
+ .Zrange "0", "EL_L"
+ .Create
+End With
+With Transform
+ .Reset
+ .Name "component1:MESH RECT"
+ .Vector "0", "GAP/2+WS/2", "0"
+ .MultipleObjects "False"
+ .Repetitions "1"
+ .Transform "Shape", "Translate"
+End With
+With Transform
+ .Reset
+ .Name "component1:MESH RECT"
+ .Origin "Free"
+ .Center "0", "0", "0"
+ .PlaneNormal "0", "1", "0"
+ .MultipleObjects "True"
+ .Repetitions "1"
+ .Transform "Shape", "Mirror"
+End With
+Group.Add "meshgroup1", "mesh"
+Group.AddItem "solid$component1:MESH RECT", "meshgroup1"
+Group.AddItem "solid$component1:MESH RECT_1", "meshgroup1"
+Group.AddItem "solid$component1:MESH RECT", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH RECT_1", "Excluded from Simulation"
+WCS.ActivateWCS "global"
+Pick.PickEdgeFromId "component1:PORT RECT", "3", "3"
+Pick.PickEdgeFromId "component1:PORT RECT", "1", "1"
+With DiscreteFacePort
+ .Reset
+ .PortNumber "1"
+ .Type "SParameter"
+ .Impedance "50.0"
+ .CenterEdge "True"
+ .SetP1 "True", "0.002", "-0.1025", "0"
+ .SetP2 "True", "0.007", "-0.1025", "0"
+ .Create
+End With
+Pick.PickEdgeFromId "component1:PORT RECT_1", "3", "3"
+Pick.PickEdgeFromId "component1:PORT RECT_1", "1", "1"
+With DiscreteFacePort
+ .Reset
+ .PortNumber "2"
+ .Type "SParameter"
+ .Impedance "50.0"
+ .CenterEdge "True"
+ .SetP1 "True", "0.002", "-0.1025", "3"
+ .SetP2 "True", "0.007", "-0.1025", "3"
+ .Create
+End With
+Group.RemoveItem "solid$component1:MESH RECT", "Excluded from Simulation"
+Group.RemoveItem "solid$component1:MESH RECT_1", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH RECT", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH RECT_1", "Excluded from Simulation"
+ChangeSolverType "HF Time Domain"
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// ---------- parameters ----------
+const P0 = [
+ ['MTX',0.002,0,'electrode thickness'],['BEND_RADIUS',0.1025,0,'line lateral offset'],['EL_L',3,0,'electrode length'],
+ ['N_CELL',14,0,'= EL_L/PITCH-1'],['PITCH',0.2,0,'T-cell period'],['W1',0.002,0,'T neck depth'],['L1',0.01,0,'T neck length'],
+ ['W2',0.022,0,'T head depth'],['L2',0.076,0,'T head length'],['WS',0.01,0,'signal width'],['GAP',0.00415,0,'gap'],
+ ['WG',0.03,0,'ground width'],['CAP_H',0.0014,0,'SiO2 cap height'],['CAP_W',0.002,0,'SiO2 cap width'],
+ ['SLAB_H',0.000275,0,'LN slab'],['BOX_H',0.0047,0,'buried oxide'],['SI_H',0.525,0,'Si substrate'],
+ ['DEV_W',1,0,'chip width'],['DEV_L',3.5,0,'chip length'],['L_OFF',0.04,0,'Si overhang in z']];
+const par = {};
+let saved=null; try{saved=JSON.parse(localStorage.getItem('cstv-par2')||'null')}catch(e){}
+for(const [k,v] of P0) par[k] = saved && saved[k]!=null ? saved[k] : v;
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function renderParams(){
+ $('params').innerHTML = P0.map(([k,,inf,d])=>`<span title="${esc(d)}">${k}${inf?'<i class="tag inf">inferred</i>':''}</span><input type="number" step="any" id="p_${k}" value="${par[k]}" aria-label="${k}">`).join('');
+ for(const [k] of P0) $('p_'+k).addEventListener('change',e=>{const v=parseFloat(e.target.value); if(isFinite(v)){par[k]=v; persist(); rebuild();}});
+}
+function persist(){try{localStorage.setItem('cstv-par2',JSON.stringify(par))}catch(e){}}
+
+// ---------- expression evaluation ----------
+function ev(expr){
+ const s = String(expr).trim();
+ if(s==='') return 0;
+ const js = s.replace(/[A-Za-z_][A-Za-z0-9_]*/g, id=>{
+  if(!(id in par)) throw new Error('unknown parameter '+id);
+  return '('+par[id]+')';
+ });
+ if(/[^0-9eE+\-*/().\s]/.test(js)) throw new Error('bad expression '+s);
+ return Function('"use strict";return ('+js+')')();
+}
+
+// ---------- tiny VBA history interpreter ----------
+const BUILTIN = {PEC:{name:'PEC',col:[0.62,0.62,0.66],type:'PEC'},Vacuum:{name:'Vacuum',col:[0.55,0.75,1],type:'Normal'}};
+function args(str){const out=[];const re=/"([^"]*)"|([^,\s]+)/g;let m;while((m=re.exec(str)))out.push(m[1]!==undefined?m[1]:m[2]);return out}
+function boxSub(a,b){
+ for(let i=0;i<3;i++){ if(a[2*i+1]<=b[2*i]||b[2*i+1]<=a[2*i]) return [a]; }
+ const out=[]; const r=a.slice();
+ for(let i=0;i<3;i++){
+  if(r[2*i]<b[2*i]){const p=r.slice();p[2*i+1]=b[2*i];out.push(p);r[2*i]=b[2*i]}
+  if(r[2*i+1]>b[2*i+1]){const p=r.slice();p[2*i]=b[2*i+1];out.push(p);r[2*i+1]=b[2*i+1]}
+ }
+ return out;
+}
+const vol=b=>(b[1]-b[0])*(b[3]-b[2])*(b[5]-b[4]);
+
+function replay(text){
+ const S=new Map(), mats={...BUILTIN}, groups={}, ports=[], log=[], errs=[], bc={}, bg={};
+ let wcsOn=false, org=[0,0,0];
+ const O=()=>wcsOn?org:[0,0,0];
+ const get=n=>{const s=S.get(n); if(!s) throw new Error('solid "'+n+'" does not exist'); return s};
+ const nextName=base=>{let k=1;while(S.has(base+'_'+k))k++;return base+'_'+k};
+ const lines=text.split('\n'); let blk=null, ln=0;
+ const run=(f,where)=>{try{f()}catch(e){errs.push(`line ${where}: ${e.message}`)}};
+ for(const raw of lines){
+  ln++; const t=raw.trim(); if(!t||t.startsWith("'")) continue;
+  if(/^With\s+/i.test(t)){blk={obj:t.slice(5).trim(),props:{},line:ln};continue}
+  if(/^End With/i.test(t)){blk=null;continue}
+  if(blk && t.startsWith('.')){
+   const m=t.match(/^\.(\w+)\s*(.*)$/); const meth=m[1], a=args(m[2]);
+   const p=blk.props, at=blk.line;
+   if(meth==='Reset'||meth==='ResetBackground'){blk.props={};continue}
+   if(blk.obj==='Brick' && meth==='Create') run(()=>{
+    const o=O(), X=p.Xrange.map(ev), Y=p.Yrange.map(ev), Z=p.Zrange.map(ev);
+    const b=[X[0]+o[0],X[1]+o[0],Y[0]+o[1],Y[1]+o[1],Z[0]+o[2],Z[1]+o[2]];
+    const name=p.Component[0]+':'+p.Name[0];
+    if(S.has(name)) throw new Error('brick '+name+' already exists');
+    S.set(name,{name,mat:p.Material[0],boxes:[b]}); log.push('brick '+name);
+   },at);
+   else if(blk.obj==='Transform' && meth==='Transform') run(()=>{
+    const name=p.Name[0], s=get(name), kind=a[1], copy=(p.MultipleObjects||['False'])[0]==='True';
+    const reps=Math.round(ev((p.Repetitions||['1'])[0]));
+    let f;
+    if(kind==='Translate'){const v=p.Vector.map(ev); f=(b,k)=>[b[0]+k*v[0],b[1]+k*v[0],b[2]+k*v[1],b[3]+k*v[1],b[4]+k*v[2],b[5]+k*v[2]];}
+    else if(kind==='Mirror'){const o=O(), c=p.Center.map(ev).map((x,i)=>x+o[i]), nrm=p.PlaneNormal.map(ev);
+     const ax=nrm.findIndex(x=>Math.abs(x)>0); if(nrm.filter(x=>Math.abs(x)>0).length!==1) throw new Error('only axis-aligned mirror planes supported');
+     f=b=>{const r=b.slice();r[2*ax]=2*c[ax]-b[2*ax+1];r[2*ax+1]=2*c[ax]-b[2*ax];return r};}
+    else throw new Error('transform '+kind+' not supported yet');
+    if(copy){const made=[];for(let k=1;k<=(kind==='Mirror'?1:reps);k++){const nn=nextName(name);S.set(nn,{name:nn,mat:s.mat,boxes:s.boxes.map(b=>f(b,k))});made.push(nn.split(':')[1])} log.push(kind.toLowerCase()+' copy '+name+' → '+made.join(', '));}
+    else {s.boxes=s.boxes.map(b=>f(b,1)); log.push(kind.toLowerCase()+' '+name);}
+   },at);
+   else if(blk.obj==='Material' && meth==='Create') run(()=>{
+    const n=p.Name[0]; mats[n]={name:n,col:(p.Colour||['0.5','0.5','0.5']).map(Number),type:p.Type?p.Type[0]:'Normal',
+     eps:p.Epsilon?p.Epsilon[0]:(p.EpsilonX?`${p.EpsilonX[0]}/${p.EpsilonY[0]}/${p.EpsilonZ[0]}`:''),sig:(p.Sigma||p.Kappa||[''])[0]}; log.push('material '+n);
+   },at);
+   else if(blk.obj==='DiscreteFacePort' && meth==='Create') run(()=>{
+    ports.push({n:p.PortNumber[0],p1:p.SetP1.slice(1).map(Number),p2:p.SetP2.slice(1).map(Number),z0:p.Impedance[0]}); log.push('port '+p.PortNumber[0]);
+   },at);
+   else if(blk.obj==='Boundary') bc[meth]=a[0];
+   else if(blk.obj==='Background') bg[meth]=a[0];
+   else blk.props[meth]=a;
+   continue;
+  }
+  // top-level statements
+  const m=t.match(/^([\w.]+)\s*(.*)$/); const cmd=m[1], a=args(m[2]);
+  run(()=>{
+   if(cmd==='Solid.Add'){const A=get(a[0]),B=get(a[1]);A.boxes.push(...B.boxes);S.delete(a[1]);log.push('add '+a[1]+' → '+a[0])}
+   else if(cmd==='Solid.Insert'){const A=get(a[0]),B=get(a[1]);let bx=A.boxes;for(const b of B.boxes){if(vol(b)<=0)continue;bx=bx.flatMap(x=>boxSub(x,b))}A.boxes=bx;log.push('insert '+a[1]+' into '+a[0])}
+   else if(cmd==='Solid.ChangeMaterial'){const s=get(a[0]);if(!mats[a[1]])throw new Error('material '+a[1]+' not defined');s.mat=a[1];log.push('material of '+a[0]+' = '+a[1])}
+   else if(cmd==='WCS.ActivateWCS'){wcsOn=a[0]==='local';log.push('WCS '+a[0])}
+   else if(cmd==='WCS.MoveWCS'){const v=a.slice(1).map(ev);org=org.map((x,i)=>x+v[i]);log.push('move WCS to ('+org.map(x=>(x*1000).toFixed(2)).join(', ')+') µm')}
+   else if(cmd==='Group.Add'){groups[a[0]]=new Set()}
+   else if(cmd==='Group.AddItem'){(groups[a[1]]??=new Set()).add(a[0].replace(/^solid\$/,''))}
+   else if(cmd==='Group.RemoveItem'){groups[a[1]]?.delete(a[0].replace(/^solid\$/,''))}
+   else log.push('(ignored) '+cmd);
+  },ln);
+ }
+ return {S,mats,groups,ports,log,errs,bc,bg};
+}
+
+// ---------- state & checks ----------
+let M=null; const hidden=new Set(['Vacuum','Silicon (lossy)']);
+const um=v=>(v*1000);
+const f2=v=>{const x=um(v);return Math.abs(x)>=100?x.toFixed(0):x.toFixed(2)};
+function bbox(bs){const r=[Infinity,-Infinity,Infinity,-Infinity,Infinity,-Infinity];for(const b of bs)for(let i=0;i<6;i+=2){r[i]=Math.min(r[i],b[i]);r[i+1]=Math.max(r[i+1],b[i+1])}return r}
+function excluded(n){return M.groups['Excluded from Simulation']?.has(n)}
+function checks(){
+ const out=[];
+ if(M.errs.length) for(const e of M.errs) out.push(['w','Replay error — '+e]);
+ else out.push(['g','History replayed with no errors: every solid the history refers to exists (this confirms N_CELL = 14 copies, giving TEE_2…TEE_15 and TEE_1_1…TEE_1_14).']);
+ // overlaps between real (non-vacuum, simulated) solids
+ const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'&&!excluded(s.name));
+ const ov=[];
+ for(let i=0;i<real.length;i++)for(let j=i+1;j<real.length;j++){
+  let v=0;for(const a of real[i].boxes)for(const b of real[j].boxes){const d=[0,1,2].map(k=>Math.min(a[2*k+1],b[2*k+1])-Math.max(a[2*k],b[2*k]));if(d.every(x=>x>0))v+=d[0]*d[1]*d[2]}
+  if(v>1e-15)ov.push(real[i].name.split(':')[1]+' ∩ '+real[j].name.split(':')[1]);
+ }
+ out.push(ov.length?['w','Overlapping solids (CST would ask how to intersect them): '+ov.join('; ')]:['g','No overlaps between simulated solids.']);
+ // ports vs PORT RECT geometry
+ for(const p of M.ports){
+  const s=M.S.get('component1:PORT RECT'+(p.n==='1'?'':'_1')); if(!s)continue;
+  const b=bbox(s.boxes), e1=[b[0],(b[2]+b[3])/2,b[4]], e2=[b[1],(b[2]+b[3])/2,b[4]];
+  const d=Math.max(...[...e1.map((x,i)=>Math.abs(x-p.p1[i])),...e2.map((x,i)=>Math.abs(x-p.p2[i]))]);
+  out.push(d<1e-9?['g',`Port ${p.n}: its hard-coded points match the PORT RECT edges.`]:['w',`Port ${p.n}: hard-coded points (${p.p1.map(f2)})→(${p.p2.map(f2)}) µm do not match the PORT RECT edges (${e1.map(f2)})→(${e2.map(f2)}) µm. In CST the port would not follow a parameter change. The generated code must compute these points from parameters.`]);
+ }
+ // ground notch depth sanity
+ if(par.W1+par.W2>=par.WG) out.push(['w','W1 + W2 ≥ WG: the T-notches cut right through the ground.']);
+ if(par.L1>=par.PITCH||par.L2>=par.PITCH) out.push(['w','L1 or L2 ≥ PITCH: neighbouring notches merge.']);
+ if(par.CAP_W>par.GAP) out.push(['w','CAP_W > GAP: SiO₂ cap overlaps the electrodes.']);
+ const el=bbox([...M.S.values()].filter(s=>s.mat==='Gold').flatMap(s=>s.boxes));
+ if(el[2]<-par.DEV_W/2||el[3]>par.DEV_W/2) out.push(['w','Electrodes extend beyond the chip width DEV_W.']);
+ const last=par.PITCH/2+par.N_CELL*par.PITCH+par.L2/2;
+ if(last>par.EL_L) out.push(['w',`Last T-cell ends at z = ${f2(last)} µm, beyond EL_L.`]);
+ $('checks').innerHTML=out.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
+}
+
+function table(){
+ const all=[...M.S.values()], tees=all.filter(s=>/:TEE/.test(s.name));
+ const rows=all.filter(s=>!/:TEE/.test(s.name)).map(s=>{const b=bbox(s.boxes);const ex=excluded(s.name)?' <i class="tag">excluded</i>':'';
+  return `<tr data-n="${esc(s.name)}"><td class="n">${esc(s.name.split(':')[1])}${ex}</td><td>${esc(s.mat)}</td><td>${f2(b[0])} … ${f2(b[1])}</td><td>${f2(b[2])} … ${f2(b[3])}</td><td>${f2(b[4])} … ${f2(b[5])}</td><td>${s.boxes.length}</td></tr>`});
+ if(tees.length){const z=tees.map(s=>bbox(s.boxes)[4]+(bbox(s.boxes)[5]-bbox(s.boxes)[4])/2).sort((a,b)=>a-b);
+  rows.push(`<tr><td class="n">TEE, TEE_1 … (${tees.length} solids)</td><td>Vacuum</td><td colspan="4">T-notches left after Insert; centres from z = ${f2(z[0])} to ${f2(z[z.length-1])} µm</td></tr>`)}
+ $('solids').tBodies[0].innerHTML=rows.join('');
+}
+function matsUI(){
+ const used=new Set([...M.S.values()].map(s=>s.mat));
+ $('mats').innerHTML=[...used].map(n=>{const m=M.mats[n];const c=m.col.map(x=>Math.round(x*255));
+  return `<label><input type="checkbox" data-m="${esc(n)}" ${hidden.has(n)?'':'checked'}><span class="sw" style="background:rgb(${c})"></span>${esc(n)} <span class="note">${esc(m.type)}${m.eps?' · ε '+esc(m.eps):''}${m.sig?' · σ '+esc(m.sig):''}</span></label>`}).join('')
+  + `<p class="note">Ports: ${M.ports.map(p=>'#'+esc(p.n)+' ('+esc(p.z0)+' Ω)').join(', ')} — red lines. Boundaries: ${Object.entries(M.bc).map(([k,v])=>esc(k)+' '+esc(v)).join(', ')}.</p>`;
+ for(const cb of $('mats').querySelectorAll('input'))cb.addEventListener('change',e=>{const n=e.target.dataset.m;e.target.checked?hidden.delete(n):hidden.add(n);draw3d();slice()});
+}
+
+// ---------- 3D ----------
+let R=null, scene, cam, ctl, group, ray, mouse, pick=[];
+const H=()=>+$('hEx').value, Lz=()=>+$('lEx').value/100;
+function toW(x,y,z){return [y*1000, x*1000*H(), -z*1000*Lz()]}
+function init3d(){
+ if(!window.THREE){$('load').textContent='3D engine could not load; tables and slices still work.';return}
+ $('load').remove();
+ R=new THREE.WebGLRenderer({antialias:true}); R.setPixelRatio(Math.min(devicePixelRatio,2)); $('view').prepend(R.domElement);
+ scene=new THREE.Scene(); cam=new THREE.PerspectiveCamera(35,1,0.1,1e7);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x445066,0.9)); const dl=new THREE.DirectionalLight(0xffffff,0.6);dl.position.set(1,2,1.5);scene.add(dl);
+ ctl=new THREE.OrbitControls(cam,R.domElement); ctl.addEventListener('change',()=>R.render(scene,cam));
+ ray=new THREE.Raycaster(); mouse=new THREE.Vector2();
+ const ro=new ResizeObserver(()=>{const w=$('view').clientWidth,h=$('view').clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();R.render(scene,cam)}); ro.observe($('view'));
+ R.domElement.addEventListener('pointermove',hover); R.domElement.addEventListener('pointerleave',()=>$('tip').style.display='none');
+}
+function draw3d(){
+ if(!R) return;
+ if(group) scene.remove(group);
+ group=new THREE.Group(); pick=[];
+ const bg=getComputedStyle(document.body).backgroundColor; scene.background=new THREE.Color(matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark'?0x141a2e:0xeef2ff);
+ for(const s of M.S.values()){
+  if(hidden.has(s.mat)) continue;
+  const m=M.mats[s.mat]||BUILTIN.PEC, vac=s.mat==='Vacuum'||excluded(s.name), diel=s.mat==='SIO2';
+  const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(...m.col),metalness:m.type.includes('metal')||m.type==='PEC'?0.4:0,roughness:0.6,transparent:vac||diel,opacity:vac?0.15:diel?0.55:1,side:THREE.DoubleSide,depthWrite:!(vac||diel)});
+  for(const b of s.boxes){
+   const a=toW(b[0],b[2],b[4]), c=toW(b[1],b[3],b[5]);
+   const sx=Math.max(Math.abs(c[0]-a[0]),0.3), sy=Math.max(Math.abs(c[1]-a[1]),0.3), sz=Math.max(Math.abs(c[2]-a[2]),0.3);
+   const g=new THREE.BoxGeometry(sx,sy,sz), mesh=new THREE.Mesh(g,mat);
+   mesh.position.set((a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2); mesh.userData=s; group.add(mesh); pick.push(mesh);
+   const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:vac?0.25:0.35}));
+   e.position.copy(mesh.position); group.add(e);
+  }
+ }
+ for(const p of M.ports){
+  const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...toW(...p.p1)),new THREE.Vector3(...toW(...p.p2))]);
+  group.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:0xe00000})));
+  const sp=new THREE.Mesh(new THREE.SphereGeometry(3,12,8),new THREE.MeshBasicMaterial({color:0xe00000})); sp.position.set(...toW(...p.p2)); group.add(sp);
+ }
+ scene.add(group); R.render(scene,cam);
+}
+function frame(kind){
+ if(!R) return;
+ const box=new THREE.Box3().setFromObject(group), c=box.getCenter(new THREE.Vector3()), s=box.getSize(new THREE.Vector3());
+ const d=Math.max(s.x,s.y,s.z)*1.3;
+ if(kind==='xs'){cam.position.set(c.x,c.y,c.z+d*1.2)}
+ else if(kind==='top'){cam.position.set(c.x,c.y+d*1.4,c.z+0.001)}
+ else cam.position.set(c.x+d*0.8,c.y+d*0.5,c.z+d*0.9);
+ ctl.target.copy(c); cam.near=d/1000; cam.far=d*20; cam.updateProjectionMatrix(); ctl.update(); R.render(scene,cam);
+}
+function hover(e){
+ const r=R.domElement.getBoundingClientRect(); mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ ray.setFromCamera(mouse,cam); const hit=ray.intersectObjects(pick)[0]; const tip=$('tip');
+ if(!hit){tip.style.display='none';return}
+ const s=hit.object.userData, b=bbox(s.boxes);
+ tip.innerHTML=`<b>${esc(s.name.split(':')[1])}</b> · ${esc(s.mat)}<br>x ${f2(b[0])}…${f2(b[1])} · y ${f2(b[2])}…${f2(b[3])}<br>z ${f2(b[4])}…${f2(b[5])} µm`;
+ tip.style.display='block'; tip.style.left=Math.min(e.clientX-r.left+12,r.width-200)+'px'; tip.style.top=(e.clientY-r.top+12)+'px';
+}
+
+// ---------- slice (2D) ----------
+function slice(){
+ const svg=$('slice'), W=svg.clientWidth, Hh=svg.clientHeight, mode=$('sMode').value;
+ const all=[...M.S.values()].filter(s=>!hidden.has(s.mat));
+ const tot=bbox([...M.S.values()].flatMap(s=>s.boxes));
+ const el=bbox([...M.S.values()].filter(s=>s.mat==='Gold').flatMap(s=>s.boxes));
+ // axes: u horizontal, v vertical (in mm)
+ let pos, rects=[], U, V, ul, vl;
+ const t=+$('sPos').value/1000;
+ if(mode==='xs'){pos=tot[4]+t*(tot[5]-tot[4]); $('sPosL').firstChild.textContent='z = ';
+  for(const s of all)for(const b of s.boxes)if(b[4]<=pos&&pos<=b[5]&&b[5]>b[4])rects.push([s,b[2],b[3],b[0],b[1]]);
+  U=$('sWin').value==='line'?[el[2]-0.1*(el[3]-el[2]),el[3]+0.1*(el[3]-el[2])]:[tot[2],tot[3]];
+  V=[-(par.SLAB_H+par.BOX_H)*1.15, par.MTX+0.02]; if($('sWin').value==='all')V=[tot[0],tot[1]+0.01];
+  ul='y (µm)'; vl='x (µm)';}
+ else {pos=tot[0]+t*(tot[1]-tot[0]); $('sPosL').firstChild.textContent='x = ';
+  for(const s of all)for(const b of s.boxes)if(b[0]<=pos&&pos<=b[1]&&b[1]>b[0])rects.push([s,b[4],b[5],b[2],b[3]]);
+  U=$('sWin').value==='line'?[0,Math.min(3*par.PITCH,tot[5])]:[tot[4],tot[5]];
+  V=$('sWin').value==='line'?[el[2]-0.02,el[3]+0.02]:[tot[2],tot[3]];
+  ul='z (µm)'; vl='y (µm)';}
+ $('sPosV').textContent=f2(pos)+' µm';
+ const pad=46, sx=(W-pad-10)/(U[1]-U[0]), sy=(Hh-pad-10)/(V[1]-V[0]);
+ $('sNote').textContent=`vertical stretch ×${(sy/sx).toFixed(1)} vs. horizontal`;
+ const X=u=>pad+(u-U[0])*sx, Y=v=>Hh-pad-(v-V[0])*sy;
+ const order=r=>r[0].mat==='Vacuum'?2:excluded(r[0].name)?3:r[0].mat==='SIO2'?1:0;
+ rects.sort((a,b)=>order(a)-order(b));
+ let h='';
+ for(const [s,u0,u1,v0,v1] of rects){
+  const m=M.mats[s.mat]||BUILTIN.PEC, c=m.col.map(x=>Math.round(x*255)), vac=s.mat==='Vacuum'||excluded(s.name);
+  const x0=Math.max(X(u0),pad-2),x1=Math.min(X(u1),W), y0=Math.min(Y(v0),Hh-pad+2), y1=Math.max(Y(v1),0);
+  if(x1<=x0||y0<=y1)continue;
+  h+=`<rect x="${x0}" y="${y1}" width="${x1-x0}" height="${y0-y1}" fill="rgb(${c})" fill-opacity="${vac?0.08:s.mat==='SIO2'?0.6:0.9}" stroke="${vac?'#3060ff':'#000'}" stroke-opacity="${vac?0.8:0.5}" ${vac?'stroke-dasharray="4 3"':''}><title>${esc(s.name.split(':')[1])} (${esc(s.mat)})</title></rect>`;
+ }
+ if(mode==='xs')for(const p of M.ports)if(Math.abs(p.p1[2]-pos)<1e-9)h+=`<line x1="${X(p.p1[1])}" y1="${Y(p.p1[0])}" x2="${X(p.p2[1])}" y2="${Y(p.p2[0])}" stroke="#e00000" stroke-width="2"/>`;
+ const ticks=(a,b,n)=>{const st=Math.pow(10,Math.floor(Math.log10((b-a)/n)));const s=[1,2,5,10].map(k=>k*st).find(k=>(b-a)/k<=n);const r=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-12;v+=s)r.push(v);return r};
+ const ink=getComputedStyle(document.body).color;
+ h+=`<g fill="${ink}" font-size="12" font-family="Inter,sans-serif">`;
+ for(const u of ticks(U[0],U[1],Math.max(3,W/90)))h+=`<line x1="${X(u)}" x2="${X(u)}" y1="${Hh-pad}" y2="${Hh-pad+5}" stroke="${ink}"/><text x="${X(u)}" y="${Hh-pad+18}" text-anchor="middle">${Math.abs(u)<1e-9?0:+(u*1000).toPrecision(4)}</text>`;
+ for(const v of ticks(V[0],V[1],6))h+=`<line x1="${pad-5}" x2="${pad}" y1="${Y(v)}" y2="${Y(v)}" stroke="${ink}"/><text x="${pad-7}" y="${Y(v)+4}" text-anchor="end">${Math.abs(v)<1e-9?0:+(v*1000).toPrecision(4)}</text>`;
+ h+=`<text x="${W/2}" y="${Hh-6}" text-anchor="middle">${ul}</text><text x="12" y="14">${vl}</text></g>`;
+ h+=`<line x1="${pad}" x2="${W}" y1="${Hh-pad}" y2="${Hh-pad}" stroke="${ink}"/><line x1="${pad}" x2="${pad}" y1="0" y2="${Hh-pad}" stroke="${ink}"/>`;
+ svg.innerHTML=h;
+}
+
+// ---------- rebuild ----------
+let first=true;
+function rebuild(){
+ M=replay($('hist').textContent);
+ $('log').textContent=M.log.join('\n')+(M.errs.length?'\n\nERRORS:\n'+M.errs.join('\n'):'');
+ checks(); table(); matsUI(); draw3d(); slice();
+ if(first&&R){frame('iso');first=false}
+}
+
+renderParams(); init3d(); rebuild();
+$('cIso').addEventListener('click',()=>frame('iso'));
+$('cXs').addEventListener('click',()=>frame('xs'));
+$('cTop').addEventListener('click',()=>frame('top'));
+$('hEx').addEventListener('input',()=>{$('hExV').textContent=H();draw3d()});
+$('lEx').addEventListener('input',()=>{$('lExV').textContent=Lz().toFixed(2);draw3d()});
+for(const id of ['sMode','sPos','sWin'])$(id).addEventListener('input',slice);
+$('sMode').addEventListener('change',()=>{
+ const tot=bbox([...M.S.values()].flatMap(s=>s.boxes));
+ $('sPos').value=$('sMode').value==='top'?Math.round((par.MTX/2-tot[0])/(tot[1]-tot[0])*1000):300; slice()});
+$('apply').addEventListener('click',()=>{
+ for(const line of $('paste').value.split('\n')){
+  const m=line.trim().match(/^([A-Za-z_]\w*)\s*(?:=|\t|\s)\s*([-+0-9.eE]+)/);
+  if(m&&m[1] in par){par[m[1]]=parseFloat(m[2])}
+ }
+ persist(); renderParams(); rebuild();
+});
+$('solids').addEventListener('click',e=>{const tr=e.target.closest('tr[data-n]');if(!tr)return;for(const r of $('solids').querySelectorAll('tr'))r.classList.toggle('sel',r===tr)});
+new ResizeObserver(()=>M&&slice()).observe($('slice'));
+}
+</script>
+</body>
+</html>
