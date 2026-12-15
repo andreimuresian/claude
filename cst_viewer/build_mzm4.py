@@ -1,0 +1,165 @@
+"""Build cst_viewer/mzm4.html: the yue2024 viewer, fed with the exact history that
+cst_gen generates for design 'mzm4' (python cst_viewer/build_mzm4.py)."""
+import html
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "cst_gen"))
+import design_mzm4 as D  # noqa: E402
+
+src = open(os.path.join(HERE, "yue2024.html"), encoding="utf-8").read()
+
+
+def sub(old, new, count=1):
+    global src
+    n = src.count(old)
+    if n != count:
+        raise SystemExit(f"expected {count} match(es), found {n}: {old[:70]!r}")
+    src = src.replace(old, new)
+
+
+def cut(start, end, new):
+    """Replace from `start` (inclusive) to `end` (exclusive)."""
+    global src
+    i = src.index(start)
+    j = src.index(end, i)
+    src = src[:i] + new + src[j:]
+
+
+hist = "\n".join(f"' ===== {cap}\n{code}\n" for cap, code in D.build_history(D.PARAMS, D.SIM))
+p0 = json.dumps([[k, e, d] for k, (e, d) in D.PARAMS.items()], indent=0)
+
+# ---- page text ---------------------------------------------------------------
+sub("<title>Yue 2024 dual-layer T-rail — geometry check</title>",
+    "<title>MZM straight buried GSG line (4 mm) — geometry check</title>")
+cut('<meta name="claude:search" content="', '">\n<link rel="preconnect"',
+    '<meta name="claude:search" content="Interactive 3D viewer that replays the generated CST Studio Suite '
+    'VBA history of a 4 mm straight GSG electrode line buried in SiO2 cladding over a thin-film lithium '
+    'niobate rib waveguide, with periodic windows in the grounds. Edit parameters, rotate the model, '
+    'inspect cross-sections and top views, read design-rule checks.')
+cut("<header>", "</header>", """<header>
+<h1>MZM straight line — buried GSG, 4.0 mm, 20 cells</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm4</b>, replayed and drawn here. Edit parameters on the right (CST-style expressions); everything rebuilds like a CST history update.</p>
+""")
+sub("Hover over a solid to see its name. Quartz is hidden by default (tick it under Materials).",
+    "Hover over a solid to see its name. Si, SiO₂ (box, cladding, cap) are hidden in 3D by default — tick them under Materials. Slices always show every material.")
+sub('<p class="note">ALPHA in degrees. Copies per rail = EL_L/LP − 1, computed by CST from the parameters.</p>',
+    '<p class="note">Expressions as in the CST Parameter List; value in mm shown on hover. ALPHA in degrees.</p>')
+sub("<code>GTOP = 0.0026</code>", "<code>GAP = 0.0042</code>")
+sub("Reset to paper values", "Reset to spec values")
+cut("<h2>How I read the paper</h2>", "</ul>", """<h2>How I read the spec</h2>
+  <ul class="chk">
+   <li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 4.7 µm → LN slab 275 nm (top at x = 0) → LN rib 275 nm, 1.4 µm top, 60° walls, centred in each gap (y = ±9.6 µm) → SiO₂ cladding 3.6 µm over the whole chip.</li>
+   <li><b>Electrodes:</b> gold, x = 0 … 2 µm, buried in the cladding. Signal 15 µm, gaps 4.2 µm, grounds 32 µm (2 rim + 18 window + 12 back), ends at y = ±43.7 µm.</li>
+   <li><b>Cap:</b> SiO₂, 2.0 × 1.4 µm, over each rib. It is the same SiO₂ as the cladding, so it changes nothing electrically; kept for when the cap material differs.</li>
+   <li><b>Windows:</b> per 200 µm cell, a 120 × 18 µm window 2 µm behind the gap edge at z = 40 … 160 µm, rim cut over its central 40 µm (z = 80 … 120). One cutter, 19 copies united, mirrored, subtracted from the grounds; the cladding fills the holes.</li>
+   <li><b>Ports:</b> lumped (discrete face port, signal top → PEC bridge 5 µm above), at z = 0 and 4.0 mm, both at the centre of an 80 µm solid stretch: 40 µm of plain line before the first window.</li>
+   <li><b>Solver:</b> TD, 0–130 GHz, GPU on, PEC at x min, open elsewhere, 50 µm air above. No field monitors, no bends.</li>
+  </ul>""")
+
+# ---- parameters: CST-style expressions, evaluated in order -------------------
+cut("const P0 = [", "const KEY=", "const P0 = " + p0 + ";\n")
+sub("const KEY='cstv-yue1';", "const KEY='cstv-mzm4a';")
+sub("""for(const [k,v] of P0) par[k] = saved && saved[k]!=null ? saved[k] : v;""",
+    """for(const [k,v] of P0) par[k] = saved && saved[k]!=null ? String(saved[k]) : v;
+let val = {};
+function evalAll(){val={};for(const [k] of P0){try{val[k]=ev(par[k])}catch(e){val[k]=NaN}}}""")
+cut("function renderParams(){", "function persist()", """function renderParams(){
+ $('params').innerHTML = P0.map(([k,,d])=>`<span title="${esc(d)}">${k}</span><input type="text" id="p_${k}" value="${esc(par[k])}" aria-label="${k}" title="${esc(d)} = ${val[k]} mm">`).join('');
+ for(const [k] of P0) $('p_'+k).addEventListener('change',e=>{par[k]=e.target.value.trim(); persist(); rebuild(); renderParams();});
+}
+""")
+sub("  if(id in par) return '('+par[id]+')';", "  if(id in val) return '('+val[id]+')';")
+
+# ---- replay: zero-thickness sheets, With Solid .Insert, discrete face ports ---
+sub("""    if(!(b[1]>b[0]&&b[3]>b[2]&&b[5]>b[4])) throw new Error('brick '+p.Name[0]+' has zero or negative size');""",
+    """    const nz=[b[1]-b[0],b[3]-b[2],b[5]-b[4]]; if(nz.some(d=>d<0)||nz.filter(d=>d===0).length>1) throw new Error('brick '+p.Name[0]+' has negative size or is not a sheet');""")
+sub("""   else if(blk.obj==='Boundary') bc[meth]=a[0];""",
+    """   else if(blk.obj==='Solid' && meth==='Insert') run(()=>insertS(a[0],a[1]),at);
+   else if(blk.obj==='DiscreteFacePort' && meth==='Create') run(()=>{
+    const P1=p.SetP1.slice(1).map(Number), P2=p.SetP2.slice(1).map(Number);
+    ports.push({n:p.PortNumber[0],wg:false,p1:P1,p2:P2,z:P1[2]}); log.push('discrete port '+p.PortNumber[0]+' at z = '+P1[2]+' mm');
+   },at);
+   else if(blk.obj==='Boundary') bc[meth]=a[0];""")
+sub("""   else if(cmd==='Solid.Insert'){const A=get(a[0]),B=get(a[1]);let bx=A.boxes;for(const b of B.boxes){if(vol(b)<=0)continue;bx=bx.flatMap(x=>boxSub(x,b))}A.boxes=bx;A.holes.add(a[1]);log.push('insert '+a[1]+' into '+a[0]+(B.prisms.length?' (prism holes not drawn)':''))}""",
+    """   else if(cmd==='Solid.Insert') insertS(a[0],a[1]);""")
+sub(""" const run=(f,where)=>""",
+    """ const insertS=(na,nb)=>{const A=get(na),B=get(nb);let bx=A.boxes;for(const b of B.boxes){if(vol(b)<=0)continue;bx=bx.flatMap(x=>boxSub(x,b))}A.boxes=bx;A.holes.add(nb);log.push('insert '+nb+' into '+na+(B.prisms.length?' (prism hole not drawn)':''))};
+ const run=(f,where)=>""")
+
+# ---- state, checks ------------------------------------------------------------
+sub("let M=null; const hidden=new Set(['Vacuum','Quartz']);",
+    "let M=null; const hidden=new Set(['Vacuum','Silicon (lossy)','SIO2']);")
+sub("const YC=()=>par.WS/2+par.W3+par.W2+par.GTOP/2;\n", "")
+sub("const RDY=()=>par.H_ETCH/Math.tan(par.ALPHA*Math.PI/180);\n", "")
+cut("function checks(){", "function table(){", r"""function checks(){
+ const out=[], v=val;
+ if(M.errs.length) for(const e of M.errs) out.push(['w','Replay error — '+e]);
+ else out.push(['g',`History replayed with no errors: ${M.S.size} solids. Each ground has ${Math.round(v.EL_L/v.PITCH)} windows (1 + ${Math.round(v.N_REP)} copies, united).`]);
+ const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'); const bb=real.map(sbb); const ov=[];
+ for(let i=0;i<real.length;i++)for(let j=i+1;j<real.length;j++){
+  if(real[i].holes.has(real[j].name)||real[j].holes.has(real[i].name))continue;
+  if([0,1,2].some(k=>Math.min(bb[i][2*k+1],bb[j][2*k+1])-Math.max(bb[i][2*k],bb[j][2*k])<=0))continue;
+  let w=0;for(const a of pieces(real[i]))for(const b of pieces(real[j])){const d=[0,1,2].map(k=>Math.min(a[2*k+1],b[2*k+1])-Math.max(a[2*k],b[2*k]));if(d.every(x=>x>0))w+=d[0]*d[1]*d[2]}
+  if(w>1e-15)ov.push(short(real[i].name)+' ∩ '+short(real[j].name));
+ }
+ out.push(ov.length?['w','Overlapping solids (CST would ask how to intersect them): '+ov.join('; ')]:['g','No overlaps between solids (touching faces are fine).']);
+ const rh=v.W_WG/2+v.RIB_DY;
+ out.push(rh<v.GAP/2?['g',`Rib foot ${f2(2*rh)} µm wide, ${f2(v.GAP/2-rh)} µm clear of each electrode.`]:['w','Rib foot reaches the electrodes.']);
+ out.push(v.CAP_W/2>=rh&&v.CAP_W<v.GAP?['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm covers the rib and clears the electrodes by ${f2((v.GAP-v.CAP_W)/2)} µm.`]:['w','Cap narrower than the rib foot, or touching the electrodes.']);
+ out.push(v.MTX<v.CLAD_H?['g',`Electrodes buried: ${f2(v.CLAD_H-v.MTX)} µm of SiO₂ above the gold.`]:['w','MTX ≥ CLAD_H: electrodes stick out of the cladding.']);
+ const n=v.EL_L/v.PITCH; if(Math.abs(n-Math.round(n))>1e-9) out.push(['w',`EL_L/PITCH = ${n.toFixed(3)} is not an integer.`]);
+ out.push(Math.abs(2*v.Z_WIN+v.L_WIN-v.PITCH)<1e-12?['g',`Ports at the centre of a solid stretch: ${f2(v.Z_WIN)} µm of plain line before the first window and after the last.`]:['w','Ports not centred on a solid-ground stretch (2·Z_WIN + L_WIN ≠ PITCH).']);
+ if(v.L_OPEN>=v.L_WIN) out.push(['w','Rim opening longer than the window.']);
+ out.push(['g',`Ground: rim ${f2(v.W_RIM)} + window ${f2(v.W_WIN)} + back ${f2(v.W_BACK)} = ${f2(v.WG)} µm; outer edge at y = ±${f2(v.GE+v.WG)} µm inside the ±${f2(v.DEV_W/2)} µm chip.`]);
+ $('checks').innerHTML=out.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
+}
+
+""")
+sub("""  + `<p class="note">Ports: ${M.ports.map(p=>'#'+esc(p.n)+' waveguide at z = '+f2(p.z)+' µm').join(', ')} — red frames.""",
+    """  + `<p class="note">Ports: ${M.ports.map(p=>'#'+esc(p.n)+(p.wg?' waveguide':' discrete')+' at z = '+f2(p.z)+' µm').join(', ')} — red.""")
+
+# ---- 3D ------------------------------------------------------------------------
+cut(" for(const p of M.ports){\n  const c=[[p.X[0]", " scene.add(group); R.render(scene,cam);",
+    """ for(const p of M.ports){
+  const c=p.wg?[[p.X[0],p.Y[0]],[p.X[1],p.Y[0]],[p.X[1],p.Y[1]],[p.X[0],p.Y[1]],[p.X[0],p.Y[0]]].map(([x,y])=>new THREE.Vector3(...toW(x,y,p.z)))
+   :[new THREE.Vector3(...toW(p.p1[0],p.p1[1],p.p1[2])),new THREE.Vector3(...toW(p.p2[0],p.p2[1],p.p2[2]))];
+  group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c),new THREE.LineBasicMaterial({color:0xe00000})));
+ }
+""")
+sub("const w=toW(par.H1,YC(),3*par.LP);c.set(w[0],w[1],w[2]);cam.position.set(c.x+70,c.y+95,c.z+120)",
+    "const w=toW(val.MTX,val.YC,3*val.PITCH);c.set(w[0],w[1],w[2]);cam.position.set(c.x+110,c.y+130,c.z+150)")
+
+# ---- slice -------------------------------------------------------------------------
+sub("return mode==='xs'?[tot[4],tot[5]]:[-(par.SLAB_H+par.BOX_H),par.H1+par.H2]}",
+    "return mode==='xs'?[tot[4],tot[5]]:[-(val.SLAB_H+val.BOX_H),val.CLAD_H]}")
+sub(" const all=[...M.S.values()].filter(s=>!hidden.has(s.mat));",
+    " const all=[...M.S.values()].filter(s=>s.mat!=='Vacuum');")
+sub(" const gap=[par.WS/2-0.002, par.WS/2+2*(par.W3+par.W2)+par.GTOP+0.002];",
+    " const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.W_RIM+0.003]:[val.WS/2-0.002, val.GE+val.WG+0.003];")
+sub("V=win==='all'?[tot[0],tot[1]+0.01]:[-(par.SLAB_H+par.BOX_H)*1.15, par.H1+par.H2+0.0015];",
+    "V=win==='all'?[tot[0],tot[1]+0.01]:[-(val.SLAB_H+val.BOX_H)*1.15, val.CLAD_H+0.0015];")
+sub("U=win==='gap'?[0,2*par.LP]:win==='line'?[0,Math.min(4*par.LP,tot[5])]:[tot[4],tot[5]];",
+    "U=win==='gap'?[0,1.25*val.PITCH]:win==='line'?[0,Math.min(3*val.PITCH,tot[5])]:[tot[4],tot[5]];")
+sub(" if(mode==='xs')for(const p of M.ports)if(Math.abs(p.z-pos)<1e-6)h+=",
+    " if(mode==='xs')for(const p of M.ports)if(p.wg&&Math.abs(p.z-pos)<1e-6)h+=")
+sub("const t=mode==='top'?par.H1+par.H2/2:par.LP/2;", "const t=mode==='top'?val.MTX/2:val.Z_WIN+val.L_WIN/2;")
+
+# ---- rebuild / buttons ---------------------------------------------------------------
+sub(" M=replay($('hist').textContent);", " evalAll(); M=replay($('hist').textContent);")
+sub("renderParams(); init3d(); rebuild();", "evalAll(); renderParams(); init3d(); rebuild();")
+sub("  if(m&&m[1] in par){par[m[1]]=parseFloat(m[2])}", "  if(m&&m[1] in par){par[m[1]]=m[2]}")
+sub("$('reset').addEventListener('click',()=>{for(const [k,v] of P0)par[k]=v;persist();renderParams();rebuild()});",
+    "$('reset').addEventListener('click',()=>{for(const [k,v] of P0)par[k]=v;persist();rebuild();renderParams()});")
+sub(" persist(); renderParams(); rebuild();\n});", " persist(); rebuild(); renderParams();\n});")
+
+# ---- history -----------------------------------------------------------------------
+cut('<script id="hist" type="text/plain">', "</script>",
+    '<script id="hist" type="text/plain">\n' + hist.replace("</", "<\\/") + "\n")
+
+if "par.LP" in src or "par.H1" in src or "YC()" in src or "par.GTOP" in src:
+    raise SystemExit("leftover yue2024 references")
+open(os.path.join(HERE, "mzm4.html"), "w", encoding="utf-8").write(src)
+print("wrote cst_viewer/mzm4.html")

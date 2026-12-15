@@ -1,0 +1,254 @@
+"""
+Design 'mzm4': straight buried GSG line of the folded MZM (L+S run), 4.0 mm = 20 cells.
+
+Axes as in the baseline: x up (stack), y lateral (y = 0 at the signal centre),
+z propagation. Slab top = electrode bottom = x = 0. Electrodes x = 0..MTX, buried in
+a SiO2 cladding x = 0..CLAD_H that covers the whole chip.
+
+Grounds: 2 um front rim + 18 um window + 12 um back strip (WG = 32 um). Per 200 um cell
+a window (no metal) 120 x 18 um sits 2 um behind the gap edge; the rim is opened over
+the central 40 um of the window. Ports sit at the centre of a solid-ground stretch, so
+each port sees Z_WIN = 40 um of uniform line before the first window.
+
+Edit PARAMS below (or use --set NAME=EXPR). Lengths in mm, ALPHA in degrees.
+"""
+import math
+
+import model
+import settings as ST
+from check import bbox, pieces
+from expr import evaluate_all
+from model import brick, mirror_copy_y, add, insert, _f
+
+NAME = "mzm4"
+C = "component1"
+FIXED_SETTINGS = False
+
+PARAMS = {
+    # --- stack (as the baseline) -----------------------------------------------
+    "SI_H":   ("525/1000",   "Si substrate"),
+    "BOX_H":  ("4.7/1000",   "buried SiO2"),
+    "SLAB_H": ("0.275/1000", "LN slab (unetched part)"),
+    "H_ETCH": ("0.275/1000", "rib height above the slab"),
+    "W_WG":   ("1.4/1000",   "rib top width"),
+    "ALPHA":  ("60",         "rib sidewall angle (degrees)"),
+    "RIB_DY": ("H_ETCH/tan(ALPHA*pi/180)", "lateral run of one rib sidewall"),
+    "CLAD_H": ("3.6/1000",   "SiO2 cladding (electrodes buried in it)"),
+    "MTX":    ("2/1000",     "gold thickness"),
+    "CAP_W":  ("2.0/1000",   "SiO2 cap width (centred on the rib)"),
+    "CAP_H":  ("1.4/1000",   "SiO2 cap height (from the slab top)"),
+    # --- GSG line ---------------------------------------------------------------
+    "WS":     ("15/1000",    "signal width"),
+    "GAP":    ("4.2/1000",   "signal-ground gap"),
+    "YC":     ("WS/2+GAP/2", "gap centre = rib centre (y)"),
+    "W_RIM":  ("2/1000",     "ground front rim"),
+    "W_WIN":  ("18/1000",    "window width (y)"),
+    "W_BACK": ("12/1000",    "ground back strip"),
+    "WG":     ("W_RIM+W_WIN+W_BACK", "total ground width"),
+    "GE":     ("WS/2+GAP",   "inner edge of the grounds (y)"),
+    # --- periodic windows (z) ----------------------------------------------------
+    "PITCH":  ("200/1000",   "cell period"),
+    "Z_WIN":  ("40/1000",    "window start in the cell = port to first window"),
+    "L_WIN":  ("120/1000",   "window length"),
+    "L_OPEN": ("40/1000",    "rim opening length (centred on the window)"),
+    "EL_L":   ("4.0",        "line length = 20 cells"),
+    "N_REP":  ("EL_L/PITCH-1", "copies of the first window (cells = N_REP+1)"),
+    # --- chip / simulation box ---------------------------------------------------
+    "DEV_L":  ("EL_L",       "chip length (dielectrics)"),
+    "DEV_W":  ("0.4",        "chip width (y)"),
+    "L_OFF":  ("40/1000",    "Si beyond each port (z), as in the baseline"),
+    # --- lumped-port feed (as in the baseline) -----------------------------------
+    "PORT_H": ("5/1000",     "port height: signal top -> PEC bridge"),
+    "BR_H":   ("15/1000",    "PEC bridge top above the metal"),
+    "AIR_X":  ("0.05",       "air above the chip (background space)"),
+}
+
+SIM = {
+    "F_MIN": 0.0,            # GHz
+    "F_MAX": 130.0,          # GHz
+    "TOUCHSTONE_SAMPLES": 1001,
+    "XMIN_BOUNDARY": "electric",
+}
+
+
+def extrude_rib(name):
+    """LN rib centred at y = YC, trapezoid in (x, y), extruded along +z over 0..DEV_L."""
+    pts = [("0", "YC-W_WG/2-RIB_DY"), ("0", "YC+W_WG/2+RIB_DY"),
+           ("H_ETCH", "YC+W_WG/2"), ("H_ETCH", "YC-W_WG/2"), ("0", "YC-W_WG/2-RIB_DY")]
+    body = "\n".join([f'     .Point "{pts[0][0]}", "{pts[0][1]}"'] +
+                     [f'     .LineTo "{u}", "{v}"' for u, v in pts[1:]])
+    return (f"define extrude: {C}:{name}", f'''With Extrude
+     .Reset
+     .Name "{name}"
+     .Component "{C}"
+     .Material "LN"
+     .Mode "Pointlist"
+     .Height "DEV_L"
+     .Twist "0.0"
+     .Taper "0.0"
+     .Origin "0.0", "0.0", "0.0"
+     .Uvector "1.0", "0.0", "0.0"
+     .Vvector "0.0", "1.0", "0.0"
+{body}
+     .Create
+End With''')
+
+
+def repeat_united(solid):
+    """N_REP copies along z every PITCH, united with the original (one cutter)."""
+    return (f"transform: translate {C}:{solid}", f'''With Transform
+     .Reset
+     .Name "{C}:{solid}"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With''')
+
+
+def mesh_steps(v, prof):
+    """Cells of the gap refinement boxes: y cell = GAP/n_gap, x cell also <= thinnest layer/n_layer."""
+    hy = v["GAP"] / prof["n_gap"]
+    hx = min(hy, min(v["SLAB_H"], v["H_ETCH"]) / prof["n_layer"])
+    nx = max(2, math.ceil((v["SLAB_H"] + v["MTX"]) / hx - 1e-9))
+    return [int(nx), int(prof["n_gap"]), 1]
+
+
+def build_history(params, sim, profile="normal"):
+    v = evaluate_all(params)
+    prof = ST.profile(profile)
+    zr = ("0", "EL_L")
+    zd = ("0", "DEV_L")
+    yw = ("-DEV_W/2", "DEV_W/2")
+    mt = ("0", "MTX")
+    H = [model.UNITS, ("new component: component1", f'Component.New "{C}"'),
+         model.MAT_SILICON, model.MAT_SIO2, model.MAT_LN, model.MAT_GOLD]
+    # layer stack
+    H += [
+        brick("SI", "Silicon (lossy)", ("-SI_H-BOX_H-SLAB_H", "-BOX_H-SLAB_H"), yw, ("-L_OFF", "DEV_L+L_OFF")),
+        brick("SIO2 BOX", "SIO2", ("-BOX_H-SLAB_H", "-SLAB_H"), yw, zd),
+        brick("SLAB", "LN", ("-SLAB_H", "0"), yw, zd),
+        brick("SIO2 CLAD", "SIO2", ("0", "CLAD_H"), yw, zd),
+        extrude_rib("RIB"), mirror_copy_y("RIB"),                                  # -> RIB_1
+        brick("SIO2 CAP", "SIO2", ("0", "CAP_H"), ("YC-CAP_W/2", "YC+CAP_W/2"), zd),
+        mirror_copy_y("SIO2 CAP"),                                                 # -> SIO2 CAP_1
+        insert("SIO2 CAP", "RIB"), insert("SIO2 CAP_1", "RIB_1"),
+    ]
+    # GSG electrodes
+    H += [
+        brick("EL WS", "Gold", mt, ("-WS/2", "WS/2"), zr),
+        brick("EL WG", "Gold", mt, ("GE", "GE+WG"), zr),
+        mirror_copy_y("EL WG"),                                                    # -> EL WG_1
+    ]
+    # window + rim opening of the first cell (+y ground), repeated, mirrored, cut out
+    H += [
+        brick("WIN", "Vacuum", mt, ("GE+W_RIM", "GE+W_RIM+W_WIN"), ("Z_WIN", "Z_WIN+L_WIN")),
+        brick("OPEN", "Vacuum", mt, ("GE", "GE+W_RIM"),
+              ("Z_WIN+L_WIN/2-L_OPEN/2", "Z_WIN+L_WIN/2+L_OPEN/2")),
+        add("WIN", "OPEN"),
+        repeat_united("WIN"),
+        mirror_copy_y("WIN"),                                                      # -> WIN_1
+        insert("EL WG", "WIN"), insert("EL WG_1", "WIN_1"),
+    ]
+    # bury everything in the cladding (windows become oxide)
+    for s in ["RIB", "RIB_1", "SIO2 CAP", "SIO2 CAP_1", "EL WS", "EL WG", "EL WG_1"]:
+        H.append(insert("SIO2 CLAD", s))
+    # lumped-port feed, as in the baseline: PEC bridge joins the grounds PORT_H above the
+    # signal; a discrete face port fills the slot signal top -> bridge (CPW mode only)
+    H += [
+        brick("PEC BRIDGE LAT", "PEC", ("MTX", "MTX+BR_H"), ("GE", "GE+WG"), ("0", "0")),
+        mirror_copy_y("PEC BRIDGE LAT"),                                           # -> PEC BRIDGE LAT_1
+        brick("PEC BRIDGE CENTRAL", "PEC", ("MTX+PORT_H", "MTX+BR_H"), ("-GE", "GE"), ("0", "0")),
+        add("PEC BRIDGE CENTRAL", "PEC BRIDGE LAT"),
+        add("PEC BRIDGE CENTRAL", "PEC BRIDGE LAT_1"),
+        model.translate("PEC BRIDGE CENTRAL", ("0", "0", "EL_L"), copy=True),     # -> PEC BRIDGE CENTRAL_1
+        ("define frequency range", f'Solver.FrequencyRange "{_f(sim["F_MIN"])}", "{_f(sim["F_MAX"])}"'),
+        brick("PORT RECT", "Vacuum", ("MTX", "MTX+PORT_H"), ("-WS/2", "WS/2"), ("0", "0")),
+        model.translate("PORT RECT", ("0", "0", "EL_L"), copy=True),              # -> PORT RECT_1
+        ST.boundaries(sim.get("XMIN_BOUNDARY", "electric")),
+        model.clear_picks(),
+        ST.mesh_global(prof),
+        ST.background(v["AIR_X"]),
+    ]
+    # gap refinement boxes (vacuum, excluded from the simulation)
+    H += [
+        brick("MESH GAP", "Vacuum", ("-SLAB_H", "MTX"), ("YC-GAP/2", "YC+GAP/2"), zr),
+        mirror_copy_y("MESH GAP"),                                                 # -> MESH GAP_1
+        ("create group: meshgroup1", 'Group.Add "meshgroup1", "mesh"'),
+        ST.local_mesh("meshgroup1", mesh_steps(v, prof)),
+        ('add items to group: "meshgroup1"',
+         f'Group.AddItem "solid${C}:MESH GAP", "meshgroup1"\nGroup.AddItem "solid${C}:MESH GAP_1", "meshgroup1"'),
+        ('add items to group: "Excluded from Simulation"',
+         f'Group.AddItem "solid${C}:MESH GAP", "Excluded from Simulation"\n'
+         f'Group.AddItem "solid${C}:MESH GAP_1", "Excluded from Simulation"'),
+    ]
+    xa, xb = v["MTX"], v["MTX"] + v["PORT_H"]
+    H += model.discrete_face_port(1, "PORT RECT", (xa, 0.0, 0.0), (xb, 0.0, 0.0))
+    H += model.discrete_face_port(2, "PORT RECT_1", (xa, 0.0, v["EL_L"]), (xb, 0.0, v["EL_L"]))
+    H += [ST.solver_td(prof), model.SOLVER_ACCEL, ("change solver type", 'ChangeSolverType "HF Time Domain"')]
+    return H
+
+
+def expected_solids(params):
+    s = ["SI", "SIO2 BOX", "SLAB", "SIO2 CLAD", "RIB", "RIB_1", "SIO2 CAP", "SIO2 CAP_1",
+         "EL WS", "EL WG", "EL WG_1", "WIN", "WIN_1", "MESH GAP", "MESH GAP_1",
+         "PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1"]
+    return [f"{C}:{x}" for x in s]
+
+
+def critical_gaps(v):
+    yc = v["YC"]
+    return [("signal-ground gap", 1, yc - v["GAP"] / 2, yc + v["GAP"] / 2),
+            ("ground front rim W_RIM", 1, v["GE"], v["GE"] + v["W_RIM"]),
+            ("LN slab SLAB_H", 0, -v["SLAB_H"], 0.0),
+            ("LN rib H_ETCH", 0, 0.0, v["H_ETCH"]),
+            ("metal MTX", 0, 0.0, v["MTX"])]
+
+
+def line_footprint(v):
+    return v["WS"] + 2 * v["GAP"]
+
+
+def design_checks(v, R):
+    p = []
+    for port in R.ports:
+        rect = f"{C}:PORT RECT" + ("" if port["n"] == "1" else "_1")
+        if port.get("wg") or rect not in R.S:
+            p.append(f"port {port['n']}: no lumped port on {rect}")
+            continue
+        b = bbox(pieces(R.S[rect]))
+        e = [b[0], (b[2] + b[3]) / 2, b[4], b[1], (b[2] + b[3]) / 2, b[4]]
+        if max(abs(x - y) for x, y in zip(e, port["p1"] + port["p2"])) > 1e-9:
+            p.append(f"port {port['n']}: points not on the PORT RECT edges")
+    if len(R.ports) != 2:
+        p.append(f"design: {len(R.ports)} ports defined, expected 2")
+    rib_half = v["W_WG"] / 2 + v["RIB_DY"]
+    if rib_half >= v["GAP"] / 2:
+        p.append("design: rib foot reaches the electrodes")
+    if v["CAP_W"] / 2 < rib_half:
+        p.append(f"design: cap ({v['CAP_W']*1e3:.2f} um) narrower than the rib foot ({2*rib_half*1e3:.2f} um)")
+    if v["CAP_W"] >= v["GAP"]:
+        p.append("design: CAP_W >= GAP (cap touches the electrodes)")
+    if v["MTX"] >= v["CLAD_H"] or v["CAP_H"] >= v["CLAD_H"]:
+        p.append("design: metal or cap not buried (MTX or CAP_H >= CLAD_H)")
+    if v["PORT_H"] <= v["CLAD_H"] - v["MTX"]:
+        p.append("design: PEC bridge inside the cladding (PORT_H <= CLAD_H - MTX)")
+    n = v["EL_L"] / v["PITCH"]
+    if abs(n - round(n)) > 1e-9:
+        p.append(f"design: EL_L/PITCH = {n:.4f} is not an integer")
+    if v["Z_WIN"] + v["L_WIN"] >= v["PITCH"]:
+        p.append("design: window reaches the next cell")
+    if v["L_OPEN"] >= v["L_WIN"]:
+        p.append("design: rim opening longer than the window")
+    if abs(2 * v["Z_WIN"] + v["L_WIN"] - v["PITCH"]) > 1e-12:
+        p.append("design: ports not at the centre of a solid-ground stretch (2*Z_WIN + L_WIN != PITCH)")
+    if v["GE"] + v["WG"] >= v["DEV_W"] / 2:
+        p.append("design: grounds extend beyond the chip (DEV_W)")
+    return p
