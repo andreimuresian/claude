@@ -1,0 +1,152 @@
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "B", "wg": 1.0, "gbot": 5.0, "gtop": 2.5, "h1": 0.35, "w1": 2.0, "h2": 0.8, "tri": 65596, "neff": 1.8656041754555401, "IL_dBcm": 3.589499657068425e-11, "VpiL_Vcm": 9.956392386792098, "t_s": 83.6}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "B", "wg": 1.0, "gbot": 5.0, "gtop": 1.4, "h1": 0.35, "w1": 2.0, "h2": 0.8, "tri": 64598, "neff": 1.8656044078012268, "IL_dBcm": 6.38273810185356e-13, "VpiL_Vcm": 9.422404691702097, "t_s": 84.1}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "B", "wg": 1.0, "gbot": 5.0, "gtop": 3.6, "h1": 0.35, "w1": 2.0, "h2": 0.8, "tri": 66478, "neff": 1.865625599868751, "IL_dBcm": 3.408193102813633e-11, "VpiL_Vcm": 10.486861174884105, "t_s": 87.1}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "B", "wg": 1.0, "gbot": 5.0, "gtop": 1.4, "h1": 0.6, "w1": 2.0, "h2": 0.8, "tri": 69718, "neff": 1.8719868959533468, "IL_dBcm": 1.0160098340543452e-11, "VpiL_Vcm": 9.650878976153823, "t_s": 100.6}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "B", "wg": 1.0, "gbot": 5.0, "gtop": 2.5, "h1": 0.6, "w1": 2.0, "h2": 0.8, "tri": 70748, "neff": 1.8719868948196456, "IL_dBcm": 4.794297263752229e-12, "VpiL_Vcm": 10.184890499897154, "t_s": 103.8}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "B", "wg": 1.0, "gbot": 5.0, "gtop": 3.6, "h1": 0.6, "w1": 2.0, "h2": 0.8, "tri": 71668, "neff": 1.871988843019583, "IL_dBcm": 2.9729514542743094e-12, "VpiL_Vcm": 10.716187105832223, "t_s": 103.5}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "B", "wg": 1.0, "gbot": 5.0, "gtop": 1.4, "h1": 0.9, "w1": 2.0, "h2": 0.8, "tri": 75906, "neff": 1.8725821039443964, "IL_dBcm": 1.0465187439535017e-12, "VpiL_Vcm": 9.823010588679464, "t_s": 100.3}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "B", "wg": 1.0, "gbot": 5.0, "gtop": 2.5, "h1": 0.9, "w1": 2.0, "h2": 0.8, "tri": 76928, "neff": 1.8725824002060172, "IL_dBcm": 3.645464763762578e-12, "VpiL_Vcm": 10.35413445753435, "t_s": 101.5}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "B", "wg": 1.0, "gbot": 5.0, "gtop": 3.6, "h1": 0.9, "w1": 2.0, "h2": 0.8, "tri": 77870, "neff": 1.8725828317515134, "IL_dBcm": 1.9225607881533605e-11, "VpiL_Vcm": 10.882564535819693, "t_s": 102.3}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "B", "wg": 1.0, "gbot": 5.0, "gtop": 1.4, "h1": 1.2, "w1": 2.0, "h2": 0.8, "tri": 82302, "neff": 1.8726008319852998, "IL_dBcm": 6.794981376108247e-12, "VpiL_Vcm": 9.977871639156431, "t_s": 110.0}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "B", "wg": 1.0, "gbot": 5.0, "gtop": 2.5, "h1": 1.2, "w1": 2.0, "h2": 0.8, "tri": 83392, "neff": 1.8726007641115834, "IL_dBcm": 8.945190194855739e-12, "VpiL_Vcm": 10.506641770782203, "t_s": 111.7}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "B", "wg": 1.0, "gbot": 5.0, "gtop": 3.6, "h1": 1.2, "w1": 2.0, "h2": 0.8, "tri": 84294, "neff": 1.8726011096196649, "IL_dBcm": 1.5083610107958186e-11, "VpiL_Vcm": 11.032435001251498, "t_s": 113.1}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.742, "gtop": 1.677, "h1": 0.68, "w1": 1.164, "h2": 0.8, "tri": 55758, "neff": 1.8722996844845226, "IL_dBcm": 0.3326396841037242, "VpiL_Vcm": 1.7167364540354477, "t_s": 70.4}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 3.568, "gtop": 1.502, "h1": 0.818, "w1": 0.655, "h2": 0.8, "tri": 54936, "neff": 1.8722868498117249, "IL_dBcm": 114.75349941945233, "VpiL_Vcm": 1.5307973615987982, "t_s": 67.7}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.704, "gtop": 1.66, "h1": 0.87, "w1": 2.235, "h2": 0.8, "tri": 60110, "neff": 1.8725444274965934, "IL_dBcm": 0.23417807370132482, "VpiL_Vcm": 1.8302705859858615, "t_s": 72.7}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.434, "gtop": 2.525, "h1": 0.503, "w1": 0.826, "h2": 0.8, "tri": 54584, "neff": 1.871009290220555, "IL_dBcm": 0.09518456523837092, "VpiL_Vcm": 1.9871178872270263, "t_s": 62.8}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 6.485, "gtop": 2.645, "h1": 1.13, "w1": 0.808, "h2": 0.8, "tri": 65416, "neff": 1.8725958435790286, "IL_dBcm": 0.0023900309184272527, "VpiL_Vcm": 2.535521547146489, "t_s": 80.4}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.056, "gtop": 2.28, "h1": 0.972, "w1": 2.84, "h2": 0.8, "tri": 61820, "neff": 1.8725830355925406, "IL_dBcm": 1.518604225837591, "VpiL_Vcm": 1.8259855399344649, "t_s": 71.8}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.158, "gtop": 2.338, "h1": 0.436, "w1": 2.427, "h2": 0.8, "tri": 54518, "neff": 1.8695716350100378, "IL_dBcm": 3.403837145856608, "VpiL_Vcm": 1.705760097727259, "t_s": 63.8}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 6.352, "gtop": 1.539, "h1": 0.715, "w1": 0.896, "h2": 0.8, "tri": 57702, "neff": 1.8723840826225433, "IL_dBcm": 0.2965135635534481, "VpiL_Vcm": 1.8448561453928898, "t_s": 69.4}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.908, "gtop": 2.748, "h1": 0.833, "w1": 2.966, "h2": 0.8, "tri": 63322, "neff": 1.872539317636634, "IL_dBcm": 0.009892983615149781, "VpiL_Vcm": 2.314336320007189, "t_s": 74.6}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.295, "gtop": 2.447, "h1": 0.517, "w1": 2.06, "h2": 0.8, "tri": 55734, "neff": 1.8712050964347329, "IL_dBcm": 0.45690889512531774, "VpiL_Vcm": 1.7996654426120307, "t_s": 71.9}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.579, "gtop": 3.33, "h1": 0.913, "w1": 2.278, "h2": 0.8, "tri": 63856, "neff": 1.8725560907108119, "IL_dBcm": 0.01935068544143468, "VpiL_Vcm": 2.4533536846593456, "t_s": 83.3}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.617, "gtop": 2.482, "h1": 0.888, "w1": 2.559, "h2": 0.8, "tri": 62530, "neff": 1.872564302383474, "IL_dBcm": 0.18478507860395177, "VpiL_Vcm": 2.21517810362186, "t_s": 81.7}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.181, "gtop": 1.819, "h1": 0.354, "w1": 2.933, "h2": 0.8, "tri": 54692, "neff": 1.8657784758447966, "IL_dBcm": 1.906097123361735, "VpiL_Vcm": 1.531955660893275, "t_s": 68.6}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.21, "gtop": 2.539, "h1": 0.75, "w1": 1.107, "h2": 0.8, "tri": 56670, "neff": 1.872468506443034, "IL_dBcm": 0.32536586583844945, "VpiL_Vcm": 1.87191379830923, "t_s": 70.6}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.366, "gtop": 2.129, "h1": 0.733, "w1": 2.772, "h2": 0.8, "tri": 60082, "neff": 1.8724257856785451, "IL_dBcm": 0.09863636352583141, "VpiL_Vcm": 1.9785253919161743, "t_s": 78.5}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.268, "gtop": 2.431, "h1": 0.7, "w1": 1.211, "h2": 0.8, "tri": 57624, "neff": 1.8723775575702626, "IL_dBcm": 0.04044237893176764, "VpiL_Vcm": 2.0467409157497665, "t_s": 72.8}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.805, "gtop": 1.94, "h1": 0.414, "w1": 1.364, "h2": 0.8, "tri": 54364, "neff": 1.8688039207918339, "IL_dBcm": 0.8195859020313384, "VpiL_Vcm": 1.6750007356513041, "t_s": 68.6}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.009, "gtop": 2.845, "h1": 0.428, "w1": 1.482, "h2": 0.8, "tri": 54204, "neff": 1.8693094701728004, "IL_dBcm": 0.2733111854472466, "VpiL_Vcm": 2.0210851029510524, "t_s": 65.5}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 3.833, "gtop": 3.414, "h1": 0.462, "w1": 2.174, "h2": 0.8, "tri": 55322, "neff": 1.8702194181598255, "IL_dBcm": 1.6252328416366035, "VpiL_Vcm": 1.8706598993514245, "t_s": 63.9}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 3.75, "gtop": 2.812, "h1": 0.565, "w1": 0.604, "h2": 0.8, "tri": 53584, "neff": 1.8718590334603105, "IL_dBcm": 39.56645325872677, "VpiL_Vcm": 1.761226676791802, "t_s": 64.8}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.86, "gtop": 2.938, "h1": 0.977, "w1": 2.017, "h2": 0.8, "tri": 63990, "neff": 1.8725761568765664, "IL_dBcm": 0.006175402247661321, "VpiL_Vcm": 2.4300054585048176, "t_s": 81.4}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 6.367, "gtop": 2.223, "h1": 0.937, "w1": 1.006, "h2": 0.8, "tri": 62208, "neff": 1.8725827339771506, "IL_dBcm": 0.008333512445459552, "VpiL_Vcm": 2.271913111533419, "t_s": 82.5}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.404, "gtop": 3.073, "h1": 0.66, "w1": 2.618, "h2": 0.8, "tri": 59804, "neff": 1.8722564213604131, "IL_dBcm": 0.18905457916296622, "VpiL_Vcm": 2.2635011240834553, "t_s": 78.4}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 3.669, "gtop": 2.637, "h1": 0.453, "w1": 1.559, "h2": 0.8, "tri": 53212, "neff": 1.8700713157281446, "IL_dBcm": 39.10198010638537, "VpiL_Vcm": 1.679991021898911, "t_s": 65.3}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.901, "gtop": 1.859, "h1": 1.075, "w1": 1.248, "h2": 0.8, "tri": 61858, "neff": 1.8725965287541615, "IL_dBcm": 0.061902802535263125, "VpiL_Vcm": 2.021419045075595, "t_s": 82.7}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.478, "gtop": 2.591, "h1": 0.927, "w1": 1.418, "h2": 0.8, "tri": 61504, "neff": 1.8725872547455975, "IL_dBcm": 0.03299605798136916, "VpiL_Vcm": 2.240968594910561, "t_s": 81.9}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 6.235, "gtop": 3.138, "h1": 1.162, "w1": 1.026, "h2": 0.8, "tri": 65922, "neff": 1.8725869490145002, "IL_dBcm": 0.0013929949606013093, "VpiL_Vcm": 2.6343223164927, "t_s": 91.2}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 6.031, "gtop": 1.529, "h1": 0.479, "w1": 1.61, "h2": 0.8, "tri": 55486, "neff": 1.8705425503498505, "IL_dBcm": 2.017043525167218, "VpiL_Vcm": 1.5581523211427573, "t_s": 74.2}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.972, "gtop": 2.886, "h1": 0.606, "w1": 2.695, "h2": 0.8, "tri": 59640, "neff": 1.8720173298389802, "IL_dBcm": 0.0275234300536363, "VpiL_Vcm": 2.2505175786528655, "t_s": 75.6}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 3.529, "gtop": 1.764, "h1": 1.045, "w1": 2.645, "h2": 0.8, "tri": 60770, "neff": 1.872489076582529, "IL_dBcm": 25.72311944133466, "VpiL_Vcm": 1.5964600994862495, "t_s": 78.1}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.973, "gtop": 2.231, "h1": 0.792, "w1": 1.449, "h2": 0.8, "tri": 58436, "neff": 1.8725045479045563, "IL_dBcm": 0.18894067542066784, "VpiL_Vcm": 1.9840248546178003, "t_s": 72.0}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.463, "gtop": 2.178, "h1": 0.999, "w1": 1.755, "h2": 0.8, "tri": 61066, "neff": 1.8725894465736133, "IL_dBcm": 0.9028951709325354, "VpiL_Vcm": 1.939345608098317, "t_s": 75.7}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.799, "gtop": 2.042, "h1": 0.771, "w1": 2.491, "h2": 0.8, "tri": 59534, "neff": 1.8724932221112636, "IL_dBcm": 1.1514608898506682, "VpiL_Vcm": 1.8882065566159827, "t_s": 70.9}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 6.173, "gtop": 3.539, "h1": 1.004, "w1": 2.072, "h2": 0.8, "tri": 65506, "neff": 1.8726003436888092, "IL_dBcm": 0.0023246655990754035, "VpiL_Vcm": 2.6691900530170014, "t_s": 81.3}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 3.965, "gtop": 1.727, "h1": 0.746, "w1": 1.083, "h2": 0.8, "tri": 55812, "neff": 1.872451043142078, "IL_dBcm": 0.759236634592713, "VpiL_Vcm": 1.6281757949327111, "t_s": 67.0}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 6.285, "gtop": 2.297, "h1": 1.018, "w1": 0.731, "h2": 0.8, "tri": 63032, "neff": 1.8725803862326256, "IL_dBcm": 0.01163590199927059, "VpiL_Vcm": 2.341076223252686, "t_s": 77.0}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.367, "gtop": 1.407, "h1": 0.691, "w1": 2.371, "h2": 0.8, "tri": 57074, "neff": 1.872323719370173, "IL_dBcm": 1.5338066292116679, "VpiL_Vcm": 1.5922543529813082, "t_s": 69.1}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 3.71, "gtop": 3.389, "h1": 0.629, "w1": 1.86, "h2": 0.8, "tri": 56278, "neff": 1.8721016428858128, "IL_dBcm": 3.3335419765944327, "VpiL_Vcm": 1.8124549616875683, "t_s": 65.8}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.611, "gtop": 1.783, "h1": 0.494, "w1": 2.11, "h2": 0.8, "tri": 54790, "neff": 1.870854081446545, "IL_dBcm": 0.915311028567976, "VpiL_Vcm": 1.5993185680751913, "t_s": 64.1}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.851, "gtop": 3.518, "h1": 1.184, "w1": 1.881, "h2": 0.8, "tri": 65376, "neff": 1.87258787242619, "IL_dBcm": 0.1322108444915235, "VpiL_Vcm": 2.309996319988563, "t_s": 81.0}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.732, "gtop": 3.566, "h1": 0.528, "w1": 1.699, "h2": 0.8, "tri": 57534, "neff": 1.8713774046971585, "IL_dBcm": 0.04858810933287772, "VpiL_Vcm": 2.4455276006290125, "t_s": 69.0}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 3.897, "gtop": 3.246, "h1": 0.557, "w1": 2.852, "h2": 0.8, "tri": 57230, "neff": 1.8716371361832758, "IL_dBcm": 2.1544536348651766, "VpiL_Vcm": 1.875395626883127, "t_s": 67.2}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.662, "gtop": 2.775, "h1": 0.366, "w1": 1.674, "h2": 0.8, "tri": 53280, "neff": 1.866544400326363, "IL_dBcm": 1.1003550127300843, "VpiL_Vcm": 1.912801660386581, "t_s": 65.3}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.923, "gtop": 2.728, "h1": 1.102, "w1": 2.344, "h2": 0.8, "tri": 64502, "neff": 1.8725978296799597, "IL_dBcm": 0.17628583847931542, "VpiL_Vcm": 2.197685731368285, "t_s": 81.8}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.234, "gtop": 3.446, "h1": 0.895, "w1": 1.527, "h2": 0.8, "tri": 61406, "neff": 1.8725695709227275, "IL_dBcm": 0.26535042870876946, "VpiL_Vcm": 2.3887182634712545, "t_s": 80.7}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.762, "gtop": 3.172, "h1": 1.038, "w1": 1.766, "h2": 0.8, "tri": 64336, "neff": 1.8725975758156983, "IL_dBcm": 0.02205632264259738, "VpiL_Vcm": 2.4931865259958124, "t_s": 83.3}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.155, "gtop": 1.63, "h1": 0.536, "w1": 1.94, "h2": 0.8, "tri": 54408, "neff": 1.8714194767721375, "IL_dBcm": 1.5743379299873548, "VpiL_Vcm": 1.5180878233504436, "t_s": 63.2}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.663, "gtop": 1.585, "h1": 0.578, "w1": 2.526, "h2": 0.8, "tri": 57452, "neff": 1.8717977617015902, "IL_dBcm": 0.9019091371896552, "VpiL_Vcm": 1.6768252573648703, "t_s": 69.7}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.561, "gtop": 3.024, "h1": 0.961, "w1": 0.958, "h2": 0.8, "tri": 60354, "neff": 1.872579277224307, "IL_dBcm": 0.16319253216181276, "VpiL_Vcm": 2.1118836111384662, "t_s": 76.4}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.123, "gtop": 2.105, "h1": 1.145, "w1": 2.317, "h2": 0.8, "tri": 64856, "neff": 1.872608151116491, "IL_dBcm": 0.08370314049849154, "VpiL_Vcm": 2.1487041530920017, "t_s": 79.8}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.505, "gtop": 3.484, "h1": 0.844, "w1": 2.902, "h2": 0.8, "tri": 61986, "neff": 1.8725383627735672, "IL_dBcm": 0.35540514073377616, "VpiL_Vcm": 2.150979336434682, "t_s": 75.2}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.053, "gtop": 1.89, "h1": 0.382, "w1": 1.152, "h2": 0.8, "tri": 52686, "neff": 1.8674070316169535, "IL_dBcm": 1.2300276696082293, "VpiL_Vcm": 1.5862570578889512, "t_s": 66.8}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 3.979, "gtop": 1.46, "h1": 1.093, "w1": 2.701, "h2": 0.8, "tri": 62186, "neff": 1.8725603693978625, "IL_dBcm": 4.435214520046163, "VpiL_Vcm": 1.723801414301382, "t_s": 76.6}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 6.006, "gtop": 2.061, "h1": 1.06, "w1": 0.765, "h2": 0.8, "tri": 63150, "neff": 1.8725975547399618, "IL_dBcm": 0.01564667492839994, "VpiL_Vcm": 2.2653173606881367, "t_s": 83.3}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.327, "gtop": 3.112, "h1": 1.191, "w1": 2.791, "h2": 0.8, "tri": 67666, "neff": 1.87260121032063, "IL_dBcm": 0.056025284780807476, "VpiL_Vcm": 2.406749183809616, "t_s": 85.9}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.43, "gtop": 2.364, "h1": 0.786, "w1": 2.456, "h2": 0.8, "tri": 59226, "neff": 1.8724871288767346, "IL_dBcm": 2.154061230283864, "VpiL_Vcm": 1.8998228206694465, "t_s": 75.3}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.337, "gtop": 2.682, "h1": 0.599, "w1": 1.345, "h2": 0.8, "tri": 55342, "neff": 1.8719651873694227, "IL_dBcm": 0.4131322598726224, "VpiL_Vcm": 1.902736981953627, "t_s": 66.8}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 6.17, "gtop": 3.01, "h1": 0.653, "w1": 2.192, "h2": 0.8, "tri": 59984, "neff": 1.872236816877397, "IL_dBcm": 0.007969816832699487, "VpiL_Vcm": 2.348176436274078, "t_s": 77.2}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 6.104, "gtop": 3.189, "h1": 0.802, "w1": 1.958, "h2": 0.8, "tri": 62044, "neff": 1.8725088501045806, "IL_dBcm": 0.00422004897593466, "VpiL_Vcm": 2.4767092062217158, "t_s": 80.2}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 5.531, "gtop": 2.952, "h1": 1.108, "w1": 1.837, "h2": 0.8, "tri": 65042, "neff": 1.8726040813978317, "IL_dBcm": 0.02531424953378346, "VpiL_Vcm": 2.4084233325829256, "t_s": 82.2}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 4.104, "gtop": 3.313, "h1": 0.628, "w1": 1.29, "h2": 0.8, "tri": 56138, "neff": 1.8721446326601703, "IL_dBcm": 0.5754528226597481, "VpiL_Vcm": 1.9676860054812328, "t_s": 67.6}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 3.816, "gtop": 2.01, "h1": 1.156, "w1": 0.709, "h2": 0.8, "tri": 60354, "neff": 1.8725156150499813, "IL_dBcm": 12.701433239606345, "VpiL_Vcm": 1.7501994057166343, "t_s": 78.7}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 6.418, "gtop": 1.962, "h1": 0.86, "w1": 0.936, "h2": 0.8, "tri": 60706, "neff": 1.8725553841846896, "IL_dBcm": 0.029334256945221387, "VpiL_Vcm": 2.1328946904811152, "t_s": 83.9}
+             ELECTRO-OPTIC SIMULATION RESULTS
+RESULT {"sec": "A", "wg": 1.0, "gbot": 3.62, "gtop": 3.267, "h1": 0.401, "w1": 1.636, "h2": 0.8, "tri": 53302, "neff": 1.8682158860262252, "IL_dBcm": 38.90209016867468, "VpiL_Vcm": 1.7659177227502887, "t_s": 68.2}
