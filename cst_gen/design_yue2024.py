@@ -45,10 +45,15 @@ PARAMS = {
     "GTOP":   ("2.6/1000",   "gap between heads"),
     "GBOT":   ("4.5/1000",   "gap between bottom strips"),
     "YC":     ("WS/2+W3+W2+GTOP/2", "gap centre (y)"),
+    "GE":     ("WS/2+2*(W3+W2)+GTOP", "inner edge of the grounds (y)"),
     "EL_L":   ("5",          "electrode length (z)"),
     "N_REP":  ("EL_L/LP-1",  "copies per rail (cells = N_REP+1)"),
     # --- chip / simulation box -------------------------------------------------
     "DEV_W":  ("0.4",        "chip width (y)"),
+    "L_OFF":  ("40/1000",    "substrate beyond each port (z), as in your T-rail project"),
+    # --- lumped-port feed (as in your T-rail project) ----------------------------
+    "PORT_H": ("5/1000",     "port height: signal top -> PEC bridge"),
+    "BR_H":   ("15/1000",    "PEC bridge top above the metal"),
     "AIR_X":  ("0.05",       "air above the chip (background space)"),
 }
 
@@ -71,7 +76,8 @@ MAT_QUARTZ = _mat_copy(model.MAT_SIO2, "Quartz", "3.8", '"0.8", "0.8", "0.65"')
 
 
 def extrude_rib(name):
-    """LN rib centred at y = YC, trapezoid in the (x, y) plane, extruded along +z."""
+    """LN rib centred at y = YC, trapezoid in the (x, y) plane, extruded along +z
+    over the whole chip (-L_OFF .. EL_L+L_OFF)."""
     pts = [("0", "YC-W_WG/2-RIB_DY"), ("0", "YC+W_WG/2+RIB_DY"),
            ("H_ETCH", "YC+W_WG/2"), ("H_ETCH", "YC-W_WG/2"), ("0", "YC-W_WG/2-RIB_DY")]
     lines = [f'     .Point "{pts[0][0]}", "{pts[0][1]}"'] + [f'     .LineTo "{u}", "{v}"' for u, v in pts[1:]]
@@ -82,10 +88,10 @@ def extrude_rib(name):
      .Component "{C}"
      .Material "LN"
      .Mode "Pointlist"
-     .Height "EL_L"
+     .Height "EL_L+2*L_OFF"
      .Twist "0.0"
      .Taper "0.0"
-     .Origin "0.0", "0.0", "0.0"
+     .Origin "0.0", "0.0", "-L_OFF"
      .Uvector "1.0", "0.0", "0.0"
      .Vvector "0.0", "1.0", "0.0"
 {body}
@@ -125,7 +131,8 @@ def mesh_steps(v, prof):
 def build_history(params, sim, profile="normal"):
     v = evaluate_all(params)
     prof = ST.profile(profile)
-    zr = ("0", "EL_L")
+    zr = ("0", "EL_L")                     # electrodes
+    zc = ("-L_OFF", "EL_L+L_OFF")          # chip (dielectrics)
     yw = ("-DEV_W/2", "DEV_W/2")
     cz2 = ("LP/2-L2/2", "LP/2+L2/2")
     top = ("H1", "H1+H2")
@@ -133,16 +140,16 @@ def build_history(params, sim, profile="normal"):
          MAT_QUARTZ, model.MAT_SIO2, model.MAT_LN, model.MAT_GOLD]
     # layer stack
     H += [
-        brick("QUARTZ", "Quartz", ("-SUB_H-BOX_H-SLAB_H", "-BOX_H-SLAB_H"), yw, zr),
-        brick("BOX", "SIO2", ("-BOX_H-SLAB_H", "-SLAB_H"), yw, zr),
-        brick("SLAB", "LN", ("-SLAB_H", "0"), yw, zr),
-        brick("CLAD", "SIO2", ("0", "H1"), yw, zr),
+        brick("QUARTZ", "Quartz", ("-SUB_H-BOX_H-SLAB_H", "-BOX_H-SLAB_H"), yw, zc),
+        brick("BOX", "SIO2", ("-BOX_H-SLAB_H", "-SLAB_H"), yw, zc),
+        brick("SLAB", "LN", ("-SLAB_H", "0"), yw, zc),
+        brick("CLAD", "SIO2", ("0", "H1"), yw, zc),
         extrude_rib("RIB"), mirror_copy_y("RIB"),                                  # -> RIB_1
     ]
     # top-layer CPW
     H += [
         brick("EL S", "Gold", top, ("-WS/2", "WS/2"), zr),
-        brick("EL G", "Gold", top, ("WS/2+2*(W3+W2)+GTOP", "WS/2+2*(W3+W2)+GTOP+WG"), zr),
+        brick("EL G", "Gold", top, ("GE", "GE+WG"), zr),
         mirror_copy_y("EL G"),                                                     # -> EL G_1
     ]
     # first T-cell, signal side and ground side
@@ -161,15 +168,24 @@ def build_history(params, sim, profile="normal"):
     # cut rib and bottom strips out of the cladding
     for s in ["RIB", "RIB_1", "RAIL S", "RAIL S_1", "RAIL G", "RAIL G_1"]:
         H.append(insert("CLAD", s))
-    # frequency, boundaries, background, ports
-    xbot = "-SUB_H-BOX_H-SLAB_H"
+    # lumped-port feed, as in your T-rail project: a zero-thickness PEC bridge at each end
+    # joins the two grounds PORT_H above the signal; a discrete face port fills the slot
+    # signal top -> bridge, so it drives the symmetric (CPW) quasi-TEM mode only.
+    mt = "H1+H2"
     H += [
+        brick("PEC BRIDGE LAT", "PEC", (mt, f"{mt}+BR_H"), ("GE", "GE+WG"), ("0", "0")),
+        mirror_copy_y("PEC BRIDGE LAT"),                                           # -> PEC BRIDGE LAT_1
+        brick("PEC BRIDGE CENTRAL", "PEC", (f"{mt}+PORT_H", f"{mt}+BR_H"), ("-GE", "GE"), ("0", "0")),
+        add("PEC BRIDGE CENTRAL", "PEC BRIDGE LAT"),
+        add("PEC BRIDGE CENTRAL", "PEC BRIDGE LAT_1"),
+        model.translate("PEC BRIDGE CENTRAL", ("0", "0", "EL_L"), copy=True),     # -> PEC BRIDGE CENTRAL_1
         ("define frequency range", f'Solver.FrequencyRange "{_f(sim["F_MIN"])}", "{_f(sim["F_MAX"])}"'),
+        brick("PORT RECT", "Vacuum", (mt, f"{mt}+PORT_H"), ("-WS/2", "WS/2"), ("0", "0")),
+        model.translate("PORT RECT", ("0", "0", "EL_L"), copy=True),              # -> PORT RECT_1
         ST.boundaries(sim.get("XMIN_BOUNDARY", "electric")),
-        ST.background(v["AIR_X"]),
-        ST.waveguide_port(1, "zmin", (xbot, "H1+H2+AIR_X"), yw, "0"),
-        ST.waveguide_port(2, "zmax", (xbot, "H1+H2+AIR_X"), yw, "EL_L"),
+        model.clear_picks(),
         ST.mesh_global(prof),
+        ST.background(v["AIR_X"]),
     ]
     # gap refinement boxes (vacuum, excluded from the simulation), as in your project
     H += [
@@ -183,13 +199,17 @@ def build_history(params, sim, profile="normal"):
          f'Group.AddItem "solid${C}:MESH GAP", "Excluded from Simulation"\n'
          f'Group.AddItem "solid${C}:MESH GAP_1", "Excluded from Simulation"'),
     ]
+    xa, xb = v["H1"] + v["H2"], v["H1"] + v["H2"] + v["PORT_H"]
+    H += model.discrete_face_port(1, "PORT RECT", (xa, 0.0, 0.0), (xb, 0.0, 0.0))
+    H += model.discrete_face_port(2, "PORT RECT_1", (xa, 0.0, v["EL_L"]), (xb, 0.0, v["EL_L"]))
     H += [ST.solver_td(prof), model.SOLVER_ACCEL, ("change solver type", 'ChangeSolverType "HF Time Domain"')]
     return H
 
 
 def expected_solids(params):
     s = ["QUARTZ", "BOX", "SLAB", "CLAD", "RIB", "RIB_1", "EL S", "EL G", "EL G_1",
-         "RAIL S", "RAIL G", "RAIL S_1", "RAIL G_1", "MESH GAP", "MESH GAP_1"]
+         "RAIL S", "RAIL G", "RAIL S_1", "RAIL G_1", "MESH GAP", "MESH GAP_1",
+         "PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1"]
     return [f"{C}:{x}" for x in s]
 
 
@@ -208,6 +228,17 @@ def line_footprint(v):
 
 def design_checks(v, R):
     p = []
+    for port in R.ports:                       # port points must sit on the PORT RECT edges
+        rect = f"{C}:PORT RECT" + ("" if port["n"] == "1" else "_1")
+        if port.get("wg") or rect not in R.S:
+            p.append(f"port {port['n']}: no lumped port on {rect}")
+            continue
+        b = bbox(pieces(R.S[rect]))
+        e = [b[0], (b[2] + b[3]) / 2, b[4], b[1], (b[2] + b[3]) / 2, b[4]]
+        if max(abs(x - y) for x, y in zip(e, port["p1"] + port["p2"])) > 1e-9:
+            p.append(f"port {port['n']}: points not on the PORT RECT edges")
+    if len(R.ports) != 2:
+        p.append(f"design: {len(R.ports)} ports defined, expected 2")
     rib_half = v["W_WG"] / 2 + v["RIB_DY"]
     if v["GBOT"] / 2 <= rib_half:
         p.append(f"design: bottom strips touch the rib (GBOT/2 = {v['GBOT']/2*1e3:.2f} um <= rib half-base {rib_half*1e3:.2f} um)")

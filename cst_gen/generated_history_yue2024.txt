@@ -331,7 +331,7 @@ With Brick
      .Material "Quartz"
      .Xrange "-SUB_H-BOX_H-SLAB_H", "-BOX_H-SLAB_H"
      .Yrange "-DEV_W/2", "DEV_W/2"
-     .Zrange "0", "EL_L"
+     .Zrange "-L_OFF", "EL_L+L_OFF"
      .Create
 End With
 
@@ -343,7 +343,7 @@ With Brick
      .Material "SIO2"
      .Xrange "-BOX_H-SLAB_H", "-SLAB_H"
      .Yrange "-DEV_W/2", "DEV_W/2"
-     .Zrange "0", "EL_L"
+     .Zrange "-L_OFF", "EL_L+L_OFF"
      .Create
 End With
 
@@ -355,7 +355,7 @@ With Brick
      .Material "LN"
      .Xrange "-SLAB_H", "0"
      .Yrange "-DEV_W/2", "DEV_W/2"
-     .Zrange "0", "EL_L"
+     .Zrange "-L_OFF", "EL_L+L_OFF"
      .Create
 End With
 
@@ -367,7 +367,7 @@ With Brick
      .Material "SIO2"
      .Xrange "0", "H1"
      .Yrange "-DEV_W/2", "DEV_W/2"
-     .Zrange "0", "EL_L"
+     .Zrange "-L_OFF", "EL_L+L_OFF"
      .Create
 End With
 
@@ -378,10 +378,10 @@ With Extrude
      .Component "component1"
      .Material "LN"
      .Mode "Pointlist"
-     .Height "EL_L"
+     .Height "EL_L+2*L_OFF"
      .Twist "0.0"
      .Taper "0.0"
-     .Origin "0.0", "0.0", "0.0"
+     .Origin "0.0", "0.0", "-L_OFF"
      .Uvector "1.0", "0.0", "0.0"
      .Vvector "0.0", "1.0", "0.0"
      .Point "0", "YC-W_WG/2-RIB_DY"
@@ -428,7 +428,7 @@ With Brick
      .Component "component1"
      .Material "Gold"
      .Xrange "H1", "H1+H2"
-     .Yrange "WS/2+2*(W3+W2)+GTOP", "WS/2+2*(W3+W2)+GTOP+WG"
+     .Yrange "GE", "GE+WG"
      .Zrange "0", "EL_L"
      .Create
 End With
@@ -644,8 +644,101 @@ With Solid
      .Version 1
 End With
 
+' ===== define brick: component1:PEC BRIDGE LAT
+With Brick
+     .Reset
+     .Name "PEC BRIDGE LAT"
+     .Component "component1"
+     .Material "PEC"
+     .Xrange "H1+H2", "H1+H2+BR_H"
+     .Yrange "GE", "GE+WG"
+     .Zrange "0", "0"
+     .Create
+End With
+
+' ===== transform: mirror component1:PEC BRIDGE LAT
+With Transform
+     .Reset
+     .Name "component1:PEC BRIDGE LAT"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:PEC BRIDGE CENTRAL
+With Brick
+     .Reset
+     .Name "PEC BRIDGE CENTRAL"
+     .Component "component1"
+     .Material "PEC"
+     .Xrange "H1+H2+PORT_H", "H1+H2+BR_H"
+     .Yrange "-GE", "GE"
+     .Zrange "0", "0"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:PEC BRIDGE CENTRAL, component1:PEC BRIDGE LAT
+Solid.Add "component1:PEC BRIDGE CENTRAL", "component1:PEC BRIDGE LAT"
+
+' ===== boolean add shapes: component1:PEC BRIDGE CENTRAL, component1:PEC BRIDGE LAT_1
+Solid.Add "component1:PEC BRIDGE CENTRAL", "component1:PEC BRIDGE LAT_1"
+
+' ===== transform: translate component1:PEC BRIDGE CENTRAL
+With Transform
+     .Reset
+     .Name "component1:PEC BRIDGE CENTRAL"
+     .Vector "0", "0", "EL_L"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material "" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
 ' ===== define frequency range
 Solver.FrequencyRange "0", "100"
+
+' ===== define brick: component1:PORT RECT
+With Brick
+     .Reset
+     .Name "PORT RECT"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "H1+H2", "H1+H2+PORT_H"
+     .Yrange "-WS/2", "WS/2"
+     .Zrange "0", "0"
+     .Create
+End With
+
+' ===== transform: translate component1:PORT RECT
+With Transform
+     .Reset
+     .Name "component1:PORT RECT"
+     .Vector "0", "0", "EL_L"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material "" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
 
 ' ===== define boundaries
 With Boundary
@@ -661,67 +754,8 @@ With Boundary
      .ApplyInAllDirections "False"
 End With
 
-' ===== define background
-With Background
-     .ResetBackground
-     .XminSpace "0.0"
-     .XmaxSpace "0.05"
-     .YminSpace "0.0"
-     .YmaxSpace "0.0"
-     .ZminSpace "0.0"
-     .ZmaxSpace "0.0"
-     .ApplyInAllDirections "False"
-End With
-
-' ===== define port: 1
-With Port
-     .Reset
-     .PortNumber "1"
-     .Label ""
-     .Folder ""
-     .NumberOfModes "1"
-     .AdjustPolarization "False"
-     .PolarizationAngle "0.0"
-     .ReferencePlaneDistance "0"
-     .TextSize "50"
-     .Coordinates "Free"
-     .Orientation "zmin"
-     .PortOnBound "True"
-     .ClipPickedPortToBound "False"
-     .Xrange "-SUB_H-BOX_H-SLAB_H", "H1+H2+AIR_X"
-     .Yrange "-DEV_W/2", "DEV_W/2"
-     .Zrange "0", "0"
-     .XrangeAdd "0.0", "0.0"
-     .YrangeAdd "0.0", "0.0"
-     .ZrangeAdd "0.0", "0.0"
-     .SingleEnded "False"
-     .Create
-End With
-
-' ===== define port: 2
-With Port
-     .Reset
-     .PortNumber "2"
-     .Label ""
-     .Folder ""
-     .NumberOfModes "1"
-     .AdjustPolarization "False"
-     .PolarizationAngle "0.0"
-     .ReferencePlaneDistance "0"
-     .TextSize "50"
-     .Coordinates "Free"
-     .Orientation "zmax"
-     .PortOnBound "True"
-     .ClipPickedPortToBound "False"
-     .Xrange "-SUB_H-BOX_H-SLAB_H", "H1+H2+AIR_X"
-     .Yrange "-DEV_W/2", "DEV_W/2"
-     .Zrange "EL_L", "EL_L"
-     .XrangeAdd "0.0", "0.0"
-     .YrangeAdd "0.0", "0.0"
-     .ZrangeAdd "0.0", "0.0"
-     .SingleEnded "False"
-     .Create
-End With
+' ===== clear picks
+Pick.ClearAllPicks
 
 ' ===== set mesh properties (Hexahedral FIT)
 With Mesh
@@ -798,6 +832,18 @@ With Mesh
      .PBAVersion "2025053025"
      .SetCADProcessingMethod "MultiThread22", "-1"
      .SetGPUForMatrixCalculationDisabled "False"
+End With
+
+' ===== define background
+With Background
+     .ResetBackground
+     .XminSpace "0.0"
+     .XmaxSpace "0.05"
+     .YminSpace "0.0"
+     .YmaxSpace "0.0"
+     .ZminSpace "0.0"
+     .ZmaxSpace "0.0"
+     .ApplyInAllDirections "False"
 End With
 
 ' ===== define brick: component1:MESH GAP
@@ -891,6 +937,62 @@ Group.AddItem "solid$component1:MESH GAP_1", "meshgroup1"
 ' ===== add items to group: "Excluded from Simulation"
 Group.AddItem "solid$component1:MESH GAP", "Excluded from Simulation"
 Group.AddItem "solid$component1:MESH GAP_1", "Excluded from Simulation"
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT", "3", "3"
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT", "1", "1"
+
+' ===== define discrete face port: 1
+With DiscreteFacePort
+     .Reset
+     .PortNumber "1"
+     .Type "SParameter"
+     .Label ""
+     .Folder ""
+     .Impedance "50.0"
+     .VoltageAmplitude "1.0"
+     .CurrentAmplitude "1.0"
+     .Monitor "True"
+     .CenterEdge "True"
+     .SetP1 "True", "0.0014", "0", "0"
+     .SetP2 "True", "0.0064", "0", "0"
+     .LocalCoordinates "False"
+     .InvertDirection "False"
+     .UseProjection "False"
+     .ReverseProjection "False"
+     .FaceType "Linear"
+     .Create
+End With
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT_1", "3", "3"
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT_1", "1", "1"
+
+' ===== define discrete face port: 2
+With DiscreteFacePort
+     .Reset
+     .PortNumber "2"
+     .Type "SParameter"
+     .Label ""
+     .Folder ""
+     .Impedance "50.0"
+     .VoltageAmplitude "1.0"
+     .CurrentAmplitude "1.0"
+     .Monitor "True"
+     .CenterEdge "True"
+     .SetP1 "True", "0.0014", "0", "5"
+     .SetP2 "True", "0.0064", "0", "5"
+     .LocalCoordinates "False"
+     .InvertDirection "False"
+     .UseProjection "False"
+     .ReverseProjection "False"
+     .FaceType "Linear"
+     .Create
+End With
 
 ' ===== define time domain solver parameters
 Mesh.SetCreator "High Frequency"

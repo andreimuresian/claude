@@ -68,7 +68,7 @@ def report(design, values, R, prof):
     dom = domain_box(R)
     out.append(f"Simulated length: {dom[5] - dom[4]:.3g} mm  (cells and time steps both grow with it: cost ~ length^2)")
     excluded = R.groups.get("Excluded from Simulation", set())
-    metal = bbox([pc for n, s in R.S.items() if n not in excluded and R.mats_type.get(s["mat"]) in ("metal", "PEC")
+    metal = bbox([pc for n, s in R.S.items() if n not in excluded and R.mats_type.get(s["mat"]) == "metal"
                   for pc in pieces(s)])
     foot = design.line_footprint(values)
     out.append(f"Boundaries (line footprint = signal + both gaps = {um(foot)}):")
@@ -79,7 +79,7 @@ def report(design, values, R, prof):
         if bc != "electric" and d < foot:
             note = "   <-- open boundary closer than one footprint"
             warn.append(f"{face} ({bc}) only {um(d)} from the metal (footprint {um(foot)})")
-        out.append(f"  {face:5s} {bc:14s}: {um(d)} from the metal{note}")
+        out.append(f"  {face:5s} {bc:14s}: {um(d)} from the electrodes{note}")
     out.append(f"  Zmin/Zmax {R.boundary.get('Zmin', '?')}/{R.boundary.get('Zmax', '?')} "
                f"(ports: {', '.join(('waveguide ' if p.get('wg') else 'discrete ') + p['n'] for p in R.ports)})")
     return out, warn
