@@ -1,0 +1,2362 @@
+' ===== define units
+With Units
+     .SetUnit "Length", "mm"
+     .SetUnit "Frequency", "GHz"
+     .SetUnit "Time", "ns"
+     .SetUnit "Temperature", "degC"
+End With
+
+' ===== new component: component1
+Component.New "component1"
+
+' ===== define material: Silicon (lossy)
+With Material
+     .Reset
+     .Name "Silicon (lossy)"
+     .Folder ""
+     .FrqType "all"
+     .Type "Normal"
+     .SetMaterialUnit "GHz", "mm"
+     .Epsilon "11.9"
+     .Mu "1.0"
+     .Kappa "2.5e-004"
+     .TanD "0.00"
+     .TanDFreq "0.0"
+     .TanDGiven "False"
+     .TanDModel "ConstTanD"
+     .KappaM "0.0"
+     .TanDM "0.0"
+     .TanDMFreq "0.0"
+     .TanDMGiven "False"
+     .TanDMModel "ConstKappa"
+     .DispModelEps "None"
+     .DispModelMu "None"
+     .DispersiveFittingSchemeEps "General 1st"
+     .DispersiveFittingSchemeMu "General 1st"
+     .UseGeneralDispersionEps "False"
+     .UseGeneralDispersionMu "False"
+     .Rho "2330.0"
+     .ThermalType "Normal"
+     .ThermalConductivity "148"
+     .SpecificHeat "700", "J/K/kg"
+     .SetActiveMaterial "all"
+     .MechanicsType "Isotropic"
+     .YoungsModulus "112"
+     .PoissonsRatio "0.28"
+     .ThermalExpansionRate "5.1"
+     .Colour "0.94", "0.82", "0.76"
+     .Wireframe "False"
+     .Transparency "0"
+     .Create
+End With
+
+' ===== define material: SIO2
+With Material
+     .Reset
+     .Name "SIO2"
+     .Folder ""
+     .Rho "0"
+     .ThermalType "Normal"
+     .ThermalConductivity "0"
+     .SpecificHeat "0", "J/K/kg"
+     .DynamicViscosity "0"
+     .UseEmissivity "True"
+     .Emissivity "0"
+     .MetabolicRate "0.0"
+     .VoxelConvection "0.0"
+     .BloodFlow "0"
+     .MechanicsType "Unused"
+     .SolarRadiationAbsorptionType "Opaque"
+     .Absorptance "0.0"
+     .UseSemiTransparencyCalculator "False"
+     .SolarRadTransmittance "0.0"
+     .SolarRadReflectance "0.0"
+     .SolarRadSpecimenThickness "0.0"
+     .SolarRadRefractiveIndex "1.0"
+     .SolarRadAbsorptionCoefficient "0.0"
+     .IntrinsicCarrierDensityModel "none"
+     .FrqType "all"
+     .Type "Normal"
+     .MaterialUnit "Frequency", "GHz"
+     .MaterialUnit "Geometry", "mm"
+     .MaterialUnit "Time", "ns"
+     .MaterialUnit "Temperature", "degC"
+     .Epsilon "3.9"
+     .Mu "1"
+     .Sigma "0"
+     .TanD "0.0"
+     .TanDFreq "0.0"
+     .TanDGiven "False"
+     .TanDModel "ConstTanD"
+     .SetConstTanDStrategyEps "AutomaticOrder"
+     .ConstTanDModelOrderEps "3"
+     .DjordjevicSarkarUpperFreqEps "0"
+     .SetElParametricConductivity "False"
+     .ReferenceCoordSystem "Global"
+     .CoordSystemType "Cartesian"
+     .SigmaM "0"
+     .TanDM "0.0"
+     .TanDMFreq "0.0"
+     .TanDMGiven "False"
+     .TanDMModel "ConstTanD"
+     .SetConstTanDStrategyMu "AutomaticOrder"
+     .ConstTanDModelOrderMu "3"
+     .DjordjevicSarkarUpperFreqMu "0"
+     .SetMagParametricConductivity "False"
+     .DispModelEps  "None"
+     .DispModelMu "None"
+     .DispersiveFittingSchemeEps "Nth Order"
+     .MaximalOrderNthModelFitEps "10"
+     .ErrorLimitNthModelFitEps "0.1"
+     .UseOnlyDataInSimFreqRangeNthModelEps "False"
+     .DispersiveFittingSchemeMu "Nth Order"
+     .MaximalOrderNthModelFitMu "10"
+     .ErrorLimitNthModelFitMu "0.1"
+     .UseOnlyDataInSimFreqRangeNthModelMu "False"
+     .UseGeneralDispersionEps "False"
+     .UseGeneralDispersionMu "False"
+     .NLAnisotropy "False"
+     .NLAStackingFactor "1"
+     .NLADirectionX "1"
+     .NLADirectionY "0"
+     .NLADirectionZ "0"
+     .Colour "0", "1", "1"
+     .Wireframe "False"
+     .Reflection "False"
+     .Allowoutline "True"
+     .Transparentoutline "False"
+     .Transparency "0"
+     .Create
+End With
+
+' ===== define material: LN
+With Material
+     .Reset
+     .Name "LN"
+     .Folder ""
+     .Rho "0"
+     .ThermalType "Normal"
+     .ThermalConductivity "0"
+     .SpecificHeat "0", "J/K/kg"
+     .DynamicViscosity "0"
+     .UseEmissivity "True"
+     .Emissivity "0"
+     .MetabolicRate "0.0"
+     .VoxelConvection "0.0"
+     .BloodFlow "0"
+     .MechanicsType "Unused"
+     .SolarRadiationAbsorptionType "Opaque"
+     .Absorptance "0.0"
+     .UseSemiTransparencyCalculator "False"
+     .SolarRadTransmittance "0.0"
+     .SolarRadReflectance "0.0"
+     .SolarRadSpecimenThickness "0.0"
+     .SolarRadRefractiveIndex "1.0"
+     .SolarRadAbsorptionCoefficient "0.0"
+     .IntrinsicCarrierDensityModel "none"
+     .FrqType "all"
+     .Type "Anisotropic"
+     .MaterialUnit "Frequency", "GHz"
+     .MaterialUnit "Geometry", "mm"
+     .MaterialUnit "Time", "ns"
+     .MaterialUnit "Temperature", "degC"
+     .EpsilonX "43"
+     .EpsilonY "28"
+     .EpsilonZ "43"
+     .MuX "1"
+     .MuY "1"
+     .MuZ "1"
+     .SigmaX "0"
+     .SigmaY "0"
+     .SigmaZ "0"
+     .TanDX "0.0"
+     .TanDY "0.0"
+     .TanDZ "0.0"
+     .TanDFreq "0.0"
+     .TanDGiven "False"
+     .TanDModel "ConstTanD"
+     .SetConstTanDStrategyEps "AutomaticOrder"
+     .ConstTanDModelOrderEpsX "3"
+     .ConstTanDModelOrderEpsY "3"
+     .ConstTanDModelOrderEpsZ "3"
+     .DjordjevicSarkarUpperFreqEps "0"
+     .SetElParametricConductivity "False"
+     .ReferenceCoordSystem "Global"
+     .CoordSystemType "Cartesian"
+     .SigmaMX "0"
+     .SigmaMY "0"
+     .SigmaMZ "0"
+     .TanDMX "0.0"
+     .TanDMY "0.0"
+     .TanDMZ "0.0"
+     .TanDMFreq "0.0"
+     .TanDMGiven "False"
+     .TanDMModel "ConstTanD"
+     .SetConstTanDStrategyMu "AutomaticOrder"
+     .ConstTanDModelOrderMuX "3"
+     .ConstTanDModelOrderMuY "3"
+     .ConstTanDModelOrderMuZ "3"
+     .DjordjevicSarkarUpperFreqMu "0"
+     .SetMagParametricConductivity "False"
+     .DispModelEps "None"
+     .DispModelMu "None"
+     .DispersiveFittingSchemeEps "Nth Order"
+     .MaximalOrderNthModelFitEps "10"
+     .ErrorLimitNthModelFitEps "0.1"
+     .UseOnlyDataInSimFreqRangeNthModelEps "False"
+     .DispersiveFittingSchemeMu "Nth Order"
+     .MaximalOrderNthModelFitMu "10"
+     .ErrorLimitNthModelFitMu "0.1"
+     .UseOnlyDataInSimFreqRangeNthModelMu "False"
+     .UseGeneralDispersionEps "False"
+     .UseGeneralDispersionMu "False"
+     .NLAnisotropy "False"
+     .NLAStackingFactor "1"
+     .NLADirectionX "1"
+     .NLADirectionY "0"
+     .NLADirectionZ "0"
+     .Colour "0", "0", "1"
+     .Wireframe "False"
+     .Reflection "False"
+     .Allowoutline "True"
+     .Transparentoutline "False"
+     .Transparency "0"
+     .Create
+End With
+
+' ===== define material: Gold
+With Material
+     .Reset
+     .Name "Gold"
+     .Folder ""
+     .FrqType "static"
+     .Type "Normal"
+     .SetMaterialUnit "Hz", "mm"
+     .Epsilon "1"
+     .Mu "1.0"
+     .Kappa "4.561e+007"
+     .TanD "0.0"
+     .TanDFreq "0.0"
+     .TanDGiven "False"
+     .TanDModel "ConstTanD"
+     .KappaM "0"
+     .TanDM "0.0"
+     .TanDMFreq "0.0"
+     .TanDMGiven "False"
+     .TanDMModel "ConstTanD"
+     .DispModelEps "None"
+     .DispModelMu "None"
+     .DispersiveFittingSchemeEps "General 1st"
+     .DispersiveFittingSchemeMu "General 1st"
+     .UseGeneralDispersionEps "False"
+     .UseGeneralDispersionMu "False"
+     .FrqType "all"
+     .Type "Lossy metal"
+     .MaterialUnit "Frequency", "GHz"
+     .MaterialUnit "Geometry", "mm"
+     .MaterialUnit "Time", "s"
+     .MaterialUnit "Temperature", "Kelvin"
+     .Mu "1.0"
+     .Sigma "4.561e+007"
+     .Rho "19320.0"
+     .ThermalType "Normal"
+     .ThermalConductivity "314.0"
+     .SpecificHeat "130", "J/K/kg"
+     .MetabolicRate "0"
+     .BloodFlow "0"
+     .VoxelConvection "0"
+     .MechanicsType "Isotropic"
+     .YoungsModulus "78"
+     .PoissonsRatio "0.42"
+     .ThermalExpansionRate "14"
+     .ReferenceCoordSystem "Global"
+     .CoordSystemType "Cartesian"
+     .NLAnisotropy "False"
+     .NLAStackingFactor "1"
+     .NLADirectionX "1"
+     .NLADirectionY "0"
+     .NLADirectionZ "0"
+     .Colour "1", "1", "0"
+     .Wireframe "False"
+     .Reflection "False"
+     .Allowoutline "True"
+     .Transparentoutline "False"
+     .Transparency "0"
+     .Create
+End With
+
+' ===== define brick: component1:SI
+With Brick
+     .Reset
+     .Name "SI"
+     .Component "component1"
+     .Material "Silicon (lossy)"
+     .Xrange "-SI_H-BOX_H-SLAB_H", "-BOX_H-SLAB_H"
+     .Yrange "-DEV_W/2", "DEV_W/2"
+     .Zrange "-L_OFF", "DEV_L+L_OFF"
+     .Create
+End With
+
+' ===== define brick: component1:SIO2 BOX
+With Brick
+     .Reset
+     .Name "SIO2 BOX"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "-BOX_H-SLAB_H", "-SLAB_H"
+     .Yrange "-DEV_W/2", "DEV_W/2"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== define brick: component1:SLAB
+With Brick
+     .Reset
+     .Name "SLAB"
+     .Component "component1"
+     .Material "LN"
+     .Xrange "-SLAB_H", "0"
+     .Yrange "-DEV_W/2", "DEV_W/2"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== define brick: component1:SIO2 CLAD
+With Brick
+     .Reset
+     .Name "SIO2 CLAD"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "0", "CLAD_H"
+     .Yrange "-DEV_W/2", "DEV_W/2"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== define extrude: component1:RIB
+With Extrude
+     .Reset
+     .Name "RIB"
+     .Component "component1"
+     .Material "LN"
+     .Mode "Pointlist"
+     .Height "DEV_L"
+     .Twist "0.0"
+     .Taper "0.0"
+     .Origin "0.0", "0.0", "0.0"
+     .Uvector "1.0", "0.0", "0.0"
+     .Vvector "0.0", "1.0", "0.0"
+     .Point "0", "YC-W_WG/2-RIB_DY"
+     .LineTo "0", "YC+W_WG/2+RIB_DY"
+     .LineTo "H_ETCH", "YC+W_WG/2"
+     .LineTo "H_ETCH", "YC-W_WG/2"
+     .LineTo "0", "YC-W_WG/2-RIB_DY"
+     .Create
+End With
+
+' ===== transform: mirror component1:RIB
+With Transform
+     .Reset
+     .Name "component1:RIB"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:SIO2 CAP
+With Brick
+     .Reset
+     .Name "SIO2 CAP"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "0", "CAP_H"
+     .Yrange "YC-CAP_W/2", "YC+CAP_W/2"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:SIO2 CAP
+With Transform
+     .Reset
+     .Name "component1:SIO2 CAP"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CAP, component1:RIB
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CAP", "component1:RIB"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CAP_1, component1:RIB_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CAP_1", "component1:RIB_1"
+     .Version 1
+End With
+
+' ===== define brick: component1:EL WS
+With Brick
+     .Reset
+     .Name "EL WS"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "MTX"
+     .Yrange "-WS/2", "WS/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WG
+With Brick
+     .Reset
+     .Name "EL WG"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "MTX"
+     .Yrange "GE", "GE+WG"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:EL WG
+With Transform
+     .Reset
+     .Name "component1:EL WG"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:WIN
+With Brick
+     .Reset
+     .Name "WIN"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "MTX"
+     .Yrange "GE+W_RIM", "GE+W_RIM+W_WIN"
+     .Zrange "Z_WIN", "Z_WIN+L_WIN"
+     .Create
+End With
+
+' ===== define brick: component1:OPEN
+With Brick
+     .Reset
+     .Name "OPEN"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "MTX"
+     .Yrange "GE", "GE+W_RIM"
+     .Zrange "Z_WIN+L_WIN/2-L_OPEN/2", "Z_WIN+L_WIN/2+L_OPEN/2"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:WIN, component1:OPEN
+Solid.Add "component1:WIN", "component1:OPEN"
+
+' ===== transform: translate component1:WIN
+With Transform
+     .Reset
+     .Name "component1:WIN"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:WIN
+With Transform
+     .Reset
+     .Name "component1:WIN"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean insert shapes: component1:EL WG, component1:WIN
+With Solid
+     .Version 10
+     .Insert "component1:EL WG", "component1:WIN"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:EL WG_1, component1:WIN_1
+With Solid
+     .Version 10
+     .Insert "component1:EL WG_1", "component1:WIN_1"
+     .Version 1
+End With
+
+' ===== define brick: component1:TRENCH
+With Brick
+     .Reset
+     .Name "TRENCH"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H-D_BOX", "0"
+     .Yrange "GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"
+     .Zrange "Z_WIN+T_KEEP", "Z_WIN+L_WIN-T_KEEP"
+     .Create
+End With
+
+' ===== transform: translate component1:TRENCH
+With Transform
+     .Reset
+     .Name "component1:TRENCH"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:TRENCH
+With Transform
+     .Reset
+     .Name "component1:TRENCH"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean insert shapes: component1:SLAB, component1:TRENCH
+With Solid
+     .Version 10
+     .Insert "component1:SLAB", "component1:TRENCH"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SLAB, component1:TRENCH_1
+With Solid
+     .Version 10
+     .Insert "component1:SLAB", "component1:TRENCH_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 BOX, component1:TRENCH
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 BOX", "component1:TRENCH"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 BOX, component1:TRENCH_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 BOX", "component1:TRENCH_1"
+     .Version 1
+End With
+
+' ===== define brick: component1:AIR OVER
+With Brick
+     .Reset
+     .Name "AIR OVER"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CLAD_H"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR OVER
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:AIR OVER"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR OVER, component1:RIB
+With Solid
+     .Version 10
+     .Insert "component1:AIR OVER", "component1:RIB"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR OVER, component1:RIB_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR OVER", "component1:RIB_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 CAP
+With Solid
+     .Version 10
+     .Insert "component1:AIR OVER", "component1:SIO2 CAP"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 CAP_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR OVER", "component1:SIO2 CAP_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR OVER, component1:EL WS
+With Solid
+     .Version 10
+     .Insert "component1:AIR OVER", "component1:EL WS"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR OVER, component1:EL WG
+With Solid
+     .Version 10
+     .Insert "component1:AIR OVER", "component1:EL WG"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR OVER, component1:EL WG_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR OVER", "component1:EL WG_1"
+     .Version 1
+End With
+
+' ===== define brick: component1:PEC BRIDGE LAT
+With Brick
+     .Reset
+     .Name "PEC BRIDGE LAT"
+     .Component "component1"
+     .Material "PEC"
+     .Xrange "MTX", "MTX+BR_H"
+     .Yrange "GE", "GE+WG"
+     .Zrange "0", "0"
+     .Create
+End With
+
+' ===== transform: mirror component1:PEC BRIDGE LAT
+With Transform
+     .Reset
+     .Name "component1:PEC BRIDGE LAT"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:PEC BRIDGE CENTRAL
+With Brick
+     .Reset
+     .Name "PEC BRIDGE CENTRAL"
+     .Component "component1"
+     .Material "PEC"
+     .Xrange "MTX+PORT_H", "MTX+BR_H"
+     .Yrange "-GE", "GE"
+     .Zrange "0", "0"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:PEC BRIDGE CENTRAL, component1:PEC BRIDGE LAT
+Solid.Add "component1:PEC BRIDGE CENTRAL", "component1:PEC BRIDGE LAT"
+
+' ===== boolean add shapes: component1:PEC BRIDGE CENTRAL, component1:PEC BRIDGE LAT_1
+Solid.Add "component1:PEC BRIDGE CENTRAL", "component1:PEC BRIDGE LAT_1"
+
+' ===== transform: translate component1:PEC BRIDGE CENTRAL
+With Transform
+     .Reset
+     .Name "component1:PEC BRIDGE CENTRAL"
+     .Vector "0", "0", "EL_L"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material "" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== define frequency range
+Solver.FrequencyRange "0", "130"
+
+' ===== define brick: component1:PORT RECT
+With Brick
+     .Reset
+     .Name "PORT RECT"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "MTX", "MTX+PORT_H"
+     .Yrange "-WS/2", "WS/2"
+     .Zrange "0", "0"
+     .Create
+End With
+
+' ===== transform: translate component1:PORT RECT
+With Transform
+     .Reset
+     .Name "component1:PORT RECT"
+     .Vector "0", "0", "EL_L"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material "" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== define boundaries
+With Boundary
+     .Xmin "electric"
+     .Xmax "open"
+     .Ymin "open"
+     .Ymax "open"
+     .Zmin "open"
+     .Zmax "open"
+     .Xsymmetry "none"
+     .Ysymmetry "none"
+     .Zsymmetry "none"
+     .ApplyInAllDirections "False"
+End With
+
+' ===== clear picks
+Pick.ClearAllPicks
+
+' ===== set mesh properties (Hexahedral FIT)
+With Mesh
+     .MeshType "PBA"
+     .SetCreator "High Frequency"
+End With
+With MeshSettings
+     .SetMeshType "Hex"
+     .Set "Version", 1%
+     'MAX CELL - WAVELENGTH REFINEMENT
+     .Set "StepsPerWaveNear", "20"
+     .Set "StepsPerWaveFar", "20"
+     .Set "WavelengthRefinementSameAsNear", "1"
+     'MAX CELL - GEOMETRY REFINEMENT
+     .Set "StepsPerBoxNear", "20"
+     .Set "StepsPerBoxFar", "20"
+     .Set "MaxStepNear", "0"
+     .Set "MaxStepFar", "0"
+     .Set "ModelBoxDescrNear", "maxedge"
+     .Set "ModelBoxDescrFar", "maxedge"
+     .Set "UseMaxStepAbsolute", "0"
+     .Set "GeometryRefinementSameAsNear", "1"
+     'MIN CELL
+     .Set "UseRatioLimitGeometry", "1"
+     .Set "RatioLimitGeometry", "60"
+     .Set "MinStepGeometryX", "0"
+     .Set "MinStepGeometryY", "0"
+     .Set "MinStepGeometryZ", "0"
+     .Set "UseSameMinStepGeometryXYZ", "1"
+End With
+With MeshSettings
+     .Set "PlaneMergeVersion", "2"
+End With
+With MeshSettings
+     .SetMeshType "Hex"
+     .Set "FaceRefinementType", "NONE"
+     .Set "FaceRefinementRatio", "2"
+     .Set "FaceRefinementStep", "0"
+     .Set "FaceRefinementNSteps", "2"
+     .Set "EllipseRefinementType", "NONE"
+     .Set "EllipseRefinementRatio", "2"
+     .Set "EllipseRefinementStep", "0"
+     .Set "EllipseRefinementNSteps", "2"
+     .Set "FaceRefinementBufferLines", "3"
+     .Set "EdgeRefinementType", "RATIO"
+     .Set "EdgeRefinementRatio", "2"
+     .Set "EdgeRefinementStep", "0"
+     .Set "EdgeRefinementBufferLines", "3"
+     .Set "RefineEdgeMaterialGlobal", "0"
+     .Set "RefineAxialEdgeGlobal", "0"
+     .Set "BufferLinesNear", "3"
+     .Set "UseDielectrics", "1"
+     .Set "EquilibrateOn", "1"
+     .Set "Equilibrate", "1.5"
+     .Set "IgnoreThinPanelMaterial", "0"
+End With
+With MeshSettings
+     .SetMeshType "Hex"
+     .Set "SnapToAxialEdges", "0"
+     .Set "SnapToPlanes", "1"
+     .Set "SnapToSpheres", "1"
+     .Set "SnapToEllipses", "0"
+     .Set "SnapToCylinders", "1"
+     .Set "SnapToCylinderCenters", "1"
+     .Set "SnapToEllipseCenters", "1"
+     .Set "SnapToTori", "1"
+     .Set "SnapXYZ" , "1", "1", "1"
+End With
+With Mesh
+     .ConnectivityCheck "True"
+     .UsePecEdgeModel "True"
+     .PointAccEnhancement "0"
+     .TSTVersion "0"
+     .PBAVersion "2025053025"
+     .SetCADProcessingMethod "MultiThread22", "-1"
+     .SetGPUForMatrixCalculationDisabled "False"
+End With
+
+' ===== define background
+With Background
+     .ResetBackground
+     .XminSpace "0.0"
+     .XmaxSpace "0.05"
+     .YminSpace "0.0"
+     .YmaxSpace "0.0"
+     .ZminSpace "0.0"
+     .ZmaxSpace "0.0"
+     .ApplyInAllDirections "False"
+End With
+
+' ===== define brick: component1:MESH GAP
+With Brick
+     .Reset
+     .Name "MESH GAP"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "YC-GAP/2", "YC+GAP/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:MESH GAP
+With Transform
+     .Reset
+     .Name "component1:MESH GAP"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== create group: meshgroup1
+Group.Add "meshgroup1", "mesh"
+
+' ===== set local mesh properties for: meshgroup1
+With MeshSettings
+     With .ItemMeshSettings ("group$meshgroup1")
+          .SetMeshType "Hex"
+          .Set "ConsiderGlobalEdgeRefinement", 1
+          .Set "ConsiderGlobalFaceRefinement", 1
+          .Set "ConsiderGlobalMaterialRefinement", 1
+          .Set "ConsiderGlobalRefinement", 1
+          .Set "ConsiderGlobalSnapping", 1
+          .Set "EdgeRefinementApplyBufferInDir", 1, 1, 1
+          .Set "EdgeRefinementBufferLines", 3
+          .Set "EdgeRefinementRatio", "2"
+          .Set "EdgeRefinementRefineInDir", 1, 1, 1
+          .Set "EdgeRefinementStep", "0"
+          .Set "EdgeRefinementType", "NONE"
+          .Set "EllipseRefinementNSteps", 2
+          .Set "EllipseRefinementRatio", 2
+          .Set "EllipseRefinementStep", 0
+          .Set "EllipseRefinementType", "NONE"
+          .Set "FaceRefinementBufferLines", 3
+          .Set "FaceRefinementNSteps", 2
+          .Set "FaceRefinementRatio", 2
+          .Set "FaceRefinementStep", 0
+          .Set "FaceRefinementType", "NONE"
+          .Set "SnappingIntervals", 0, 0, 0
+          .Set "SnappingPriority", 0
+          .Set "SnapToAxialEdges", 0
+          .Set "SnapToCylinderCenters", 1
+          .Set "SnapToCylinders", 1
+          .Set "SnapToEllipseCenters", 1
+          .Set "SnapToEllipses", 0
+          .Set "SnapToObjectBoundaries", 0
+          .Set "SnapToPlanes", 1
+          .Set "SnapToSpheres", 1
+          .Set "SnapToTori", 1
+          .Set "SnapToVertices", 0
+          .Set "SnapXYZ", "1", "1", "1"
+          .Set "UseMaterialRefinement", 1
+          .Set "UseSnappingPriority", 0
+          .Set "VolumeRefinementExtentNumSteps", 3, 3, 3
+          .Set "VolumeRefinementExtentStep", 0, 0, 0
+          .Set "VolumeRefinementExtentType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementExtentValueUseSameXYZ", 1
+          .Set "VolumeRefinementNumSteps", "17", "8", "1"
+          .Set "VolumeRefinementRatio", "2", "2", "2"
+          .Set "VolumeRefinementScopeType", "ALL"
+          .Set "VolumeRefinementStep", "0", "0", "0"
+          .Set "VolumeRefinementType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementValueUseSameXYZ", 0
+     End With
+End With
+
+' ===== add items to group: "meshgroup1"
+Group.AddItem "solid$component1:MESH GAP", "meshgroup1"
+Group.AddItem "solid$component1:MESH GAP_1", "meshgroup1"
+
+' ===== add items to group: "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH GAP", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH GAP_1", "Excluded from Simulation"
+
+' ===== define brick: component1:MESH EDGE 1
+With Brick
+     .Reset
+     .Name "MESH EDGE 1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "MTX"
+     .Yrange "-GE-EDGE_W/2", "-GE+EDGE_W/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH EDGE 2
+With Brick
+     .Reset
+     .Name "MESH EDGE 2"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "MTX"
+     .Yrange "-WS/2-EDGE_W/2", "-WS/2+EDGE_W/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH EDGE 3
+With Brick
+     .Reset
+     .Name "MESH EDGE 3"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "MTX"
+     .Yrange "WS/2-EDGE_W/2", "WS/2+EDGE_W/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH EDGE 4
+With Brick
+     .Reset
+     .Name "MESH EDGE 4"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "MTX"
+     .Yrange "GE-EDGE_W/2", "GE+EDGE_W/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 1
+With Brick
+     .Reset
+     .Name "MESH Z 1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "0*PITCH+Z_WIN-ZE_L/2", "0*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 2
+With Brick
+     .Reset
+     .Name "MESH Z 2"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "0*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "0*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 3
+With Brick
+     .Reset
+     .Name "MESH Z 3"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "0*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "0*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 4
+With Brick
+     .Reset
+     .Name "MESH Z 4"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "0*PITCH+Z_WIN+L_WIN-ZE_L/2", "0*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 5
+With Brick
+     .Reset
+     .Name "MESH Z 5"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "1*PITCH+Z_WIN-ZE_L/2", "1*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 6
+With Brick
+     .Reset
+     .Name "MESH Z 6"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "1*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "1*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 7
+With Brick
+     .Reset
+     .Name "MESH Z 7"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "1*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "1*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 8
+With Brick
+     .Reset
+     .Name "MESH Z 8"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "1*PITCH+Z_WIN+L_WIN-ZE_L/2", "1*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 9
+With Brick
+     .Reset
+     .Name "MESH Z 9"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "2*PITCH+Z_WIN-ZE_L/2", "2*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 10
+With Brick
+     .Reset
+     .Name "MESH Z 10"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "2*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "2*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 11
+With Brick
+     .Reset
+     .Name "MESH Z 11"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "2*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "2*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 12
+With Brick
+     .Reset
+     .Name "MESH Z 12"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "2*PITCH+Z_WIN+L_WIN-ZE_L/2", "2*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 13
+With Brick
+     .Reset
+     .Name "MESH Z 13"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "3*PITCH+Z_WIN-ZE_L/2", "3*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 14
+With Brick
+     .Reset
+     .Name "MESH Z 14"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "3*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "3*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 15
+With Brick
+     .Reset
+     .Name "MESH Z 15"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "3*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "3*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 16
+With Brick
+     .Reset
+     .Name "MESH Z 16"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "3*PITCH+Z_WIN+L_WIN-ZE_L/2", "3*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 17
+With Brick
+     .Reset
+     .Name "MESH Z 17"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "4*PITCH+Z_WIN-ZE_L/2", "4*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 18
+With Brick
+     .Reset
+     .Name "MESH Z 18"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "4*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "4*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 19
+With Brick
+     .Reset
+     .Name "MESH Z 19"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "4*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "4*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 20
+With Brick
+     .Reset
+     .Name "MESH Z 20"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "4*PITCH+Z_WIN+L_WIN-ZE_L/2", "4*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 21
+With Brick
+     .Reset
+     .Name "MESH Z 21"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "5*PITCH+Z_WIN-ZE_L/2", "5*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 22
+With Brick
+     .Reset
+     .Name "MESH Z 22"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "5*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "5*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 23
+With Brick
+     .Reset
+     .Name "MESH Z 23"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "5*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "5*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 24
+With Brick
+     .Reset
+     .Name "MESH Z 24"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "5*PITCH+Z_WIN+L_WIN-ZE_L/2", "5*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 25
+With Brick
+     .Reset
+     .Name "MESH Z 25"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "6*PITCH+Z_WIN-ZE_L/2", "6*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 26
+With Brick
+     .Reset
+     .Name "MESH Z 26"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "6*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "6*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 27
+With Brick
+     .Reset
+     .Name "MESH Z 27"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "6*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "6*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 28
+With Brick
+     .Reset
+     .Name "MESH Z 28"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "6*PITCH+Z_WIN+L_WIN-ZE_L/2", "6*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 29
+With Brick
+     .Reset
+     .Name "MESH Z 29"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "7*PITCH+Z_WIN-ZE_L/2", "7*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 30
+With Brick
+     .Reset
+     .Name "MESH Z 30"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "7*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "7*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 31
+With Brick
+     .Reset
+     .Name "MESH Z 31"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "7*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "7*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 32
+With Brick
+     .Reset
+     .Name "MESH Z 32"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "7*PITCH+Z_WIN+L_WIN-ZE_L/2", "7*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 33
+With Brick
+     .Reset
+     .Name "MESH Z 33"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "8*PITCH+Z_WIN-ZE_L/2", "8*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 34
+With Brick
+     .Reset
+     .Name "MESH Z 34"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "8*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "8*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 35
+With Brick
+     .Reset
+     .Name "MESH Z 35"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "8*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "8*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 36
+With Brick
+     .Reset
+     .Name "MESH Z 36"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "8*PITCH+Z_WIN+L_WIN-ZE_L/2", "8*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 37
+With Brick
+     .Reset
+     .Name "MESH Z 37"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "9*PITCH+Z_WIN-ZE_L/2", "9*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 38
+With Brick
+     .Reset
+     .Name "MESH Z 38"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "9*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "9*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 39
+With Brick
+     .Reset
+     .Name "MESH Z 39"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "9*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "9*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 40
+With Brick
+     .Reset
+     .Name "MESH Z 40"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "9*PITCH+Z_WIN+L_WIN-ZE_L/2", "9*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 41
+With Brick
+     .Reset
+     .Name "MESH Z 41"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "10*PITCH+Z_WIN-ZE_L/2", "10*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 42
+With Brick
+     .Reset
+     .Name "MESH Z 42"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "10*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "10*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 43
+With Brick
+     .Reset
+     .Name "MESH Z 43"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "10*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "10*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 44
+With Brick
+     .Reset
+     .Name "MESH Z 44"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "10*PITCH+Z_WIN+L_WIN-ZE_L/2", "10*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 45
+With Brick
+     .Reset
+     .Name "MESH Z 45"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "11*PITCH+Z_WIN-ZE_L/2", "11*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 46
+With Brick
+     .Reset
+     .Name "MESH Z 46"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "11*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "11*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 47
+With Brick
+     .Reset
+     .Name "MESH Z 47"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "11*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "11*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 48
+With Brick
+     .Reset
+     .Name "MESH Z 48"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "11*PITCH+Z_WIN+L_WIN-ZE_L/2", "11*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 49
+With Brick
+     .Reset
+     .Name "MESH Z 49"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "12*PITCH+Z_WIN-ZE_L/2", "12*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 50
+With Brick
+     .Reset
+     .Name "MESH Z 50"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "12*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "12*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 51
+With Brick
+     .Reset
+     .Name "MESH Z 51"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "12*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "12*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 52
+With Brick
+     .Reset
+     .Name "MESH Z 52"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "12*PITCH+Z_WIN+L_WIN-ZE_L/2", "12*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 53
+With Brick
+     .Reset
+     .Name "MESH Z 53"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "13*PITCH+Z_WIN-ZE_L/2", "13*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 54
+With Brick
+     .Reset
+     .Name "MESH Z 54"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "13*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "13*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 55
+With Brick
+     .Reset
+     .Name "MESH Z 55"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "13*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "13*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 56
+With Brick
+     .Reset
+     .Name "MESH Z 56"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "13*PITCH+Z_WIN+L_WIN-ZE_L/2", "13*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 57
+With Brick
+     .Reset
+     .Name "MESH Z 57"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "14*PITCH+Z_WIN-ZE_L/2", "14*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 58
+With Brick
+     .Reset
+     .Name "MESH Z 58"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "14*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "14*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 59
+With Brick
+     .Reset
+     .Name "MESH Z 59"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "14*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "14*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 60
+With Brick
+     .Reset
+     .Name "MESH Z 60"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "14*PITCH+Z_WIN+L_WIN-ZE_L/2", "14*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 61
+With Brick
+     .Reset
+     .Name "MESH Z 61"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "15*PITCH+Z_WIN-ZE_L/2", "15*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 62
+With Brick
+     .Reset
+     .Name "MESH Z 62"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "15*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "15*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 63
+With Brick
+     .Reset
+     .Name "MESH Z 63"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "15*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "15*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 64
+With Brick
+     .Reset
+     .Name "MESH Z 64"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "15*PITCH+Z_WIN+L_WIN-ZE_L/2", "15*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 65
+With Brick
+     .Reset
+     .Name "MESH Z 65"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "16*PITCH+Z_WIN-ZE_L/2", "16*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 66
+With Brick
+     .Reset
+     .Name "MESH Z 66"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "16*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "16*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 67
+With Brick
+     .Reset
+     .Name "MESH Z 67"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "16*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "16*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 68
+With Brick
+     .Reset
+     .Name "MESH Z 68"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "16*PITCH+Z_WIN+L_WIN-ZE_L/2", "16*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 69
+With Brick
+     .Reset
+     .Name "MESH Z 69"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "17*PITCH+Z_WIN-ZE_L/2", "17*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 70
+With Brick
+     .Reset
+     .Name "MESH Z 70"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "17*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "17*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 71
+With Brick
+     .Reset
+     .Name "MESH Z 71"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "17*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "17*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 72
+With Brick
+     .Reset
+     .Name "MESH Z 72"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "17*PITCH+Z_WIN+L_WIN-ZE_L/2", "17*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 73
+With Brick
+     .Reset
+     .Name "MESH Z 73"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "18*PITCH+Z_WIN-ZE_L/2", "18*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 74
+With Brick
+     .Reset
+     .Name "MESH Z 74"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "18*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "18*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 75
+With Brick
+     .Reset
+     .Name "MESH Z 75"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "18*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "18*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 76
+With Brick
+     .Reset
+     .Name "MESH Z 76"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "18*PITCH+Z_WIN+L_WIN-ZE_L/2", "18*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 77
+With Brick
+     .Reset
+     .Name "MESH Z 77"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "19*PITCH+Z_WIN-ZE_L/2", "19*PITCH+Z_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 78
+With Brick
+     .Reset
+     .Name "MESH Z 78"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "19*PITCH+Z_WIN+L_WIN/2-L_OPEN/2-ZE_L/2", "19*PITCH+Z_WIN+L_WIN/2-L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 79
+With Brick
+     .Reset
+     .Name "MESH Z 79"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "19*PITCH+Z_WIN+L_WIN/2+L_OPEN/2-ZE_L/2", "19*PITCH+Z_WIN+L_WIN/2+L_OPEN/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH Z 80
+With Brick
+     .Reset
+     .Name "MESH Z 80"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "19*PITCH+Z_WIN+L_WIN-ZE_L/2", "19*PITCH+Z_WIN+L_WIN+ZE_L/2"
+     .Create
+End With
+
+' ===== create group: meshgroup2
+Group.Add "meshgroup2", "mesh"
+
+' ===== set local mesh properties for: meshgroup2
+With MeshSettings
+     With .ItemMeshSettings ("group$meshgroup2")
+          .SetMeshType "Hex"
+          .Set "ConsiderGlobalEdgeRefinement", 1
+          .Set "ConsiderGlobalFaceRefinement", 1
+          .Set "ConsiderGlobalMaterialRefinement", 1
+          .Set "ConsiderGlobalRefinement", 1
+          .Set "ConsiderGlobalSnapping", 1
+          .Set "EdgeRefinementApplyBufferInDir", 1, 1, 1
+          .Set "EdgeRefinementBufferLines", 3
+          .Set "EdgeRefinementRatio", "2"
+          .Set "EdgeRefinementRefineInDir", 1, 1, 1
+          .Set "EdgeRefinementStep", "0"
+          .Set "EdgeRefinementType", "NONE"
+          .Set "EllipseRefinementNSteps", 2
+          .Set "EllipseRefinementRatio", 2
+          .Set "EllipseRefinementStep", 0
+          .Set "EllipseRefinementType", "NONE"
+          .Set "FaceRefinementBufferLines", 3
+          .Set "FaceRefinementNSteps", 2
+          .Set "FaceRefinementRatio", 2
+          .Set "FaceRefinementStep", 0
+          .Set "FaceRefinementType", "NONE"
+          .Set "SnappingIntervals", 0, 0, 0
+          .Set "SnappingPriority", 0
+          .Set "SnapToAxialEdges", 0
+          .Set "SnapToCylinderCenters", 1
+          .Set "SnapToCylinders", 1
+          .Set "SnapToEllipseCenters", 1
+          .Set "SnapToEllipses", 0
+          .Set "SnapToObjectBoundaries", 0
+          .Set "SnapToPlanes", 1
+          .Set "SnapToSpheres", 1
+          .Set "SnapToTori", 1
+          .Set "SnapToVertices", 0
+          .Set "SnapXYZ", "1", "1", "1"
+          .Set "UseMaterialRefinement", 1
+          .Set "UseSnappingPriority", 0
+          .Set "VolumeRefinementExtentNumSteps", 3, 3, 3
+          .Set "VolumeRefinementExtentStep", 0, 0, 0
+          .Set "VolumeRefinementExtentType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementExtentValueUseSameXYZ", 1
+          .Set "VolumeRefinementNumSteps", "1", "5", "1"
+          .Set "VolumeRefinementRatio", "2", "2", "2"
+          .Set "VolumeRefinementScopeType", "ALL"
+          .Set "VolumeRefinementStep", "0", "0", "0"
+          .Set "VolumeRefinementType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementValueUseSameXYZ", 0
+     End With
+End With
+
+' ===== add items to group: "meshgroup2"
+Group.AddItem "solid$component1:MESH EDGE 1", "meshgroup2"
+Group.AddItem "solid$component1:MESH EDGE 2", "meshgroup2"
+Group.AddItem "solid$component1:MESH EDGE 3", "meshgroup2"
+Group.AddItem "solid$component1:MESH EDGE 4", "meshgroup2"
+
+' ===== create group: meshgroup3
+Group.Add "meshgroup3", "mesh"
+
+' ===== set local mesh properties for: meshgroup3
+With MeshSettings
+     With .ItemMeshSettings ("group$meshgroup3")
+          .SetMeshType "Hex"
+          .Set "ConsiderGlobalEdgeRefinement", 1
+          .Set "ConsiderGlobalFaceRefinement", 1
+          .Set "ConsiderGlobalMaterialRefinement", 1
+          .Set "ConsiderGlobalRefinement", 1
+          .Set "ConsiderGlobalSnapping", 1
+          .Set "EdgeRefinementApplyBufferInDir", 1, 1, 1
+          .Set "EdgeRefinementBufferLines", 3
+          .Set "EdgeRefinementRatio", "2"
+          .Set "EdgeRefinementRefineInDir", 1, 1, 1
+          .Set "EdgeRefinementStep", "0"
+          .Set "EdgeRefinementType", "NONE"
+          .Set "EllipseRefinementNSteps", 2
+          .Set "EllipseRefinementRatio", 2
+          .Set "EllipseRefinementStep", 0
+          .Set "EllipseRefinementType", "NONE"
+          .Set "FaceRefinementBufferLines", 3
+          .Set "FaceRefinementNSteps", 2
+          .Set "FaceRefinementRatio", 2
+          .Set "FaceRefinementStep", 0
+          .Set "FaceRefinementType", "NONE"
+          .Set "SnappingIntervals", 0, 0, 0
+          .Set "SnappingPriority", 0
+          .Set "SnapToAxialEdges", 0
+          .Set "SnapToCylinderCenters", 1
+          .Set "SnapToCylinders", 1
+          .Set "SnapToEllipseCenters", 1
+          .Set "SnapToEllipses", 0
+          .Set "SnapToObjectBoundaries", 0
+          .Set "SnapToPlanes", 1
+          .Set "SnapToSpheres", 1
+          .Set "SnapToTori", 1
+          .Set "SnapToVertices", 0
+          .Set "SnapXYZ", "1", "1", "1"
+          .Set "UseMaterialRefinement", 1
+          .Set "UseSnappingPriority", 0
+          .Set "VolumeRefinementExtentNumSteps", 3, 3, 3
+          .Set "VolumeRefinementExtentStep", 0, 0, 0
+          .Set "VolumeRefinementExtentType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementExtentValueUseSameXYZ", 1
+          .Set "VolumeRefinementNumSteps", "1", "1", "4"
+          .Set "VolumeRefinementRatio", "2", "2", "2"
+          .Set "VolumeRefinementScopeType", "ALL"
+          .Set "VolumeRefinementStep", "0", "0", "0"
+          .Set "VolumeRefinementType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementValueUseSameXYZ", 0
+     End With
+End With
+
+' ===== add items to group: "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 1", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 2", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 3", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 4", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 5", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 6", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 7", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 8", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 9", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 10", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 11", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 12", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 13", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 14", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 15", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 16", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 17", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 18", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 19", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 20", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 21", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 22", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 23", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 24", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 25", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 26", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 27", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 28", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 29", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 30", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 31", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 32", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 33", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 34", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 35", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 36", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 37", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 38", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 39", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 40", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 41", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 42", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 43", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 44", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 45", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 46", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 47", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 48", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 49", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 50", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 51", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 52", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 53", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 54", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 55", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 56", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 57", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 58", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 59", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 60", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 61", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 62", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 63", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 64", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 65", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 66", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 67", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 68", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 69", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 70", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 71", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 72", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 73", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 74", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 75", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 76", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 77", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 78", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 79", "meshgroup3"
+Group.AddItem "solid$component1:MESH Z 80", "meshgroup3"
+
+' ===== add items to group: "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH EDGE 1", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH EDGE 2", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH EDGE 3", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH EDGE 4", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 1", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 2", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 3", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 4", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 5", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 6", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 7", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 8", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 9", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 10", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 11", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 12", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 13", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 14", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 15", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 16", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 17", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 18", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 19", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 20", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 21", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 22", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 23", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 24", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 25", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 26", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 27", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 28", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 29", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 30", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 31", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 32", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 33", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 34", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 35", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 36", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 37", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 38", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 39", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 40", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 41", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 42", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 43", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 44", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 45", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 46", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 47", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 48", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 49", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 50", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 51", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 52", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 53", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 54", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 55", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 56", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 57", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 58", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 59", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 60", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 61", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 62", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 63", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 64", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 65", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 66", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 67", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 68", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 69", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 70", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 71", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 72", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 73", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 74", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 75", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 76", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 77", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 78", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 79", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH Z 80", "Excluded from Simulation"
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT", "3", "3"
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT", "1", "1"
+
+' ===== define discrete face port: 1
+With DiscreteFacePort
+     .Reset
+     .PortNumber "1"
+     .Type "SParameter"
+     .Label ""
+     .Folder ""
+     .Impedance "50.0"
+     .VoltageAmplitude "1.0"
+     .CurrentAmplitude "1.0"
+     .Monitor "True"
+     .CenterEdge "True"
+     .SetP1 "True", "0.002", "0", "0"
+     .SetP2 "True", "0.007", "0", "0"
+     .LocalCoordinates "False"
+     .InvertDirection "False"
+     .UseProjection "False"
+     .ReverseProjection "False"
+     .FaceType "Linear"
+     .Create
+End With
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT_1", "3", "3"
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT_1", "1", "1"
+
+' ===== define discrete face port: 2
+With DiscreteFacePort
+     .Reset
+     .PortNumber "2"
+     .Type "SParameter"
+     .Label ""
+     .Folder ""
+     .Impedance "50.0"
+     .VoltageAmplitude "1.0"
+     .CurrentAmplitude "1.0"
+     .Monitor "True"
+     .CenterEdge "True"
+     .SetP1 "True", "0.002", "0", "4"
+     .SetP2 "True", "0.007", "0", "4"
+     .LocalCoordinates "False"
+     .InvertDirection "False"
+     .UseProjection "False"
+     .ReverseProjection "False"
+     .FaceType "Linear"
+     .Create
+End With
+
+' ===== define time domain solver parameters
+Mesh.SetCreator "High Frequency"
+
+With Solver
+     .Method "Hexahedral"
+     .CalculationType "TD-S"
+     .StimulationPort "All"
+     .StimulationMode "All"
+     .SteadyStateLimit "-30"
+     .MeshAdaption "False"
+     .AutoNormImpedance "False"
+     .NormingImpedance "50"
+     .CalculateModesOnly "False"
+     .SParaSymmetry "False"
+     .StoreTDResultsInCache  "False"
+     .RunDiscretizerOnly "False"
+     .FullDeembedding "False"
+     .SuperimposePLWExcitation "False"
+     .UseSensitivityAnalysis "False"
+End With
+
+' ===== define time domain solver acceleration
+With Solver
+     .UseParallelization "True"
+     .MaximumNumberOfThreads "1024"
+     .MaximumNumberOfCPUDevices "2"
+     .RemoteCalculation "False"
+     .UseDistributedComputing "False"
+     .MaxNumberOfDistributedComputingPorts "64"
+     .DistributeMatrixCalculation "True"
+     .MPIParallelization "False"
+     .AutomaticMPI "False"
+     .ConsiderOnly0D1DResultsForMPI "False"
+     .HardwareAcceleration "True"
+     .MaximumNumberOfGPUs "1"
+End With
+UseDistributedComputingForParameters "False"
+MaxNumberOfDistributedComputingParameters "2"
+UseDistributedComputingMemorySetting "False"
+MinDistributedComputingMemoryLimit "0"
+UseDistributedComputingSharedDirectory "False"
+OnlyConsider0D1DResultsForDC "False"
+
+' ===== change solver type
+ChangeSolverType "HF Time Domain"
+

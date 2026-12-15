@@ -27,6 +27,8 @@ def refinement(R):
             if n in R.S:
                 for b in pieces(R.S[n]):
                     for a in range(3):
+                        if steps[a] <= 1:          # 1 cell per box = no constraint on that axis
+                            continue
                         out[a].append((b[2 * a], b[2 * a + 1], (b[2 * a + 1] - b[2 * a]) / max(1, steps[a])))
     return out
 

@@ -67,6 +67,12 @@ PARAMS = {
     "PORT_H": ("5/1000",     "port height: signal top -> PEC bridge"),
     "BR_H":   ("15/1000",    "PEC bridge top above the metal"),
     "AIR_X":  ("0.05",       "air above the chip (background space)"),
+    # --- convergence mesh (design mzm4c sets MESH_FINE = 1) -----------------------
+    "MESH_FINE": ("0",       "1 = extra refinement at gold edges (y) and window edges (z)"),
+    "EDGE_W": ("1/1000",     "width of the box straddling each gap-facing gold edge"),
+    "EDGE_N": ("5",          "cells across EDGE_W (5 -> 0.2 um)"),
+    "ZE_L":   ("8/1000",     "length of the box centred on each window/opening edge"),
+    "ZE_N":   ("4",          "cells along ZE_L (4 -> 2 um)"),
 }
 
 SIM = {
@@ -207,6 +213,8 @@ def build_history(params, sim, profile="normal"):
          f'Group.AddItem "solid${C}:MESH GAP", "Excluded from Simulation"\n'
          f'Group.AddItem "solid${C}:MESH GAP_1", "Excluded from Simulation"'),
     ]
+    if v.get("MESH_FINE", 0) >= 0.5:
+        H += fine_mesh(v)
     xa, xb = v["MTX"], v["MTX"] + v["PORT_H"]
     H += model.discrete_face_port(1, "PORT RECT", (xa, 0.0, 0.0), (xb, 0.0, 0.0))
     H += model.discrete_face_port(2, "PORT RECT_1", (xa, 0.0, v["EL_L"]), (xb, 0.0, v["EL_L"]))
@@ -214,10 +222,58 @@ def build_history(params, sim, profile="normal"):
     return H
 
 
+def _z_edges(v):
+    """z of every window / opening edge (trench edges lie 1 um inside -> same boxes)."""
+    zs = []
+    for k in range(round(v["EL_L"] / v["PITCH"])):
+        z0 = k * v["PITCH"] + v["Z_WIN"]
+        c = z0 + v["L_WIN"] / 2
+        zs += [z0, c - v["L_OPEN"] / 2, c + v["L_OPEN"] / 2, z0 + v["L_WIN"]]
+    return zs
+
+
+def _fine_names(v):
+    e = [f"MESH EDGE {i}" for i in range(1, 5)]
+    z = [f"MESH Z {i}" for i in range(1, len(_z_edges(v)) + 1)]
+    return e, z
+
+
+def fine_mesh(v):
+    """Convergence refinement: boxes (vacuum, excluded) at the 4 gap-facing gold edges
+    (EDGE_N cells across EDGE_W) and at every window/opening edge in z (ZE_N cells along ZE_L)."""
+    en, zn = _fine_names(v)
+    edges = ["-GE", "-WS/2", "WS/2", "GE"]
+    H = [brick(n, "Vacuum", ("0", "MTX"), (f"{y}-EDGE_W/2", f"{y}+EDGE_W/2"), ("0", "EL_L"))
+         for n, y in zip(en, edges)]
+    zx = []
+    for k in range(round(v["EL_L"] / v["PITCH"])):
+        z0 = f"{k}*PITCH+Z_WIN"
+        zx += [z0, f"{z0}+L_WIN/2-L_OPEN/2", f"{z0}+L_WIN/2+L_OPEN/2", f"{z0}+L_WIN"]
+    for n, zc in zip(zn, zx):
+        H.append(brick(n, "Vacuum", ("-SLAB_H", "MTX"), ("-GE-WG", "GE+WG"),
+                       (f"{zc}-ZE_L/2", f"{zc}+ZE_L/2")))
+    nx_e = 1
+    H += [
+        ("create group: meshgroup2", 'Group.Add "meshgroup2", "mesh"'),
+        ST.local_mesh("meshgroup2", [nx_e, int(v["EDGE_N"]), 1]),
+        ('add items to group: "meshgroup2"', "\n".join(f'Group.AddItem "solid${C}:{n}", "meshgroup2"' for n in en)),
+        ("create group: meshgroup3", 'Group.Add "meshgroup3", "mesh"'),
+        ST.local_mesh("meshgroup3", [1, 1, int(v["ZE_N"])]),
+        ('add items to group: "meshgroup3"', "\n".join(f'Group.AddItem "solid${C}:{n}", "meshgroup3"' for n in zn)),
+        ('add items to group: "Excluded from Simulation"',
+         "\n".join(f'Group.AddItem "solid${C}:{n}", "Excluded from Simulation"' for n in en + zn)),
+    ]
+    return H
+
+
 def expected_solids(params):
     s = ["SI", "SIO2 BOX", "SLAB", "SIO2 CLAD", "AIR OVER", "RIB", "RIB_1", "SIO2 CAP", "SIO2 CAP_1",
          "EL WS", "EL WG", "EL WG_1", "WIN", "WIN_1", "TRENCH", "TRENCH_1", "MESH GAP", "MESH GAP_1",
          "PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1"]
+    v = evaluate_all(params)
+    if v.get("MESH_FINE", 0) >= 0.5:
+        e, z = _fine_names(v)
+        s += e + z
     return [f"{C}:{x}" for x in s]
 
 
