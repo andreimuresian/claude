@@ -617,7 +617,7 @@ SOLVER_ACCEL = ("define time domain solver acceleration", '''With Solver
      .MPIParallelization "False"
      .AutomaticMPI "False"
      .ConsiderOnly0D1DResultsForMPI "False"
-     .HardwareAcceleration "False"
+     .HardwareAcceleration "True"
      .MaximumNumberOfGPUs "1"
 End With
 UseDistributedComputingForParameters "False"
