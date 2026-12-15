@@ -345,6 +345,10 @@ def main():
             log(f"(mesh generation/query not available: {ex}) - not critical")
 
     if a.stage in ("build", "mesh"):
+        try:
+            call(app, "SetQuietMode", False)          # back to interactive, for inspection
+        except Exception:                             # noqa: BLE001
+            pass
         log(">>> READY: inspect the project in CST (geometry, ports, boundaries, mesh view).")
         log(f"    Launch it with the Start button, or:  python run.py --project \"{prj_path}\" --length {length:g}")
 
