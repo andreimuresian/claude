@@ -71,6 +71,7 @@ PARAMS = {
     "MESH_FINE": ("0",       "1 = extra refinement at gold edges (y) and window edges (z)"),
     "EDGE_W": ("1/1000",     "width of the box straddling each gap-facing gold edge"),
     "EDGE_N": ("5",          "cells across EDGE_W (5 -> 0.2 um)"),
+    "ZE_ON":  ("1",          "1 = also refine the window edges in z (costly: every z-line spans the model)"),
     "ZE_L":   ("8/1000",     "length of the box centred on each window/opening edge"),
     "ZE_N":   ("4",          "cells along ZE_L (4 -> 2 um)"),
 }
@@ -234,7 +235,7 @@ def _z_edges(v):
 
 def _fine_names(v):
     e = [f"MESH EDGE {i}" for i in range(1, 5)]
-    z = [f"MESH Z {i}" for i in range(1, len(_z_edges(v)) + 1)]
+    z = [f"MESH Z {i}" for i in range(1, len(_z_edges(v)) + 1)] if v.get("ZE_ON", 1) >= 0.5 else []
     return e, z
 
 
@@ -257,9 +258,14 @@ def fine_mesh(v):
         ("create group: meshgroup2", 'Group.Add "meshgroup2", "mesh"'),
         ST.local_mesh("meshgroup2", [nx_e, int(v["EDGE_N"]), 1]),
         ('add items to group: "meshgroup2"', "\n".join(f'Group.AddItem "solid${C}:{n}", "meshgroup2"' for n in en)),
+    ]
+    if zn:
+        H += [
         ("create group: meshgroup3", 'Group.Add "meshgroup3", "mesh"'),
         ST.local_mesh("meshgroup3", [1, 1, int(v["ZE_N"])]),
         ('add items to group: "meshgroup3"', "\n".join(f'Group.AddItem "solid${C}:{n}", "meshgroup3"' for n in zn)),
+    ]
+    H += [
         ('add items to group: "Excluded from Simulation"',
          "\n".join(f'Group.AddItem "solid${C}:{n}", "Excluded from Simulation"' for n in en + zn)),
     ]
