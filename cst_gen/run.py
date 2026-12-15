@@ -160,7 +160,24 @@ def solve_and_export(mws, log, res_dir, name, length_mm, sim, solve=True):
         log(f"(line-parameter extraction skipped: {ex})")
 
 
+def disable_quickedit():
+    """Windows console 'QuickEdit': a click in the window pauses this script at its next
+    print until a key is pressed. Switch it off for this window (no effect elsewhere)."""
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        h = k32.GetStdHandle(-10)                       # console input
+        mode = ctypes.c_uint32()
+        if k32.GetConsoleMode(h, ctypes.byref(mode)):
+            k32.SetConsoleMode(h, (mode.value & ~0x0040) | 0x0080)   # QuickEdit off, extended flags on
+    except Exception:                                    # noqa: BLE001
+        pass
+
+
 def main():
+    disable_quickedit()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--design", default="trail", choices=designs.NAMES)
     ap.add_argument("--profile", default="normal", choices=list(ST.PROFILES))
