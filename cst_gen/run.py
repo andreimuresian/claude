@@ -16,6 +16,7 @@ Build, inspect and solve a design in CST.
     --set GAP=5/1000 --set WS=...   override parameters for this run (expressions in mm)
     --project <file.cst>            solve an existing project (skips the build)
     --length L                      line length (mm) for n, Z, loss (default: EL_L)
+    --export-only                   with --project: read the stored results, do not solve
     --close                         close the project in CST at the end
     --template C:\path\empty.cst  start from this (empty) project instead of a new one
     --dry-run                       rehearse everything with a simulated CST (no CST needed)
@@ -105,22 +106,28 @@ def store_parameters(mws, params, values, log):
                 raise ValueError(f"{n}: CST has {got}, expected {values[n]}")
 
 
-def solve_and_export(mws, log, res_dir, name, length_mm, sim):
-    log("Solver started (this can take long; the window stays busy) ...")
-    t0 = time.time()
+def solve_and_export(mws, log, res_dir, name, length_mm, sim, solve=True):
     solver = sub(mws, "Solver")
-    ok = call(solver, "Start")
-    if not ok:
-        raise RuntimeError("solver returned failure (see the CST message window)")
-    try:
-        log(f"Solver finished: {call(solver, 'GetTotalSimulationTime'):.0f} s (CST), {time.time() - t0:.0f} s wall clock.")
-    except Exception:                                     # noqa: BLE001
+    if solve:
+        log("Solver started (this can take long; the window stays busy) ...")
+        log("  Keep CST in quiet mode: in interactive mode a dialog at the end of the solve")
+        log("  blocks this script until someone clicks it.")
+        t0 = time.time()
+        ok = call(solver, "Start")
+        if not ok:
+            raise RuntimeError("solver returned failure (see the CST message window)")
         log(f"Solver finished: {time.time() - t0:.0f} s wall clock.")
+        call(mws, "Save")
+    else:
+        log("Export only: reading the results already stored in the project (no solve).")
+    try:
+        log(f"CST total simulation time: {call(solver, 'GetTotalSimulationTime'):.0f} s")
+    except Exception:                                     # noqa: BLE001
+        pass
     try:
         log(f"Mesh cells used: {int(call(sub(mws, 'Mesh'), 'GetNumberOfMeshCells')):,}")
     except Exception:                                     # noqa: BLE001
         pass
-    call(mws, "Save")
     s2p = os.path.join(res_dir, f"{name}.s2p")
     try:
         freqs, S = read_sparams(mws, log)
@@ -163,6 +170,7 @@ def main():
     ap.add_argument("--set", action="append", default=[], metavar="NAME=EXPR")
     ap.add_argument("--project", help="existing .cst to solve (skips the build)")
     ap.add_argument("--length", type=float, help="line length in mm for n, Z, loss")
+    ap.add_argument("--export-only", action="store_true", help="with --project: export results already solved")
     ap.add_argument("--close", action="store_true")
     ap.add_argument("--template")
     ap.add_argument("--dry-run", action="store_true")
@@ -174,8 +182,9 @@ def main():
         name = a.name or os.path.splitext(os.path.basename(prj_path))[0]
         res_dir = os.path.join(P.RESULTS_ROOT, a.tapeout, name)
         os.makedirs(res_dir, exist_ok=True)
-        log = Log(os.path.join(res_dir, "run_log_solve.txt"))
-        log(f"Solve existing project {prj_path}  {'(DRY RUN)' if a.dry_run else ''}")
+        log = Log(os.path.join(res_dir, "run_log_export.txt" if a.export_only else "run_log_solve.txt"))
+        log(f"{'Export' if a.export_only else 'Solve'} existing project {prj_path}  {'(DRY RUN)' if a.dry_run else ''}")
+        log(f"Results: {res_dir}")
         if not a.dry_run and not os.path.exists(prj_path):
             fail(log, "project file not found")
         length = a.length
@@ -185,7 +194,7 @@ def main():
             app = connect(a.dry_run)
             call(app, "OpenFile", prj_path)
             mws = call(app, "Active3D")
-            solve_and_export(mws, log, res_dir, name, length, {})
+            solve_and_export(mws, log, res_dir, name, length, {}, solve=not a.export_only)
         except SystemExit:
             raise
         except Exception as ex:                           # noqa: BLE001
