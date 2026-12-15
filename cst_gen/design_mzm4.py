@@ -2,8 +2,10 @@
 Design 'mzm4': straight buried GSG line of the folded MZM (L+S run), 4.0 mm = 20 cells.
 
 Axes as in the baseline: x up (stack), y lateral (y = 0 at the signal centre),
-z propagation. Slab top = electrode bottom = x = 0. Electrodes x = 0..MTX, buried in
-a SiO2 cladding x = 0..CLAD_H that covers the whole chip.
+z propagation. Slab top = electrode bottom = x = 0. Electrodes x = 0..MTX. As in the
+baseline, a SiO2 cladding x = 0..CLAD_H covers the chip OUTSIDE the line only: over the
+line footprint |y| <= GE+WG it is replaced by air (AIR OVER), so gaps and windows are air.
+Rib + SiO2 cap sit on the slab inside each gap.
 
 Grounds: 2 um front rim + 18 um window + 12 um back strip (WG = 32 um). Per 200 um cell
 a window (no metal) 120 x 18 um sits 2 um behind the gap edge; the rim is opened over
@@ -33,7 +35,7 @@ PARAMS = {
     "W_WG":   ("1.4/1000",   "rib top width"),
     "ALPHA":  ("60",         "rib sidewall angle (degrees)"),
     "RIB_DY": ("H_ETCH/tan(ALPHA*pi/180)", "lateral run of one rib sidewall"),
-    "CLAD_H": ("3.6/1000",   "SiO2 cladding (electrodes buried in it)"),
+    "CLAD_H": ("3.6/1000",   "SiO2 cladding outside the line footprint"),
     "MTX":    ("2/1000",     "gold thickness"),
     "CAP_W":  ("2.0/1000",   "SiO2 cap width (centred on the rib)"),
     "CAP_H":  ("1.4/1000",   "SiO2 cap height (from the slab top)"),
@@ -157,9 +159,12 @@ def build_history(params, sim, profile="normal"):
         mirror_copy_y("WIN"),                                                      # -> WIN_1
         insert("EL WG", "WIN"), insert("EL WG_1", "WIN_1"),
     ]
-    # bury everything in the cladding (windows become oxide)
+    # air over the line footprint (baseline 'AIR RECT OVER'): cladding only outside |y| > GE+WG
+    # cut the cladding with the full air box first, then cut the air box with the line
+    H.append(brick("AIR OVER", "Vacuum", ("0", "CLAD_H"), ("-GE-WG", "GE+WG"), zd))
+    H.append(insert("SIO2 CLAD", "AIR OVER"))
     for s in ["RIB", "RIB_1", "SIO2 CAP", "SIO2 CAP_1", "EL WS", "EL WG", "EL WG_1"]:
-        H.append(insert("SIO2 CLAD", s))
+        H.append(insert("AIR OVER", s))
     # lumped-port feed, as in the baseline: PEC bridge joins the grounds PORT_H above the
     # signal; a discrete face port fills the slot signal top -> bridge (CPW mode only)
     H += [
@@ -197,7 +202,7 @@ def build_history(params, sim, profile="normal"):
 
 
 def expected_solids(params):
-    s = ["SI", "SIO2 BOX", "SLAB", "SIO2 CLAD", "RIB", "RIB_1", "SIO2 CAP", "SIO2 CAP_1",
+    s = ["SI", "SIO2 BOX", "SLAB", "SIO2 CLAD", "AIR OVER", "RIB", "RIB_1", "SIO2 CAP", "SIO2 CAP_1",
          "EL WS", "EL WG", "EL WG_1", "WIN", "WIN_1", "MESH GAP", "MESH GAP_1",
          "PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1"]
     return [f"{C}:{x}" for x in s]
@@ -236,10 +241,8 @@ def design_checks(v, R):
         p.append(f"design: cap ({v['CAP_W']*1e3:.2f} um) narrower than the rib foot ({2*rib_half*1e3:.2f} um)")
     if v["CAP_W"] >= v["GAP"]:
         p.append("design: CAP_W >= GAP (cap touches the electrodes)")
-    if v["MTX"] >= v["CLAD_H"] or v["CAP_H"] >= v["CLAD_H"]:
-        p.append("design: metal or cap not buried (MTX or CAP_H >= CLAD_H)")
-    if v["PORT_H"] <= v["CLAD_H"] - v["MTX"]:
-        p.append("design: PEC bridge inside the cladding (PORT_H <= CLAD_H - MTX)")
+    if v["CAP_H"] >= v["CLAD_H"] or v["MTX"] >= v["CLAD_H"]:
+        p.append("design: cap or metal taller than the cladding (CAP_H or MTX >= CLAD_H)")
     n = v["EL_L"] / v["PITCH"]
     if abs(n - round(n)) > 1e-9:
         p.append(f"design: EL_L/PITCH = {n:.4f} is not an integer")

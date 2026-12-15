@@ -530,52 +530,71 @@ With Solid
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:SIO2 CLAD, component1:RIB
+' ===== define brick: component1:AIR OVER
+With Brick
+     .Reset
+     .Name "AIR OVER"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CLAD_H"
+     .Yrange "-GE-WG", "GE+WG"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR OVER
 With Solid
      .Version 10
-     .Insert "component1:SIO2 CLAD", "component1:RIB"
+     .Insert "component1:SIO2 CLAD", "component1:AIR OVER"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:SIO2 CLAD, component1:RIB_1
+' ===== boolean insert shapes: component1:AIR OVER, component1:RIB
 With Solid
      .Version 10
-     .Insert "component1:SIO2 CLAD", "component1:RIB_1"
+     .Insert "component1:AIR OVER", "component1:RIB"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:SIO2 CLAD, component1:SIO2 CAP
+' ===== boolean insert shapes: component1:AIR OVER, component1:RIB_1
 With Solid
      .Version 10
-     .Insert "component1:SIO2 CLAD", "component1:SIO2 CAP"
+     .Insert "component1:AIR OVER", "component1:RIB_1"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:SIO2 CLAD, component1:SIO2 CAP_1
+' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 CAP
 With Solid
      .Version 10
-     .Insert "component1:SIO2 CLAD", "component1:SIO2 CAP_1"
+     .Insert "component1:AIR OVER", "component1:SIO2 CAP"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:SIO2 CLAD, component1:EL WS
+' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 CAP_1
 With Solid
      .Version 10
-     .Insert "component1:SIO2 CLAD", "component1:EL WS"
+     .Insert "component1:AIR OVER", "component1:SIO2 CAP_1"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:SIO2 CLAD, component1:EL WG
+' ===== boolean insert shapes: component1:AIR OVER, component1:EL WS
 With Solid
      .Version 10
-     .Insert "component1:SIO2 CLAD", "component1:EL WG"
+     .Insert "component1:AIR OVER", "component1:EL WS"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:SIO2 CLAD, component1:EL WG_1
+' ===== boolean insert shapes: component1:AIR OVER, component1:EL WG
 With Solid
      .Version 10
-     .Insert "component1:SIO2 CLAD", "component1:EL WG_1"
+     .Insert "component1:AIR OVER", "component1:EL WG"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR OVER, component1:EL WG_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR OVER", "component1:EL WG_1"
      .Version 1
 End With
 

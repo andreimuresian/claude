@@ -33,14 +33,14 @@ p0 = json.dumps([[k, e, d] for k, (e, d) in D.PARAMS.items()], indent=0)
 
 # ---- page text ---------------------------------------------------------------
 sub("<title>Yue 2024 dual-layer T-rail — geometry check</title>",
-    "<title>MZM straight buried GSG line (4 mm) — geometry check</title>")
+    "<title>MZM straight GSG line (4 mm) — geometry check</title>")
 cut('<meta name="claude:search" content="', '">\n<link rel="preconnect"',
     '<meta name="claude:search" content="Interactive 3D viewer that replays the generated CST Studio Suite '
-    'VBA history of a 4 mm straight GSG electrode line buried in SiO2 cladding over a thin-film lithium '
+    'VBA history of a 4 mm straight GSG electrode line with SiO2 cladding outside the line, over a thin-film lithium '
     'niobate rib waveguide, with periodic windows in the grounds. Edit parameters, rotate the model, '
     'inspect cross-sections and top views, read design-rule checks.')
 cut("<header>", "</header>", """<header>
-<h1>MZM straight line — buried GSG, 4.0 mm, 20 cells</h1>
+<h1>MZM straight line — GSG, 4.0 mm, 20 cells</h1>
 <p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm4</b>, replayed and drawn here. Edit parameters on the right (CST-style expressions); everything rebuilds like a CST history update.</p>
 """)
 sub("Hover over a solid to see its name. Quartz is hidden by default (tick it under Materials).",
@@ -51,10 +51,10 @@ sub("<code>GTOP = 0.0026</code>", "<code>GAP = 0.0042</code>")
 sub("Reset to paper values", "Reset to spec values")
 cut("<h2>How I read the paper</h2>", "</ul>", """<h2>How I read the spec</h2>
   <ul class="chk">
-   <li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 4.7 µm → LN slab 275 nm (top at x = 0) → LN rib 275 nm, 1.4 µm top, 60° walls, centred in each gap (y = ±9.6 µm) → SiO₂ cladding 3.6 µm over the whole chip.</li>
-   <li><b>Electrodes:</b> gold, x = 0 … 2 µm, buried in the cladding. Signal 15 µm, gaps 4.2 µm, grounds 32 µm (2 rim + 18 window + 12 back), ends at y = ±43.7 µm.</li>
-   <li><b>Cap:</b> SiO₂, 2.0 × 1.4 µm, over each rib. It is the same SiO₂ as the cladding, so it changes nothing electrically; kept for when the cap material differs.</li>
-   <li><b>Windows:</b> per 200 µm cell, a 120 × 18 µm window 2 µm behind the gap edge at z = 40 … 160 µm, rim cut over its central 40 µm (z = 80 … 120). One cutter, 19 copies united, mirrored, subtracted from the grounds; the cladding fills the holes.</li>
+   <li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 4.7 µm → LN slab 275 nm (top at x = 0) → LN rib 275 nm, 1.4 µm top, 60° walls, centred in each gap (y = ±9.6 µm) → SiO₂ cladding 3.6 µm only outside the line (|y| > 43.7 µm); over the line it is air, as in the baseline (AIR OVER).</li>
+   <li><b>Electrodes:</b> gold, x = 0 … 2 µm, on the slab. Signal 15 µm, gaps 4.2 µm, grounds 32 µm (2 rim + 18 window + 12 back), ends at y = ±43.7 µm.</li>
+   <li><b>Cap:</b> SiO₂, 2.0 × 1.4 µm, on the slab, over each rib, surrounded by air in the gap.</li>
+   <li><b>Windows:</b> per 200 µm cell, a 120 × 18 µm window 2 µm behind the gap edge at z = 40 … 160 µm, rim cut over its central 40 µm (z = 80 … 120). One cutter, 19 copies united, mirrored, subtracted from the grounds; the holes are air.</li>
    <li><b>Ports:</b> lumped (discrete face port, signal top → PEC bridge 5 µm above), at z = 0 and 4.0 mm, both at the centre of an 80 µm solid stretch: 40 µm of plain line before the first window.</li>
    <li><b>Solver:</b> TD, 0–130 GHz, GPU on, PEC at x min, open elsewhere, 50 µm air above. No field monitors, no bends.</li>
   </ul>""")
@@ -109,7 +109,9 @@ cut("function checks(){", "function table(){", r"""function checks(){
  const rh=v.W_WG/2+v.RIB_DY;
  out.push(rh<v.GAP/2?['g',`Rib foot ${f2(2*rh)} µm wide, ${f2(v.GAP/2-rh)} µm clear of each electrode.`]:['w','Rib foot reaches the electrodes.']);
  out.push(v.CAP_W/2>=rh&&v.CAP_W<v.GAP?['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm covers the rib and clears the electrodes by ${f2((v.GAP-v.CAP_W)/2)} µm.`]:['w','Cap narrower than the rib foot, or touching the electrodes.']);
- out.push(v.MTX<v.CLAD_H?['g',`Electrodes buried: ${f2(v.CLAD_H-v.MTX)} µm of SiO₂ above the gold.`]:['w','MTX ≥ CLAD_H: electrodes stick out of the cladding.']);
+ const air=[...M.S.values()].find(s=>short(s.name)==='AIR OVER');
+ out.push(air?['g',`Air over the line: y ±${f2(v.GE+v.WG)} µm, x 0 … ${f2(v.CLAD_H)} µm — gaps, windows and the space above the gold are air; SiO₂ cladding only outside.`]:['w','AIR OVER missing: cladding would fill the gaps.']);
+ out.push(v.CAP_H<v.CLAD_H&&v.MTX<v.CLAD_H?['g',`Cap (${f2(v.CAP_H)} µm) and gold (${f2(v.MTX)} µm) are lower than the cladding (${f2(v.CLAD_H)} µm).`]:['w','Cap or gold taller than the cladding.']);
  const n=v.EL_L/v.PITCH; if(Math.abs(n-Math.round(n))>1e-9) out.push(['w',`EL_L/PITCH = ${n.toFixed(3)} is not an integer.`]);
  out.push(Math.abs(2*v.Z_WIN+v.L_WIN-v.PITCH)<1e-12?['g',`Ports at the centre of a solid stretch: ${f2(v.Z_WIN)} µm of plain line before the first window and after the last.`]:['w','Ports not centred on a solid-ground stretch (2·Z_WIN + L_WIN ≠ PITCH).']);
  if(v.L_OPEN>=v.L_WIN) out.push(['w','Rim opening longer than the window.']);
