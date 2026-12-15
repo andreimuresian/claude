@@ -6,6 +6,7 @@ z propagation. Slab top = electrode bottom = x = 0. Electrodes x = 0..MTX. As in
 baseline, a SiO2 cladding x = 0..CLAD_H covers the chip OUTSIDE the line only: over the
 line footprint |y| <= GE+WG it is replaced by air (AIR OVER), so gaps and windows are air.
 Rib + SiO2 cap sit on the slab inside each gap.
+Under each window the LN slab and the SiO2 box are etched (TRENCH), T_KEEP from the gold.
 
 Grounds: 2 um front rim + 18 um window + 12 um back strip (WG = 32 um). Per 200 um cell
 a window (no metal) 120 x 18 um sits 2 um behind the gap edge; the rim is opened over
@@ -55,6 +56,9 @@ PARAMS = {
     "L_OPEN": ("40/1000",    "rim opening length (centred on the window)"),
     "EL_L":   ("4.0",        "line length = 20 cells"),
     "N_REP":  ("EL_L/PITCH-1", "copies of the first window (cells = N_REP+1)"),
+    # --- trench under each window: LN slab + SiO2 box etched away -----------------
+    "T_KEEP": ("1/1000",     "trench clearance from the gold edges (y and z)"),
+    "D_BOX":  ("BOX_H",      "box etch depth below the slab (BOX_H = down to the Si)"),
     # --- chip / simulation box ---------------------------------------------------
     "DEV_L":  ("EL_L",       "chip length (dielectrics)"),
     "DEV_W":  ("0.4",        "chip width (y)"),
@@ -159,6 +163,15 @@ def build_history(params, sim, profile="normal"):
         mirror_copy_y("WIN"),                                                      # -> WIN_1
         insert("EL WG", "WIN"), insert("EL WG_1", "WIN_1"),
     ]
+    # trench under each window (rim opening excluded): slab + box removed, T_KEEP from the gold
+    H += [
+        brick("TRENCH", "Vacuum", ("-SLAB_H-D_BOX", "0"),
+              ("GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"), ("Z_WIN+T_KEEP", "Z_WIN+L_WIN-T_KEEP")),
+        repeat_united("TRENCH"),
+        mirror_copy_y("TRENCH"),                                                   # -> TRENCH_1
+        insert("SLAB", "TRENCH"), insert("SLAB", "TRENCH_1"),
+        insert("SIO2 BOX", "TRENCH"), insert("SIO2 BOX", "TRENCH_1"),
+    ]
     # air over the line footprint (baseline 'AIR RECT OVER'): cladding only outside |y| > GE+WG
     # cut the cladding with the full air box first, then cut the air box with the line
     H.append(brick("AIR OVER", "Vacuum", ("0", "CLAD_H"), ("-GE-WG", "GE+WG"), zd))
@@ -203,7 +216,7 @@ def build_history(params, sim, profile="normal"):
 
 def expected_solids(params):
     s = ["SI", "SIO2 BOX", "SLAB", "SIO2 CLAD", "AIR OVER", "RIB", "RIB_1", "SIO2 CAP", "SIO2 CAP_1",
-         "EL WS", "EL WG", "EL WG_1", "WIN", "WIN_1", "MESH GAP", "MESH GAP_1",
+         "EL WS", "EL WG", "EL WG_1", "WIN", "WIN_1", "TRENCH", "TRENCH_1", "MESH GAP", "MESH GAP_1",
          "PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1"]
     return [f"{C}:{x}" for x in s]
 
@@ -241,6 +254,10 @@ def design_checks(v, R):
         p.append(f"design: cap ({v['CAP_W']*1e3:.2f} um) narrower than the rib foot ({2*rib_half*1e3:.2f} um)")
     if v["CAP_W"] >= v["GAP"]:
         p.append("design: CAP_W >= GAP (cap touches the electrodes)")
+    if not (0 < v["D_BOX"] <= v["BOX_H"] + 1e-12):
+        p.append("design: D_BOX must be in (0, BOX_H]")
+    if 2 * v["T_KEEP"] >= min(v["W_WIN"], v["L_WIN"]):
+        p.append("design: T_KEEP leaves no trench")
     if v["CAP_H"] >= v["CLAD_H"] or v["MTX"] >= v["CLAD_H"]:
         p.append("design: cap or metal taller than the cladding (CAP_H or MTX >= CLAD_H)")
     n = v["EL_L"] / v["PITCH"]

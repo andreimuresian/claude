@@ -530,6 +530,80 @@ With Solid
      .Version 1
 End With
 
+' ===== define brick: component1:TRENCH
+With Brick
+     .Reset
+     .Name "TRENCH"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H-D_BOX", "0"
+     .Yrange "GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"
+     .Zrange "Z_WIN+T_KEEP", "Z_WIN+L_WIN-T_KEEP"
+     .Create
+End With
+
+' ===== transform: translate component1:TRENCH
+With Transform
+     .Reset
+     .Name "component1:TRENCH"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:TRENCH
+With Transform
+     .Reset
+     .Name "component1:TRENCH"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean insert shapes: component1:SLAB, component1:TRENCH
+With Solid
+     .Version 10
+     .Insert "component1:SLAB", "component1:TRENCH"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SLAB, component1:TRENCH_1
+With Solid
+     .Version 10
+     .Insert "component1:SLAB", "component1:TRENCH_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 BOX, component1:TRENCH
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 BOX", "component1:TRENCH"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 BOX, component1:TRENCH_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 BOX", "component1:TRENCH_1"
+     .Version 1
+End With
+
 ' ===== define brick: component1:AIR OVER
 With Brick
      .Reset

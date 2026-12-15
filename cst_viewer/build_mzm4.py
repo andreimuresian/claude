@@ -55,6 +55,7 @@ cut("<h2>How I read the paper</h2>", "</ul>", """<h2>How I read the spec</h2>
    <li><b>Electrodes:</b> gold, x = 0 … 2 µm, on the slab. Signal 15 µm, gaps 4.2 µm, grounds 32 µm (2 rim + 18 window + 12 back), ends at y = ±43.7 µm.</li>
    <li><b>Cap:</b> SiO₂, 2.0 × 1.4 µm, on the slab, over each rib, surrounded by air in the gap.</li>
    <li><b>Windows:</b> per 200 µm cell, a 120 × 18 µm window 2 µm behind the gap edge at z = 40 … 160 µm, rim cut over its central 40 µm (z = 80 … 120). One cutter, 19 copies united, mirrored, subtracted from the grounds; the holes are air.</li>
+   <li><b>Trench:</b> under each window the LN slab and the SiO₂ box are etched to the Si (D_BOX = BOX_H), 1 µm clear of the gold on all four sides: 16 × 118 µm per window. The rim opening is not etched.</li>
    <li><b>Ports:</b> lumped (discrete face port, signal top → PEC bridge 5 µm above), at z = 0 and 4.0 mm, both at the centre of an 80 µm solid stretch: 40 µm of plain line before the first window.</li>
    <li><b>Solver:</b> TD, 0–130 GHz, GPU on, PEC at x min, open elsewhere, 50 µm air above. No field monitors, no bends.</li>
   </ul>""")
@@ -112,6 +113,7 @@ cut("function checks(){", "function table(){", r"""function checks(){
  const air=[...M.S.values()].find(s=>short(s.name)==='AIR OVER');
  out.push(air?['g',`Air over the line: y ±${f2(v.GE+v.WG)} µm, x 0 … ${f2(v.CLAD_H)} µm — gaps, windows and the space above the gold are air; SiO₂ cladding only outside.`]:['w','AIR OVER missing: cladding would fill the gaps.']);
  out.push(v.CAP_H<v.CLAD_H&&v.MTX<v.CLAD_H?['g',`Cap (${f2(v.CAP_H)} µm) and gold (${f2(v.MTX)} µm) are lower than the cladding (${f2(v.CLAD_H)} µm).`]:['w','Cap or gold taller than the cladding.']);
+ out.push(v.D_BOX>0&&v.D_BOX<=v.BOX_H+1e-12&&2*v.T_KEEP<v.W_WIN?['g',`Trench ${f2(v.W_WIN-2*v.T_KEEP)} × ${f2(v.L_WIN-2*v.T_KEEP)} µm under each window, ${f2(v.T_KEEP)} µm from the gold, ${f2(v.SLAB_H+v.D_BOX)} µm deep (slab + ${v.D_BOX>=v.BOX_H-1e-12?'full box, down to the Si':f2(v.D_BOX)+' µm of box'}).`]:['w','Trench depth or clearance out of range.']);
  const n=v.EL_L/v.PITCH; if(Math.abs(n-Math.round(n))>1e-9) out.push(['w',`EL_L/PITCH = ${n.toFixed(3)} is not an integer.`]);
  out.push(Math.abs(2*v.Z_WIN+v.L_WIN-v.PITCH)<1e-12?['g',`Ports at the centre of a solid stretch: ${f2(v.Z_WIN)} µm of plain line before the first window and after the last.`]:['w','Ports not centred on a solid-ground stretch (2·Z_WIN + L_WIN ≠ PITCH).']);
  if(v.L_OPEN>=v.L_WIN) out.push(['w','Rim opening longer than the window.']);
