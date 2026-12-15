@@ -62,7 +62,28 @@ SIM = {
     "F_MAX": 100.0,          # GHz (paper Fig. 4 goes to 100 GHz)
     "TOUCHSTONE_SAMPLES": 1001,
     "XMIN_BOUNDARY": "electric",   # PEC under the quartz (metal chuck / epoxy)
+    "METAL": "surface",      # surface: Gold = Lossy metal (surface impedance, thick-metal model)
+                             # volume:  Gold = Normal conductor, current solved inside the metal
+                             #          (run.py/check.py/preflight.py --metal volume)
 }
+
+SIGMA_AU = 4.561e7           # S/m, CST library gold
+
+
+def skin_depth_mm(f_ghz, sigma=SIGMA_AU):
+    return 1e3 / math.sqrt(math.pi * f_ghz * 1e9 * 4e-7 * math.pi * sigma)
+
+
+def mat_gold(sim):
+    """Surface: library Lossy metal. Volume: the same gold as a Normal material with
+    conductivity Kappa at all frequencies (drop the Lossy-metal section)."""
+    cap, code = model.MAT_GOLD
+    if sim.get("METAL", "surface") == "surface":
+        return model.MAT_GOLD
+    head, rest = code.split('     .FrqType "all"\n', 1)
+    tail = rest.split('     .Sigma "4.561e+007"\n', 1)[1]
+    head = head.replace('.FrqType "static"', '.FrqType "all"')
+    return (cap + " (volume conductor)", head + tail)
 
 
 def _mat_copy(block, name, eps, colour):
@@ -118,11 +139,17 @@ def repeat_united(solid):
 End With''')
 
 
-def mesh_steps(v, prof):
+def mesh_steps(v, prof, sim=None):
     """Cells along x, y, z of each gap refinement box: y cell = min gap / n_gap,
-    x cell = also <= thinnest layer in the box / n_layer."""
+    x cell = also <= thinnest layer in the box / n_layer.
+    Volume metal: also x cell <= skin depth/2 and y cell <= skin depth at F_MAX
+    (x lines run through every electrode, so this resolves the current inside)."""
     hy = min(v["GTOP"], v["GBOT"]) / prof["n_gap"]
     hx = min(hy, min(v["SLAB_H"], v["H_ETCH"], v["H1"], v["H2"]) / prof["n_layer"])
+    if sim and sim.get("METAL") == "volume":
+        d = skin_depth_mm(sim["F_MAX"])
+        hy = min(hy, d)
+        hx = min(hx, d / 2)
     nx = max(2, math.ceil((v["SLAB_H"] + v["H1"] + v["H2"]) / hx - 1e-9))
     ny = max(prof["n_gap"], math.ceil(max(v["GBOT"], v["GTOP"]) / hy - 1e-9))
     return [int(nx), int(ny), 1]
@@ -137,7 +164,7 @@ def build_history(params, sim, profile="normal"):
     cz2 = ("LP/2-L2/2", "LP/2+L2/2")
     top = ("H1", "H1+H2")
     H = [model.UNITS, ("new component: component1", f'Component.New "{C}"'),
-         MAT_QUARTZ, model.MAT_SIO2, model.MAT_LN, model.MAT_GOLD]
+         MAT_QUARTZ, model.MAT_SIO2, model.MAT_LN, mat_gold(sim)]
     # layer stack
     H += [
         brick("QUARTZ", "Quartz", ("-SUB_H-BOX_H-SLAB_H", "-BOX_H-SLAB_H"), yw, zc),
@@ -192,7 +219,7 @@ def build_history(params, sim, profile="normal"):
         brick("MESH GAP", "Vacuum", ("-SLAB_H", "H1+H2"), ("YC-GBOT/2", "YC+GBOT/2"), zr),
         mirror_copy_y("MESH GAP"),                                                 # -> MESH GAP_1
         ("create group: meshgroup1", 'Group.Add "meshgroup1", "mesh"'),
-        ST.local_mesh("meshgroup1", mesh_steps(v, prof)),
+        ST.local_mesh("meshgroup1", mesh_steps(v, prof, sim)),
         ('add items to group: "meshgroup1"',
          f'Group.AddItem "solid${C}:MESH GAP", "meshgroup1"\nGroup.AddItem "solid${C}:MESH GAP_1", "meshgroup1"'),
         ('add items to group: "Excluded from Simulation"',

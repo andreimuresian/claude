@@ -175,7 +175,9 @@ class Replay:
                 n = p["Name"][0]
                 self.mats.add(n)
                 t = p.get("Type", ["Normal"])[0]
-                self.mats_type[n] = "metal" if "metal" in t.lower() or t == "PEC" else "diel"
+                kappa = self.e(p["Kappa"][0]) if "Kappa" in p else 0.0
+                good = "metal" in t.lower() or t == "PEC" or kappa > 1e5   # volume conductor
+                self.mats_type[n] = "metal" if good else "diel"
                 eps = [self.e(p[k][0]) for k in ("Epsilon", "EpsilonX", "EpsilonY", "EpsilonZ") if k in p]
                 self.mats_eps[n] = max(eps) if eps else 1.0
         elif obj == "Solid" and meth == "Insert":
@@ -311,6 +313,16 @@ def domain_box(R):
     return b
 
 
+def sim_with(design, metal=None):
+    """design.SIM with the --metal choice applied (only designs that define METAL)."""
+    sim = dict(design.SIM)
+    if metal:
+        if "METAL" not in sim:
+            sys.exit(f"--metal: design '{design.NAME}' has no metal option")
+        sim["METAL"] = metal
+    return sim
+
+
 def run_checks(design=None, params=None, sim=None, profile="normal", verbose=True):
     """Build the history of `design` and replay it offline. Returns (hist, problems, replay)."""
     import designs
@@ -393,9 +405,15 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Offline check of a design (no CST needed).")
     ap.add_argument("--design", default="trail", choices=designs.NAMES)
     ap.add_argument("--profile", default="normal")
+    ap.add_argument("--set", action="append", default=[], metavar="NAME=EXPR")
+    ap.add_argument("--metal", choices=["surface", "volume"])
     a = ap.parse_args()
     d = designs.get(a.design)
-    hist, problems, _ = run_checks(d, profile=a.profile)
+    params = dict(d.PARAMS)
+    for s in a.set:
+        n, _, x = s.partition("=")
+        params[n.strip()] = (x.strip(), params[n.strip()][1])
+    hist, problems, _ = run_checks(d, params, sim_with(d, a.metal), profile=a.profile)
     out = os.path.join(P.HERE, f"generated_history_{a.design}.txt")
     write_history(hist, out)
     print(f"History written to {out}")

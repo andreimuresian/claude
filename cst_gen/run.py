@@ -191,6 +191,8 @@ def main():
     ap.add_argument("--close", action="store_true")
     ap.add_argument("--template")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--metal", choices=["surface", "volume"],
+                    help="gold model: surface (Lossy metal, default) or volume (current inside)")
     a = ap.parse_args()
 
     # ---- solve an existing (already inspected) project --------------------
@@ -234,7 +236,7 @@ def main():
             sys.exit(f"--set: unknown parameter '{pname}'. Known: {', '.join(params)}")
         params[pname] = (expr.strip(), params[pname][1])
     values = evaluate_all(params)
-    sim = design.SIM
+    sim = check.sim_with(design, a.metal)
     length = a.length if a.length is not None else values["EL_L"]
 
     run_dir = os.path.join(P.LOCAL_RUN_DIR, a.tapeout, name)
@@ -248,6 +250,8 @@ def main():
     log(f"Run '{name}'  design={a.design}  profile={a.profile}  stage={a.stage}  "
         f"{'(DRY RUN - simulated CST)' if a.dry_run else ''}")
     log(f"Tapeout: {a.tapeout}")
+    if "METAL" in sim:
+        log(f"Metal  : {sim['METAL']}")
     log(f"Project: {prj_path}")
     log(f"Results: {res_dir}")
 

@@ -31,6 +31,9 @@ python run.py --project "%USERPROFILE%\cst_runs\Y1\Y1.cst" --length 5
 One go (no inspection): `python run.py --design yue2024 --stage solve --name Y1`.
 
 Variants without editing files: `--set GTOP=3/1000 --set EL_L=1`, `--profile draft`.
+Gold model (yue2024): `--metal surface` (default, Lossy metal = surface impedance) or
+`--metal volume` (Normal conductor, current solved inside; x cell <= skin depth/2 and
+y cell <= skin depth at F_MAX in the gap boxes). Use volume when metal ~ skin depth thick.
 
 ### Check the geometry by hand, without Python touching CST (e.g. while another run solves)
 
