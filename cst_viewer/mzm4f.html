@@ -4205,7 +4205,7 @@ const NW=()=>val.L_S!=null?2*val.L_S/val.PITCH:val.EL_L/val.PITCH;
 function checks(){
  const out=[], v=val;
  if(M.errs.length) for(const e of M.errs) out.push(['w','Replay error — '+e]);
- else out.push(['g',`History replayed with no errors: ${M.S.size} solids. Each ground has ${Math.round(NW())} windows.`]);
+ else out.push(['g',`History replayed with no errors: ${M.S.size} solids. ${val.WS_CORE!=null?'Each signal edge':'Each ground'} has ${Math.round(NW())} windows.`]);
  const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'); const bb=real.map(sbb); const ov=[];
  for(let i=0;i<real.length;i++)for(let j=i+1;j<real.length;j++){
   if(real[i].holes.has(real[j].name)||real[j].holes.has(real[i].name))continue;

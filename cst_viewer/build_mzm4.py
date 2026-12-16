@@ -121,7 +121,7 @@ cut("function checks(){", "function table(){", r"""const NW=()=>val.L_S!=null?2*
 function checks(){
  const out=[], v=val;
  if(M.errs.length) for(const e of M.errs) out.push(['w','Replay error — '+e]);
- else out.push(['g',`History replayed with no errors: ${M.S.size} solids. Each ground has ${Math.round(NW())} windows.`]);
+ else out.push(['g',`History replayed with no errors: ${M.S.size} solids. ${val.WS_CORE!=null?'Each signal edge':'Each ground'} has ${Math.round(NW())} windows.`]);
  const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'); const bb=real.map(sbb); const ov=[];
  for(let i=0;i<real.length;i++)for(let j=i+1;j<real.length;j++){
   if(real[i].holes.has(real[j].name)||real[j].holes.has(real[i].name))continue;
@@ -203,6 +203,15 @@ if DESIGN == "mzm4r":
         " else {const w=toW(val.CLAD_H+val.MTX,0,val.L_T);c.set(w[0],w[1],w[2]);cam.position.set(c.x+90,c.y+110,c.z-130)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
+if DESIGN == "mzm4s":
+    sub("<title>MZM straight GSG line (4 mm) — geometry check</title>",
+        "<title>T-rail signal line (tees on the signal) — geometry check</title>")
+    cut("<header>", "</header>", """<header>
+<h1>Straight GSG line, 4.0 mm — tees on the signal (50 µm pitch), plain grounds</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm4s</b>: equaliser technology (flat gold on the LN slab, cladding only outside the line). Dimensions are first guesses.</p>
+""")
+    sub("out.push(['g',`Ground: rim ${f2(v.W_RIM)} + window ${f2(v.W_WIN)} + back ${f2(v.W_BACK)} = ${f2(v.WG)} µm; outer edge at y = ±${f2(v.GE+v.WG)} µm inside the ±${f2(v.DEV_W/2)} µm chip.`]);",
+        "out.push(['g',`Signal: core ${f2(v.WS_CORE)} + 2 × (notch ${f2(v.W_WIN)} + rim ${f2(v.W_RIM)}) = ${f2(v.WS)} µm; plain grounds ${f2(v.WG)} µm, outer edge at ±${f2(v.GE+v.WG)} µm.`]);")
 if DESIGN == "mzm4f":
     sub("<title>MZM straight GSG line (4 mm) — geometry check</title>",
         "<title>Folded MZM electrode line — geometry check</title>")
