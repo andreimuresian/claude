@@ -414,55 +414,14 @@ With Solid
      .Version 1
 End With
 
-' ===== define brick: component1:SIO2 BUF S
-With Brick
-     .Reset
-     .Name "SIO2 BUF S"
-     .Component "component1"
-     .Material "SIO2"
-     .Xrange "0", "SIO2_BUFFER"
-     .Yrange "-WS/2+UNDER_OXIDE", "WS/2-UNDER_OXIDE"
-     .Zrange "0", "EL_L"
-     .Create
-End With
-
-' ===== define brick: component1:SIO2 BUF G
-With Brick
-     .Reset
-     .Name "SIO2 BUF G"
-     .Component "component1"
-     .Material "SIO2"
-     .Xrange "0", "SIO2_BUFFER"
-     .Yrange "GE+UNDER_OXIDE", "GE+WG"
-     .Zrange "0", "EL_L"
-     .Create
-End With
-
-' ===== transform: mirror component1:SIO2 BUF G
-With Transform
-     .Reset
-     .Name "component1:SIO2 BUF G"
-     .Origin "Free"
-     .Center "0", "0", "0"
-     .PlaneNormal "0", "1", "0"
-     .MultipleObjects "True"
-     .GroupObjects "False"
-     .Repetitions "1"
-     .MultipleSelection "False"
-     .Destination ""
-     .Material ""
-     .AutoDestination "True"
-     .Transform "Shape", "Mirror"
-End With
-
 ' ===== define brick: component1:EL WS
 With Brick
      .Reset
      .Name "EL WS"
      .Component "component1"
      .Material "Gold"
-     .Xrange "SIO2_BUFFER", "SIO2_BUFFER+MTX"
-     .Yrange "-WS/2+UNDER_OXIDE", "WS/2-UNDER_OXIDE"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-WS/2+W_FOOT", "WS/2-W_FOOT"
      .Zrange "0", "EL_L"
      .Create
 End With
@@ -473,8 +432,8 @@ With Brick
      .Name "EL WS WALL"
      .Component "component1"
      .Material "Gold"
-     .Xrange "0", "SIO2_BUFFER+MTX"
-     .Yrange "WS/2-UNDER_OXIDE", "WS/2-UNDER_OXIDE+MTX"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "WS/2-W_FOOT", "WS/2-W_FOOT+MTX"
      .Zrange "0", "EL_L"
      .Create
 End With
@@ -503,7 +462,7 @@ With Brick
      .Component "component1"
      .Material "Gold"
      .Xrange "0", "MTX"
-     .Yrange "WS/2-UNDER_OXIDE+MTX", "WS/2"
+     .Yrange "WS/2-W_FOOT+MTX", "WS/2"
      .Zrange "0", "EL_L"
      .Create
 End With
@@ -543,8 +502,8 @@ With Brick
      .Name "EL WG"
      .Component "component1"
      .Material "Gold"
-     .Xrange "SIO2_BUFFER", "SIO2_BUFFER+MTX"
-     .Yrange "GE+UNDER_OXIDE", "GE+WG"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "GE+W_FOOT", "GE+WG"
      .Zrange "0", "EL_L"
      .Create
 End With
@@ -555,8 +514,8 @@ With Brick
      .Name "EL WG WALL"
      .Component "component1"
      .Material "Gold"
-     .Xrange "0", "SIO2_BUFFER+MTX"
-     .Yrange "GE+UNDER_OXIDE-MTX", "GE+UNDER_OXIDE"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE+W_FOOT-MTX", "GE+W_FOOT"
      .Zrange "0", "EL_L"
      .Create
 End With
@@ -568,7 +527,7 @@ With Brick
      .Component "component1"
      .Material "Gold"
      .Xrange "0", "MTX"
-     .Yrange "GE", "GE+UNDER_OXIDE-MTX"
+     .Yrange "GE", "GE+W_FOOT-MTX"
      .Zrange "0", "EL_L"
      .Create
 End With
@@ -602,7 +561,7 @@ With Brick
      .Name "WIN"
      .Component "component1"
      .Material "Vacuum"
-     .Xrange "0", "SIO2_BUFFER+MTX"
+     .Xrange "0", "CLAD_H+MTX"
      .Yrange "GE+W_RIM", "GE+W_RIM+W_WIN"
      .Zrange "Z_WIN", "Z_WIN+L_WIN"
      .Create
@@ -614,7 +573,7 @@ With Brick
      .Name "OPEN"
      .Component "component1"
      .Material "Vacuum"
-     .Xrange "0", "SIO2_BUFFER+MTX"
+     .Xrange "0", "CLAD_H+MTX"
      .Yrange "GE", "GE+W_RIM"
      .Zrange "Z_WIN+L_WIN/2-L_OPEN/2", "Z_WIN+L_WIN/2+L_OPEN/2"
      .Create
@@ -677,7 +636,7 @@ With Brick
      .Name "TRENCH"
      .Component "component1"
      .Material "Vacuum"
-     .Xrange "-SLAB_H-D_BOX", "SIO2_BUFFER"
+     .Xrange "-SLAB_H-D_BOX", "CLAD_H"
      .Yrange "GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"
      .Zrange "Z_WIN+T_KEEP_Z", "Z_WIN+L_WIN-T_KEEP_Z"
      .Create
@@ -745,120 +704,130 @@ With Solid
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:SIO2 BUF G, component1:TRENCH
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:TRENCH
 With Solid
      .Version 10
-     .Insert "component1:SIO2 BUF G", "component1:TRENCH"
+     .Insert "component1:SIO2 CLAD", "component1:TRENCH"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:SIO2 BUF G_1, component1:TRENCH_1
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:TRENCH_1
 With Solid
      .Version 10
-     .Insert "component1:SIO2 BUF G_1", "component1:TRENCH_1"
+     .Insert "component1:SIO2 CLAD", "component1:TRENCH_1"
      .Version 1
 End With
 
-' ===== define brick: component1:AIR OVER
+' ===== define brick: component1:AIR GAP
 With Brick
      .Reset
-     .Name "AIR OVER"
+     .Name "AIR GAP"
      .Component "component1"
      .Material "Vacuum"
      .Xrange "0", "CLAD_H"
-     .Yrange "-GE-WG", "GE+WG"
+     .Yrange "WS/2-W_FOOT", "GE+W_FOOT"
      .Zrange "0", "DEV_L"
      .Create
 End With
 
-' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR OVER
+' ===== transform: mirror component1:AIR GAP
+With Transform
+     .Reset
+     .Name "component1:AIR GAP"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR GAP
 With Solid
      .Version 10
-     .Insert "component1:SIO2 CLAD", "component1:AIR OVER"
+     .Insert "component1:SIO2 CLAD", "component1:AIR GAP"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:RIB
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR GAP_1
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:RIB"
+     .Insert "component1:SIO2 CLAD", "component1:AIR GAP_1"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:RIB_1
+' ===== boolean insert shapes: component1:AIR GAP, component1:RIB
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:RIB_1"
+     .Insert "component1:AIR GAP", "component1:RIB"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 CAP
+' ===== boolean insert shapes: component1:AIR GAP, component1:SIO2 CAP
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:SIO2 CAP"
+     .Insert "component1:AIR GAP", "component1:SIO2 CAP"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 CAP_1
+' ===== boolean insert shapes: component1:AIR GAP, component1:EL WG
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:SIO2 CAP_1"
+     .Insert "component1:AIR GAP", "component1:EL WG"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:EL WS
+' ===== boolean insert shapes: component1:AIR GAP, component1:TRENCH
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:EL WS"
+     .Insert "component1:AIR GAP", "component1:TRENCH"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:EL WG
+' ===== boolean insert shapes: component1:AIR GAP, component1:EL WS
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:EL WG"
+     .Insert "component1:AIR GAP", "component1:EL WS"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:EL WG_1
+' ===== boolean insert shapes: component1:AIR GAP_1, component1:RIB_1
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:EL WG_1"
+     .Insert "component1:AIR GAP_1", "component1:RIB_1"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 BUF S
+' ===== boolean insert shapes: component1:AIR GAP_1, component1:SIO2 CAP_1
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:SIO2 BUF S"
+     .Insert "component1:AIR GAP_1", "component1:SIO2 CAP_1"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 BUF G
+' ===== boolean insert shapes: component1:AIR GAP_1, component1:EL WG_1
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:SIO2 BUF G"
+     .Insert "component1:AIR GAP_1", "component1:EL WG_1"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 BUF G_1
+' ===== boolean insert shapes: component1:AIR GAP_1, component1:TRENCH_1
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:SIO2 BUF G_1"
+     .Insert "component1:AIR GAP_1", "component1:TRENCH_1"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:TRENCH
+' ===== boolean insert shapes: component1:AIR GAP_1, component1:EL WS
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:TRENCH"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:AIR OVER, component1:TRENCH_1
-With Solid
-     .Version 10
-     .Insert "component1:AIR OVER", "component1:TRENCH_1"
+     .Insert "component1:AIR GAP_1", "component1:EL WS"
      .Version 1
 End With
 
@@ -868,8 +837,8 @@ With Brick
      .Name "PEC BRIDGE LAT"
      .Component "component1"
      .Material "PEC"
-     .Xrange "SIO2_BUFFER+MTX", "SIO2_BUFFER+MTX+BR_H"
-     .Yrange "GE+UNDER_OXIDE-MTX", "GE+WG"
+     .Xrange "CLAD_H+MTX", "CLAD_H+MTX+BR_H"
+     .Yrange "GE+W_FOOT-MTX", "GE+WG"
      .Zrange "0", "0"
      .Create
 End With
@@ -897,8 +866,8 @@ With Brick
      .Name "PEC BRIDGE CENTRAL"
      .Component "component1"
      .Material "PEC"
-     .Xrange "SIO2_BUFFER+MTX+PORT_H", "SIO2_BUFFER+MTX+BR_H"
-     .Yrange "-(GE+UNDER_OXIDE-MTX)", "GE+UNDER_OXIDE-MTX"
+     .Xrange "CLAD_H+MTX+PORT_H", "CLAD_H+MTX+BR_H"
+     .Yrange "-(GE+W_FOOT-MTX)", "GE+W_FOOT-MTX"
      .Zrange "0", "0"
      .Create
 End With
@@ -935,8 +904,8 @@ With Brick
      .Name "PORT RECT"
      .Component "component1"
      .Material "Vacuum"
-     .Xrange "SIO2_BUFFER+MTX", "SIO2_BUFFER+MTX+PORT_H"
-     .Yrange "-(WS/2-UNDER_OXIDE+MTX)", "WS/2-UNDER_OXIDE+MTX"
+     .Xrange "CLAD_H+MTX", "CLAD_H+MTX+PORT_H"
+     .Yrange "-(WS/2-W_FOOT+MTX)", "WS/2-W_FOOT+MTX"
      .Zrange "0", "0"
      .Create
 End With
@@ -2466,8 +2435,8 @@ With DiscreteFacePort
      .CurrentAmplitude "1.0"
      .Monitor "True"
      .CenterEdge "True"
-     .SetP1 "True", "0.003", "0", "0"
-     .SetP2 "True", "0.008", "0", "0"
+     .SetP1 "True", "0.0056", "0", "0"
+     .SetP2 "True", "0.0106", "0", "0"
      .LocalCoordinates "False"
      .InvertDirection "False"
      .UseProjection "False"
@@ -2494,8 +2463,8 @@ With DiscreteFacePort
      .CurrentAmplitude "1.0"
      .Monitor "True"
      .CenterEdge "True"
-     .SetP1 "True", "0.003", "0", "4"
-     .SetP2 "True", "0.008", "0", "4"
+     .SetP1 "True", "0.0056", "0", "4"
+     .SetP2 "True", "0.0106", "0", "4"
      .LocalCoordinates "False"
      .InvertDirection "False"
      .UseProjection "False"

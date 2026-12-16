@@ -108,8 +108,8 @@ details summary{cursor:pointer;min-height:32px}
  <div>
   <h2>How I read the spec</h2>
   <ul class="chk">
-   <li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 4.7 µm → LN slab 275 nm (top at x = 0) → LN rib 275 nm, 1.4 µm top, 60° walls, centred in each gap (y = ±9.6 µm) → SiO₂ cladding 3.6 µm only outside the line (|y| > 43.7 µm); over the line it is air, as in the baseline (AIR OVER).</li>
-   <li><b>Lifted electrodes (coworker tapeout):</b> gold MTX on a SiO₂ buffer SIO2_BUFFER; over UNDER_OXIDE at each gap edge it steps down to the LN (wall MTX wide + low strip). Buffer removed inside the trenches.</li>
+   <li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 4.7 µm → LN slab 275 nm (top at x = 0) → LN rib 275 nm, 1.4 µm top, 60° walls, centred in each gap (y = ±9.6 µm) → SiO₂ cladding 3.6 µm everywhere, except in each gap band (air) between the gold feet.</li>
+   <li><b>Lifted electrodes:</b> gold MTX on top of the cladding (x = CLAD_H); over W_FOOT at each gap edge it steps down to the LN (wall MTX wide + low strip MTX thick). Trench also removes the cladding under the window.</li>
    <li><b>Electrodes:</b> gold, MTX = 2 µm. Signal 15 µm, gaps 4.2 µm, grounds 32 µm (2 rim + 18 window + 12 back), ends at y = ±43.7 µm.</li>
    <li><b>Cap:</b> SiO₂, 2.0 × 1.4 µm, on the slab, over each rib, surrounded by air in the gap.</li>
    <li><b>Windows:</b> per 200 µm cell, a 120 × 18 µm window 2 µm behind the gap edge at z = 40 … 160 µm, rim cut over its central 40 µm (z = 80 … 120). One cutter, 19 copies united, mirrored, subtracted from the grounds; the holes are air.</li>
@@ -540,55 +540,14 @@ With Solid
      .Version 1
 End With
 
-' ===== define brick: component1:SIO2 BUF S
-With Brick
-     .Reset
-     .Name "SIO2 BUF S"
-     .Component "component1"
-     .Material "SIO2"
-     .Xrange "0", "SIO2_BUFFER"
-     .Yrange "-WS/2+UNDER_OXIDE", "WS/2-UNDER_OXIDE"
-     .Zrange "0", "EL_L"
-     .Create
-End With
-
-' ===== define brick: component1:SIO2 BUF G
-With Brick
-     .Reset
-     .Name "SIO2 BUF G"
-     .Component "component1"
-     .Material "SIO2"
-     .Xrange "0", "SIO2_BUFFER"
-     .Yrange "GE+UNDER_OXIDE", "GE+WG"
-     .Zrange "0", "EL_L"
-     .Create
-End With
-
-' ===== transform: mirror component1:SIO2 BUF G
-With Transform
-     .Reset
-     .Name "component1:SIO2 BUF G"
-     .Origin "Free"
-     .Center "0", "0", "0"
-     .PlaneNormal "0", "1", "0"
-     .MultipleObjects "True"
-     .GroupObjects "False"
-     .Repetitions "1"
-     .MultipleSelection "False"
-     .Destination ""
-     .Material ""
-     .AutoDestination "True"
-     .Transform "Shape", "Mirror"
-End With
-
 ' ===== define brick: component1:EL WS
 With Brick
      .Reset
      .Name "EL WS"
      .Component "component1"
      .Material "Gold"
-     .Xrange "SIO2_BUFFER", "SIO2_BUFFER+MTX"
-     .Yrange "-WS/2+UNDER_OXIDE", "WS/2-UNDER_OXIDE"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-WS/2+W_FOOT", "WS/2-W_FOOT"
      .Zrange "0", "EL_L"
      .Create
 End With
@@ -599,8 +558,8 @@ With Brick
      .Name "EL WS WALL"
      .Component "component1"
      .Material "Gold"
-     .Xrange "0", "SIO2_BUFFER+MTX"
-     .Yrange "WS/2-UNDER_OXIDE", "WS/2-UNDER_OXIDE+MTX"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "WS/2-W_FOOT", "WS/2-W_FOOT+MTX"
      .Zrange "0", "EL_L"
      .Create
 End With
@@ -629,7 +588,7 @@ With Brick
      .Component "component1"
      .Material "Gold"
      .Xrange "0", "MTX"
-     .Yrange "WS/2-UNDER_OXIDE+MTX", "WS/2"
+     .Yrange "WS/2-W_FOOT+MTX", "WS/2"
      .Zrange "0", "EL_L"
      .Create
 End With
@@ -669,8 +628,8 @@ With Brick
      .Name "EL WG"
      .Component "component1"
      .Material "Gold"
-     .Xrange "SIO2_BUFFER", "SIO2_BUFFER+MTX"
-     .Yrange "GE+UNDER_OXIDE", "GE+WG"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "GE+W_FOOT", "GE+WG"
      .Zrange "0", "EL_L"
      .Create
 End With
@@ -681,8 +640,8 @@ With Brick
      .Name "EL WG WALL"
      .Component "component1"
      .Material "Gold"
-     .Xrange "0", "SIO2_BUFFER+MTX"
-     .Yrange "GE+UNDER_OXIDE-MTX", "GE+UNDER_OXIDE"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE+W_FOOT-MTX", "GE+W_FOOT"
      .Zrange "0", "EL_L"
      .Create
 End With
@@ -694,7 +653,7 @@ With Brick
      .Component "component1"
      .Material "Gold"
      .Xrange "0", "MTX"
-     .Yrange "GE", "GE+UNDER_OXIDE-MTX"
+     .Yrange "GE", "GE+W_FOOT-MTX"
      .Zrange "0", "EL_L"
      .Create
 End With
@@ -728,7 +687,7 @@ With Brick
      .Name "WIN"
      .Component "component1"
      .Material "Vacuum"
-     .Xrange "0", "SIO2_BUFFER+MTX"
+     .Xrange "0", "CLAD_H+MTX"
      .Yrange "GE+W_RIM", "GE+W_RIM+W_WIN"
      .Zrange "Z_WIN", "Z_WIN+L_WIN"
      .Create
@@ -740,7 +699,7 @@ With Brick
      .Name "OPEN"
      .Component "component1"
      .Material "Vacuum"
-     .Xrange "0", "SIO2_BUFFER+MTX"
+     .Xrange "0", "CLAD_H+MTX"
      .Yrange "GE", "GE+W_RIM"
      .Zrange "Z_WIN+L_WIN/2-L_OPEN/2", "Z_WIN+L_WIN/2+L_OPEN/2"
      .Create
@@ -803,7 +762,7 @@ With Brick
      .Name "TRENCH"
      .Component "component1"
      .Material "Vacuum"
-     .Xrange "-SLAB_H-D_BOX", "SIO2_BUFFER"
+     .Xrange "-SLAB_H-D_BOX", "CLAD_H"
      .Yrange "GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"
      .Zrange "Z_WIN+T_KEEP_Z", "Z_WIN+L_WIN-T_KEEP_Z"
      .Create
@@ -871,120 +830,130 @@ With Solid
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:SIO2 BUF G, component1:TRENCH
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:TRENCH
 With Solid
      .Version 10
-     .Insert "component1:SIO2 BUF G", "component1:TRENCH"
+     .Insert "component1:SIO2 CLAD", "component1:TRENCH"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:SIO2 BUF G_1, component1:TRENCH_1
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:TRENCH_1
 With Solid
      .Version 10
-     .Insert "component1:SIO2 BUF G_1", "component1:TRENCH_1"
+     .Insert "component1:SIO2 CLAD", "component1:TRENCH_1"
      .Version 1
 End With
 
-' ===== define brick: component1:AIR OVER
+' ===== define brick: component1:AIR GAP
 With Brick
      .Reset
-     .Name "AIR OVER"
+     .Name "AIR GAP"
      .Component "component1"
      .Material "Vacuum"
      .Xrange "0", "CLAD_H"
-     .Yrange "-GE-WG", "GE+WG"
+     .Yrange "WS/2-W_FOOT", "GE+W_FOOT"
      .Zrange "0", "DEV_L"
      .Create
 End With
 
-' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR OVER
+' ===== transform: mirror component1:AIR GAP
+With Transform
+     .Reset
+     .Name "component1:AIR GAP"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR GAP
 With Solid
      .Version 10
-     .Insert "component1:SIO2 CLAD", "component1:AIR OVER"
+     .Insert "component1:SIO2 CLAD", "component1:AIR GAP"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:RIB
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR GAP_1
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:RIB"
+     .Insert "component1:SIO2 CLAD", "component1:AIR GAP_1"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:RIB_1
+' ===== boolean insert shapes: component1:AIR GAP, component1:RIB
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:RIB_1"
+     .Insert "component1:AIR GAP", "component1:RIB"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 CAP
+' ===== boolean insert shapes: component1:AIR GAP, component1:SIO2 CAP
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:SIO2 CAP"
+     .Insert "component1:AIR GAP", "component1:SIO2 CAP"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 CAP_1
+' ===== boolean insert shapes: component1:AIR GAP, component1:EL WG
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:SIO2 CAP_1"
+     .Insert "component1:AIR GAP", "component1:EL WG"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:EL WS
+' ===== boolean insert shapes: component1:AIR GAP, component1:TRENCH
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:EL WS"
+     .Insert "component1:AIR GAP", "component1:TRENCH"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:EL WG
+' ===== boolean insert shapes: component1:AIR GAP, component1:EL WS
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:EL WG"
+     .Insert "component1:AIR GAP", "component1:EL WS"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:EL WG_1
+' ===== boolean insert shapes: component1:AIR GAP_1, component1:RIB_1
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:EL WG_1"
+     .Insert "component1:AIR GAP_1", "component1:RIB_1"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 BUF S
+' ===== boolean insert shapes: component1:AIR GAP_1, component1:SIO2 CAP_1
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:SIO2 BUF S"
+     .Insert "component1:AIR GAP_1", "component1:SIO2 CAP_1"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 BUF G
+' ===== boolean insert shapes: component1:AIR GAP_1, component1:EL WG_1
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:SIO2 BUF G"
+     .Insert "component1:AIR GAP_1", "component1:EL WG_1"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:SIO2 BUF G_1
+' ===== boolean insert shapes: component1:AIR GAP_1, component1:TRENCH_1
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:SIO2 BUF G_1"
+     .Insert "component1:AIR GAP_1", "component1:TRENCH_1"
      .Version 1
 End With
 
-' ===== boolean insert shapes: component1:AIR OVER, component1:TRENCH
+' ===== boolean insert shapes: component1:AIR GAP_1, component1:EL WS
 With Solid
      .Version 10
-     .Insert "component1:AIR OVER", "component1:TRENCH"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:AIR OVER, component1:TRENCH_1
-With Solid
-     .Version 10
-     .Insert "component1:AIR OVER", "component1:TRENCH_1"
+     .Insert "component1:AIR GAP_1", "component1:EL WS"
      .Version 1
 End With
 
@@ -994,8 +963,8 @@ With Brick
      .Name "PEC BRIDGE LAT"
      .Component "component1"
      .Material "PEC"
-     .Xrange "SIO2_BUFFER+MTX", "SIO2_BUFFER+MTX+BR_H"
-     .Yrange "GE+UNDER_OXIDE-MTX", "GE+WG"
+     .Xrange "CLAD_H+MTX", "CLAD_H+MTX+BR_H"
+     .Yrange "GE+W_FOOT-MTX", "GE+WG"
      .Zrange "0", "0"
      .Create
 End With
@@ -1023,8 +992,8 @@ With Brick
      .Name "PEC BRIDGE CENTRAL"
      .Component "component1"
      .Material "PEC"
-     .Xrange "SIO2_BUFFER+MTX+PORT_H", "SIO2_BUFFER+MTX+BR_H"
-     .Yrange "-(GE+UNDER_OXIDE-MTX)", "GE+UNDER_OXIDE-MTX"
+     .Xrange "CLAD_H+MTX+PORT_H", "CLAD_H+MTX+BR_H"
+     .Yrange "-(GE+W_FOOT-MTX)", "GE+W_FOOT-MTX"
      .Zrange "0", "0"
      .Create
 End With
@@ -1061,8 +1030,8 @@ With Brick
      .Name "PORT RECT"
      .Component "component1"
      .Material "Vacuum"
-     .Xrange "SIO2_BUFFER+MTX", "SIO2_BUFFER+MTX+PORT_H"
-     .Yrange "-(WS/2-UNDER_OXIDE+MTX)", "WS/2-UNDER_OXIDE+MTX"
+     .Xrange "CLAD_H+MTX", "CLAD_H+MTX+PORT_H"
+     .Yrange "-(WS/2-W_FOOT+MTX)", "WS/2-W_FOOT+MTX"
      .Zrange "0", "0"
      .Create
 End With
@@ -1300,8 +1269,8 @@ With DiscreteFacePort
      .CurrentAmplitude "1.0"
      .Monitor "True"
      .CenterEdge "True"
-     .SetP1 "True", "0.003", "0", "0"
-     .SetP2 "True", "0.008", "0", "0"
+     .SetP1 "True", "0.0056", "0", "0"
+     .SetP2 "True", "0.0106", "0", "0"
      .LocalCoordinates "False"
      .InvertDirection "False"
      .UseProjection "False"
@@ -1328,8 +1297,8 @@ With DiscreteFacePort
      .CurrentAmplitude "1.0"
      .Monitor "True"
      .CenterEdge "True"
-     .SetP1 "True", "0.003", "0", "4"
-     .SetP2 "True", "0.008", "0", "4"
+     .SetP1 "True", "0.0056", "0", "4"
+     .SetP2 "True", "0.0106", "0", "4"
      .LocalCoordinates "False"
      .InvertDirection "False"
      .UseProjection "False"
@@ -1440,17 +1409,12 @@ const P0 = [
 [
 "LIFT_ON",
 "1",
-"1 = lifted electrodes, 0 = flat gold on the slab"
+"1 = lifted electrodes on the cladding, 0 = flat gold on the slab"
 ],
 [
-"SIO2_BUFFER",
-"1/1000",
-"SiO2 buffer under the lifted gold (TO CONFIRM)"
-],
-[
-"UNDER_OXIDE",
-"3/1000",
-"gold width on the LN at each gap edge, wall included (TO CONFIRM)"
+"W_FOOT",
+"5/1000",
+"gold width on the LN at each gap edge (wall included)"
 ],
 [
 "CAP_W",
@@ -1772,10 +1736,10 @@ function checks(){
  const rh=v.W_WG/2+v.RIB_DY;
  out.push(rh<v.GAP/2?['g',`Rib foot ${f2(2*rh)} µm wide, ${f2(v.GAP/2-rh)} µm clear of each electrode.`]:['w','Rib foot reaches the electrodes.']);
  out.push(v.CAP_W/2>=rh&&v.CAP_W<v.GAP?['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm covers the rib and clears the electrodes by ${f2((v.GAP-v.CAP_W)/2)} µm.`]:['w','Cap narrower than the rib foot, or touching the electrodes.']);
- const air=[...M.S.values()].find(s=>short(s.name)==='AIR OVER');
- out.push(air?['g',`Air over the line: y ±${f2(v.GE+v.WG)} µm, x 0 … ${f2(v.CLAD_H)} µm — gaps, windows and the space above the gold are air; SiO₂ cladding only outside.`]:['w','AIR OVER missing: cladding would fill the gaps.']);
- out.push(v.CAP_H<v.CLAD_H?['g',`Cap (${f2(v.CAP_H)} µm) lower than the cladding (${f2(v.CLAD_H)} µm); gold top at ${f2(v.MTX+(v.LIFT_ON>=0.5?v.SIO2_BUFFER:0))} µm.`]:['w','Cap taller than the cladding.']);
- if(v.LIFT_ON>=0.5) out.push(v.MTX<v.UNDER_OXIDE&&v.UNDER_OXIDE<Math.min(v.WS/2,v.WG)&&v.SIO2_BUFFER>0?['g',`Lifted electrodes: gold on ${f2(v.SIO2_BUFFER)} µm SiO₂ buffer; at each gap edge a ${f2(v.UNDER_OXIDE)} µm strip on the LN (wall ${f2(v.MTX)} + low strip ${f2(v.UNDER_OXIDE-v.MTX)} µm).`]:['w','Lift geometry invalid: need MTX < UNDER_OXIDE < min(WS/2, WG), SIO2_BUFFER > 0.']);
+ const lift=v.LIFT_ON>=0.5, air=[...M.S.values()].find(s=>short(s.name)===(lift?'AIR GAP':'AIR OVER'));
+ out.push(air?['g',lift?`Air in each gap band: |y| ${f2(v.WS/2-v.W_FOOT)} … ${f2(v.GE+v.W_FOOT)} µm, x 0 … ${f2(v.CLAD_H)} µm; cladding under the lifted gold and outside.`:`Air over the line: y ±${f2(v.GE+v.WG)} µm, x 0 … ${f2(v.CLAD_H)} µm; cladding only outside.`]:['w','Air region missing.']);
+ out.push(v.CAP_H<v.CLAD_H?['g',`Cap (${f2(v.CAP_H)} µm) lower than the cladding (${f2(v.CLAD_H)} µm); gold top at ${f2(v.MTX+(lift?v.CLAD_H:0))} µm.`]:['w','Cap taller than the cladding.']);
+ if(lift) out.push(v.MTX<v.W_FOOT&&v.W_FOOT<Math.min(v.WS/2,v.WG)?['g',`Lifted electrodes on the ${f2(v.CLAD_H)} µm cladding; at each gap edge a ${f2(v.W_FOOT)} µm foot on the LN (wall ${f2(v.MTX)} + low strip ${f2(v.W_FOOT-v.MTX)} µm).`]:['w','Lift geometry invalid: need MTX < W_FOOT < min(WS/2, WG).']);
  out.push(v.D_BOX>0&&v.D_BOX<=v.BOX_H+1e-12&&2*v.T_KEEP<v.W_WIN?['g',`Trench ${f2(v.W_WIN-2*v.T_KEEP)} × ${f2(v.L_WIN-2*v.T_KEEP)} µm under each window, ${f2(v.T_KEEP)} µm from the gold, ${f2(v.SLAB_H+v.D_BOX)} µm deep (slab + ${v.D_BOX>=v.BOX_H-1e-12?'full box, down to the Si':f2(v.D_BOX)+' µm of box'}).`]:['w','Trench depth or clearance out of range.']);
  const n=v.EL_L/v.PITCH; if(Math.abs(n-Math.round(n))>1e-9) out.push(['w',`EL_L/PITCH = ${n.toFixed(3)} is not an integer.`]);
  out.push(Math.abs(2*v.Z_WIN+v.L_WIN-v.PITCH)<1e-12?['g',`Ports at the centre of a solid stretch: ${f2(v.Z_WIN)} µm of plain line before the first window and after the last.`]:['w','Ports not centred on a solid-ground stretch (2·Z_WIN + L_WIN ≠ PITCH).']);

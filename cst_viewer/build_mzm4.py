@@ -51,8 +51,8 @@ sub("<code>GTOP = 0.0026</code>", "<code>GAP = 0.0042</code>")
 sub("Reset to paper values", "Reset to spec values")
 cut("<h2>How I read the paper</h2>", "</ul>", """<h2>How I read the spec</h2>
   <ul class="chk">
-   <li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 4.7 µm → LN slab 275 nm (top at x = 0) → LN rib 275 nm, 1.4 µm top, 60° walls, centred in each gap (y = ±9.6 µm) → SiO₂ cladding 3.6 µm only outside the line (|y| > 43.7 µm); over the line it is air, as in the baseline (AIR OVER).</li>
-   <li><b>Lifted electrodes (coworker tapeout):</b> gold MTX on a SiO₂ buffer SIO2_BUFFER; over UNDER_OXIDE at each gap edge it steps down to the LN (wall MTX wide + low strip). Buffer removed inside the trenches.</li>
+   <li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 4.7 µm → LN slab 275 nm (top at x = 0) → LN rib 275 nm, 1.4 µm top, 60° walls, centred in each gap (y = ±9.6 µm) → SiO₂ cladding 3.6 µm everywhere, except in each gap band (air) between the gold feet.</li>
+   <li><b>Lifted electrodes:</b> gold MTX on top of the cladding (x = CLAD_H); over W_FOOT at each gap edge it steps down to the LN (wall MTX wide + low strip MTX thick). Trench also removes the cladding under the window.</li>
    <li><b>Electrodes:</b> gold, MTX = 2 µm. Signal 15 µm, gaps 4.2 µm, grounds 32 µm (2 rim + 18 window + 12 back), ends at y = ±43.7 µm.</li>
    <li><b>Cap:</b> SiO₂, 2.0 × 1.4 µm, on the slab, over each rib, surrounded by air in the gap.</li>
    <li><b>Windows:</b> per 200 µm cell, a 120 × 18 µm window 2 µm behind the gap edge at z = 40 … 160 µm, rim cut over its central 40 µm (z = 80 … 120). One cutter, 19 copies united, mirrored, subtracted from the grounds; the holes are air.</li>
@@ -111,10 +111,10 @@ cut("function checks(){", "function table(){", r"""function checks(){
  const rh=v.W_WG/2+v.RIB_DY;
  out.push(rh<v.GAP/2?['g',`Rib foot ${f2(2*rh)} µm wide, ${f2(v.GAP/2-rh)} µm clear of each electrode.`]:['w','Rib foot reaches the electrodes.']);
  out.push(v.CAP_W/2>=rh&&v.CAP_W<v.GAP?['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm covers the rib and clears the electrodes by ${f2((v.GAP-v.CAP_W)/2)} µm.`]:['w','Cap narrower than the rib foot, or touching the electrodes.']);
- const air=[...M.S.values()].find(s=>short(s.name)==='AIR OVER');
- out.push(air?['g',`Air over the line: y ±${f2(v.GE+v.WG)} µm, x 0 … ${f2(v.CLAD_H)} µm — gaps, windows and the space above the gold are air; SiO₂ cladding only outside.`]:['w','AIR OVER missing: cladding would fill the gaps.']);
- out.push(v.CAP_H<v.CLAD_H?['g',`Cap (${f2(v.CAP_H)} µm) lower than the cladding (${f2(v.CLAD_H)} µm); gold top at ${f2(v.MTX+(v.LIFT_ON>=0.5?v.SIO2_BUFFER:0))} µm.`]:['w','Cap taller than the cladding.']);
- if(v.LIFT_ON>=0.5) out.push(v.MTX<v.UNDER_OXIDE&&v.UNDER_OXIDE<Math.min(v.WS/2,v.WG)&&v.SIO2_BUFFER>0?['g',`Lifted electrodes: gold on ${f2(v.SIO2_BUFFER)} µm SiO₂ buffer; at each gap edge a ${f2(v.UNDER_OXIDE)} µm strip on the LN (wall ${f2(v.MTX)} + low strip ${f2(v.UNDER_OXIDE-v.MTX)} µm).`]:['w','Lift geometry invalid: need MTX < UNDER_OXIDE < min(WS/2, WG), SIO2_BUFFER > 0.']);
+ const lift=v.LIFT_ON>=0.5, air=[...M.S.values()].find(s=>short(s.name)===(lift?'AIR GAP':'AIR OVER'));
+ out.push(air?['g',lift?`Air in each gap band: |y| ${f2(v.WS/2-v.W_FOOT)} … ${f2(v.GE+v.W_FOOT)} µm, x 0 … ${f2(v.CLAD_H)} µm; cladding under the lifted gold and outside.`:`Air over the line: y ±${f2(v.GE+v.WG)} µm, x 0 … ${f2(v.CLAD_H)} µm; cladding only outside.`]:['w','Air region missing.']);
+ out.push(v.CAP_H<v.CLAD_H?['g',`Cap (${f2(v.CAP_H)} µm) lower than the cladding (${f2(v.CLAD_H)} µm); gold top at ${f2(v.MTX+(lift?v.CLAD_H:0))} µm.`]:['w','Cap taller than the cladding.']);
+ if(lift) out.push(v.MTX<v.W_FOOT&&v.W_FOOT<Math.min(v.WS/2,v.WG)?['g',`Lifted electrodes on the ${f2(v.CLAD_H)} µm cladding; at each gap edge a ${f2(v.W_FOOT)} µm foot on the LN (wall ${f2(v.MTX)} + low strip ${f2(v.W_FOOT-v.MTX)} µm).`]:['w','Lift geometry invalid: need MTX < W_FOOT < min(WS/2, WG).']);
  out.push(v.D_BOX>0&&v.D_BOX<=v.BOX_H+1e-12&&2*v.T_KEEP<v.W_WIN?['g',`Trench ${f2(v.W_WIN-2*v.T_KEEP)} × ${f2(v.L_WIN-2*v.T_KEEP)} µm under each window, ${f2(v.T_KEEP)} µm from the gold, ${f2(v.SLAB_H+v.D_BOX)} µm deep (slab + ${v.D_BOX>=v.BOX_H-1e-12?'full box, down to the Si':f2(v.D_BOX)+' µm of box'}).`]:['w','Trench depth or clearance out of range.']);
  const n=v.EL_L/v.PITCH; if(Math.abs(n-Math.round(n))>1e-9) out.push(['w',`EL_L/PITCH = ${n.toFixed(3)} is not an integer.`]);
  out.push(Math.abs(2*v.Z_WIN+v.L_WIN-v.PITCH)<1e-12?['g',`Ports at the centre of a solid stretch: ${f2(v.Z_WIN)} µm of plain line before the first window and after the last.`]:['w','Ports not centred on a solid-ground stretch (2·Z_WIN + L_WIN ≠ PITCH).']);
