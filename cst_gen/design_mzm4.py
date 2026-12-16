@@ -46,6 +46,7 @@ PARAMS = {
     "RIB_ON":   ("1",        "0 = no LN rib (coworker model has slab only)"),
     "CLAD_OUT": ("1",        "0 = no cladding beyond the ground outer edges (coworker)"),
     "BOT_OPEN": ("0",        "1 = open bottom boundary instead of electric (coworker)"),
+    "SYM_Y":    ("0",        "1 = magnetic symmetry plane (Ht = 0) at y = 0: half the cells (coworker)"),
     "CAP_W":  ("2.0/1000",   "SiO2 cap width (centred on the rib)"),
     "CAP_H":  ("1.4/1000",   "SiO2 cap height (from the slab top)"),
     # --- GSG line ---------------------------------------------------------------
@@ -248,10 +249,11 @@ def build_history(params, sim, profile="normal"):
         add("PEC BRIDGE CENTRAL", "PEC BRIDGE LAT"),
         add("PEC BRIDGE CENTRAL", "PEC BRIDGE LAT_1"),
         model.translate("PEC BRIDGE CENTRAL", ("0", "0", "EL_L"), copy=True),     # -> PEC BRIDGE CENTRAL_1
-        ("define frequency range", f'Solver.FrequencyRange "{_f(sim["F_MIN"])}", "{_f(sim["F_MAX"])}"'),
+        ("define frequency range", f'Solver.FrequencyRange "{_f(sim["F_MIN"])}", "{_f(prof.get("fmax", sim["F_MAX"]))}"'),
         brick("PORT RECT", "Vacuum", (top, f"{top}+PORT_H"), (f"-({yp})", yp), ("0", "0")),
         model.translate("PORT RECT", ("0", "0", "EL_L"), copy=True),              # -> PORT RECT_1
-        ST.boundaries("open" if v.get("BOT_OPEN", 0) >= 0.5 else sim.get("XMIN_BOUNDARY", "electric")),
+        ST.boundaries("open" if v.get("BOT_OPEN", 0) >= 0.5 else sim.get("XMIN_BOUNDARY", "electric"),
+                      "magnetic" if v.get("SYM_Y", 0) >= 0.5 else "none"),
         model.clear_picks(),
         ST.mesh_global(prof),
         ST.background(v["AIR_X"]),

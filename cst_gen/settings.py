@@ -32,6 +32,8 @@ PROFILES = {
     "draft":    {"n_gap": 5,  "n_layer": 1, "cpw": 15, "stop_db": -30, "ratio": 60},
     "normal":   {"n_gap": 8,  "n_layer": 2, "cpw": 20, "stop_db": -30, "ratio": 60},
     "accurate": {"n_gap": 12, "n_layer": 3, "cpw": 30, "stop_db": -40, "ratio": 60},
+    # coworker's mesh rule: 100 cells/wavelength up to 60 GHz, ratio 100, -35 dB
+    "cw":       {"n_gap": 8,  "n_layer": 2, "cpw": 100, "stop_db": -35, "ratio": 100, "fmax": 60.0},
 }
 
 
@@ -177,7 +179,7 @@ def local_mesh(group, steps):
 End With''')
 
 
-def boundaries(xmin="electric"):
+def boundaries(xmin="electric", ysym="none"):
     return ("define boundaries", f'''With Boundary
      .Xmin "{xmin}"
      .Xmax "open"
@@ -186,7 +188,7 @@ def boundaries(xmin="electric"):
      .Zmin "open"
      .Zmax "open"
      .Xsymmetry "none"
-     .Ysymmetry "none"
+     .Ysymmetry "{ysym}"
      .Zsymmetry "none"
      .ApplyInAllDirections "False"
 End With''')
