@@ -42,6 +42,10 @@ PARAMS = {
     #     LN only over W_FOOT at each gap-facing edge (wall MTX wide + low strip) ----------
     "LIFT_ON": ("1",         "1 = lifted electrodes on the cladding, 0 = flat gold on the slab"),
     "W_FOOT":  ("5/1000",    "gold width on the LN at each gap edge (wall included)"),
+    # --- switches to reproduce the coworker model (tests) -------------------------
+    "RIB_ON":   ("1",        "0 = no LN rib (coworker model has slab only)"),
+    "CLAD_OUT": ("1",        "0 = no cladding beyond the ground outer edges (coworker)"),
+    "BOT_OPEN": ("0",        "1 = open bottom boundary instead of electric (coworker)"),
     "CAP_W":  ("2.0/1000",   "SiO2 cap width (centred on the rib)"),
     "CAP_H":  ("1.4/1000",   "SiO2 cap height (from the slab top)"),
     # --- GSG line ---------------------------------------------------------------
@@ -150,16 +154,22 @@ def build_history(params, sim, profile="normal"):
     H = [model.UNITS, ("new component: component1", f'Component.New "{C}"'),
          model.MAT_SILICON, model.MAT_SIO2, model.MAT_LN, model.MAT_GOLD]
     # layer stack
+    rib = v.get("RIB_ON", 1) >= 0.5
+    ycl = yw if v.get("CLAD_OUT", 1) >= 0.5 else ("-GE-WG", "GE+WG")
     H += [
         brick("SI", "Silicon (lossy)", ("-SI_H-BOX_H-SLAB_H", "-BOX_H-SLAB_H"), yw, ("-L_OFF", "DEV_L+L_OFF")),
         brick("SIO2 BOX", "SIO2", ("-BOX_H-SLAB_H", "-SLAB_H"), yw, zd),
         brick("SLAB", "LN", ("-SLAB_H", "0"), yw, zd),
-        brick("SIO2 CLAD", "SIO2", ("0", "CLAD_H"), yw, zd),
-        extrude_rib("RIB"), mirror_copy_y("RIB"),                                  # -> RIB_1
+        brick("SIO2 CLAD", "SIO2", ("0", "CLAD_H"), ycl, zd),
+    ]
+    if rib:
+        H += [extrude_rib("RIB"), mirror_copy_y("RIB")]                           # -> RIB_1
+    H += [
         brick("SIO2 CAP", "SIO2", ("0", "CAP_H"), ("YC-CAP_W/2", "YC+CAP_W/2"), zd),
         mirror_copy_y("SIO2 CAP"),                                                 # -> SIO2 CAP_1
-        insert("SIO2 CAP", "RIB"), insert("SIO2 CAP_1", "RIB_1"),
     ]
+    if rib:
+        H += [insert("SIO2 CAP", "RIB"), insert("SIO2 CAP_1", "RIB_1")]
     # GSG electrodes
     lift = v.get("LIFT_ON", 0) >= 0.5
     top = "CLAD_H+MTX" if lift else "MTX"               # x of the gold top (port, bridge, cutters)
@@ -217,7 +227,7 @@ def build_history(params, sim, profile="normal"):
               mirror_copy_y("AIR GAP"),                                            # -> AIR GAP_1
               insert("SIO2 CLAD", "AIR GAP"), insert("SIO2 CLAD", "AIR GAP_1")]
         for a, sfx in (("AIR GAP", ""), ("AIR GAP_1", "_1")):
-            for x in ["RIB", "SIO2 CAP", "EL WG"] + (["TRENCH"] if v["WIN_ON"] >= 0.5 else []):
+            for x in (["RIB"] if rib else []) + ["SIO2 CAP", "EL WG"] + (["TRENCH"] if v["WIN_ON"] >= 0.5 else []):
                 H.append(insert(a, x + sfx))
             H.append(insert(a, "EL WS"))
     else:
@@ -225,7 +235,7 @@ def build_history(params, sim, profile="normal"):
         # cut the cladding with the full air box first, then cut the air box with the line
         H.append(brick("AIR OVER", "Vacuum", ("0", "CLAD_H"), ("-GE-WG", "GE+WG"), zd))
         H.append(insert("SIO2 CLAD", "AIR OVER"))
-        for x in ["RIB", "RIB_1", "SIO2 CAP", "SIO2 CAP_1", "EL WS", "EL WG", "EL WG_1"]:
+        for x in (["RIB", "RIB_1"] if rib else []) + ["SIO2 CAP", "SIO2 CAP_1", "EL WS", "EL WG", "EL WG_1"]:
             H.append(insert("AIR OVER", x))
     yb = "GE+W_FOOT-MTX" if lift else "GE"          # bridge lands on the (lifted) ground top
     yp = "WS/2-W_FOOT+MTX" if lift else "WS/2"      # port spans the (lifted) signal top
@@ -241,7 +251,7 @@ def build_history(params, sim, profile="normal"):
         ("define frequency range", f'Solver.FrequencyRange "{_f(sim["F_MIN"])}", "{_f(sim["F_MAX"])}"'),
         brick("PORT RECT", "Vacuum", (top, f"{top}+PORT_H"), (f"-({yp})", yp), ("0", "0")),
         model.translate("PORT RECT", ("0", "0", "EL_L"), copy=True),              # -> PORT RECT_1
-        ST.boundaries(sim.get("XMIN_BOUNDARY", "electric")),
+        ST.boundaries("open" if v.get("BOT_OPEN", 0) >= 0.5 else sim.get("XMIN_BOUNDARY", "electric")),
         model.clear_picks(),
         ST.mesh_global(prof),
         ST.background(v["AIR_X"]),
@@ -326,6 +336,8 @@ def expected_solids(params):
         s = [x for x in s if x not in ("WIN", "WIN_1", "TRENCH", "TRENCH_1")]
     if v.get("LIFT_ON", 0) >= 0.5:
         s = [x for x in s if x != "AIR OVER"] + ["AIR GAP", "AIR GAP_1"]
+    if v.get("RIB_ON", 1) < 0.5:
+        s = [x for x in s if x not in ("RIB", "RIB_1")]
     if v.get("MESH_FINE", 0) >= 0.5:
         e, z = _fine_names(v)
         s += e + z
