@@ -177,5 +177,12 @@ if DESIGN == "mzm4r":
 <h1>MZM riser model — straight 1.6 mm · riser up · raised CPW 0.5 mm · riser down · straight 1.6 mm</h1>
 <p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm4r</b>, replayed and drawn here. Slice at z = L_T ∓ 0.01 mm to see the channel end; set RISER_ON = 0 and L_R = 0 for the reference R0.</p>
 """)
+    sub('<button id="cIso">3D view</button>',
+        '<button id="cIso">Riser (3D)</button><button id="cAll">Whole line</button>')
+    sub("else {const w=toW(val.MTX,val.YC,3*val.PITCH);c.set(w[0],w[1],w[2]);cam.position.set(c.x+110,c.y+130,c.z+150)}",
+        "else if(kind==='all'){cam.position.set(c.x+d*0.35,c.y+d*0.45,c.z+d*0.55)}\n"
+        " else {const w=toW(val.CLAD_H+val.MTX,0,val.L_T);c.set(w[0],w[1],w[2]);cam.position.set(c.x+90,c.y+110,c.z-130)}")
+    sub("$('cIso').addEventListener('click',()=>frame('iso'));",
+        "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
 open(os.path.join(HERE, f"{DESIGN}.html"), "w", encoding="utf-8").write(src)
 print(f"wrote cst_viewer/{DESIGN}.html")

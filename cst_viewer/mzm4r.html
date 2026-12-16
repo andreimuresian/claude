@@ -64,7 +64,7 @@ details summary{cursor:pointer;min-height:32px}
  <div>
   <div id="view"><div id="load">Loading 3D engine…</div><div id="tip"></div></div>
   <div class="bar">
-   <button id="cIso">3D view</button><button id="cXs">Look along z</button><button id="cTop">Top view</button>
+   <button id="cIso">Riser (3D)</button><button id="cAll">Whole line</button><button id="cXs">Look along z</button><button id="cTop">Top view</button>
    <label>Height ×<input type="range" id="hEx" min="1" max="100" value="20"> <b id="hExV">20</b></label>
    <label>Length ×<input type="range" id="lEx" min="1" max="100" value="30"> <b id="lExV">0.30</b></label>
   </div>
@@ -2368,7 +2368,8 @@ function frame(kind){
  const d=Math.max(s.x,s.y,s.z)*1.3;
  if(kind==='xs'){cam.position.set(c.x,c.y,c.z+d*1.2)}
  else if(kind==='top'){cam.position.set(c.x,c.y+d*1.4,c.z+0.001)}
- else {const w=toW(val.MTX,val.YC,3*val.PITCH);c.set(w[0],w[1],w[2]);cam.position.set(c.x+110,c.y+130,c.z+150)}
+ else if(kind==='all'){cam.position.set(c.x+d*0.35,c.y+d*0.45,c.z+d*0.55)}
+ else {const w=toW(val.CLAD_H+val.MTX,0,val.L_T);c.set(w[0],w[1],w[2]);cam.position.set(c.x+90,c.y+110,c.z-130)}
  ctl.target.copy(c); cam.near=d/10000; cam.far=d*20; cam.updateProjectionMatrix(); ctl.update(); R.render(scene,cam);
 }
 function hover(e){
@@ -2443,6 +2444,7 @@ function setPos(mode){const rg=sRange(mode);const t=mode==='top'?val.MTX/2:val.Z
 $('histShow').textContent=$('hist').textContent.trim();
 evalAll(); renderParams(); init3d(); rebuild(); setPos('xs'); slice();
 $('cIso').addEventListener('click',()=>frame('iso'));
+$('cAll').addEventListener('click',()=>frame('all'));
 $('cXs').addEventListener('click',()=>frame('xs'));
 $('cTop').addEventListener('click',()=>frame('top'));
 $('hEx').addEventListener('input',()=>{$('hExV').textContent=H();draw3d()});
