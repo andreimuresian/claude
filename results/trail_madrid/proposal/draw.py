@@ -5,7 +5,7 @@ bt=RIB/np.tan(np.radians(60)); C=dict(ln="#8b95a1",ox="#9fd0f5",au="#f2c14e",box
 fig,ax=plt.subplots(figsize=(13,6.2)); ax.set_xlim(-6.2,6.2); ax.set_ylim(-1.0,2.75); ax.set_aspect("equal"); ax.axis("off")
 ax.add_patch(R((-6.2,-1.0),12.4,1.0,fc=C["box"],ec="k",lw=.6)); ax.text(-6.0,-0.55,"SiO₂ BOX 4.7 µm",fontsize=10)
 ax.add_patch(R((-6.2,0),12.4,S,fc=C["ln"],ec="k",lw=.6)); ax.text(-6.0,0.09,"LN slab 275 nm (X-cut)",fontsize=10,color="w")
-ax.add_patch(R((-6.2,S),12.4,H1,fc=C["ox"],ec="k",lw=.6)); ax.text(-6.0,S+H1/2,f"SiO₂ cladding H1 = {H1} µm",fontsize=10,va="center")
+ax.add_patch(R((-6.2,S),12.4,H1,fc=C["ox"],ec="k",lw=.6)); ax.text(-6.0,S+H1/2,f"SiO₂ H1\n{H1} µm",fontsize=9,va="center")
 ax.add_patch(P([(-WG/2-bt,S),(WG/2+bt,S),(WG/2,S+RIB),(-WG/2,S+RIB)],fc=C["ln"],ec="k",lw=.6))
 for s in (1,-1):
     xs=[s*GB/2,s*(GB/2+W1)]; ax.add_patch(R((min(xs),S),W1,H1,fc=C["au"],ec="k",lw=.6))
