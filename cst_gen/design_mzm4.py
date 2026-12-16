@@ -57,7 +57,9 @@ PARAMS = {
     "EL_L":   ("4.0",        "line length = 20 cells"),
     "N_REP":  ("EL_L/PITCH-1", "copies of the first window (cells = N_REP+1)"),
     # --- trench under each window: LN slab + SiO2 box etched away -----------------
-    "T_KEEP": ("1/1000",     "trench clearance from the gold edges (y and z)"),
+    "T_KEEP": ("1/1000",     "trench clearance from the gold edges in y"),
+    "T_KEEP_Z": ("T_KEEP",   "trench clearance from the window ends in z (0 = no extra z mesh lines)"),
+    "WIN_ON": ("1",          "0 = plain CPW: no windows, no trench (test)"),
     "D_BOX":  ("BOX_H",      "box etch depth below the slab (BOX_H = down to the Si)"),
     # --- chip / simulation box ---------------------------------------------------
     "DEV_L":  ("EL_L",       "chip length (dielectrics)"),
@@ -161,7 +163,8 @@ def build_history(params, sim, profile="normal"):
         mirror_copy_y("EL WG"),                                                    # -> EL WG_1
     ]
     # window + rim opening of the first cell (+y ground), repeated, mirrored, cut out
-    H += [
+    if v["WIN_ON"] >= 0.5:
+      H += [
         brick("WIN", "Vacuum", mt, ("GE+W_RIM", "GE+W_RIM+W_WIN"), ("Z_WIN", "Z_WIN+L_WIN")),
         brick("OPEN", "Vacuum", mt, ("GE", "GE+W_RIM"),
               ("Z_WIN+L_WIN/2-L_OPEN/2", "Z_WIN+L_WIN/2+L_OPEN/2")),
@@ -169,16 +172,17 @@ def build_history(params, sim, profile="normal"):
         repeat_united("WIN"),
         mirror_copy_y("WIN"),                                                      # -> WIN_1
         insert("EL WG", "WIN"), insert("EL WG_1", "WIN_1"),
-    ]
+      ]
     # trench under each window (rim opening excluded): slab + box removed, T_KEEP from the gold
-    H += [
+    if v["WIN_ON"] >= 0.5:
+      H += [
         brick("TRENCH", "Vacuum", ("-SLAB_H-D_BOX", "0"),
-              ("GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"), ("Z_WIN+T_KEEP", "Z_WIN+L_WIN-T_KEEP")),
+              ("GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"), ("Z_WIN+T_KEEP_Z", "Z_WIN+L_WIN-T_KEEP_Z")),
         repeat_united("TRENCH"),
         mirror_copy_y("TRENCH"),                                                   # -> TRENCH_1
         insert("SLAB", "TRENCH"), insert("SLAB", "TRENCH_1"),
         insert("SIO2 BOX", "TRENCH"), insert("SIO2 BOX", "TRENCH_1"),
-    ]
+      ]
     # air over the line footprint (baseline 'AIR RECT OVER'): cladding only outside |y| > GE+WG
     # cut the cladding with the full air box first, then cut the air box with the line
     H.append(brick("AIR OVER", "Vacuum", ("0", "CLAD_H"), ("-GE-WG", "GE+WG"), zd))
@@ -235,7 +239,7 @@ def _z_edges(v):
 
 def _fine_names(v):
     e = [f"MESH EDGE {i}" for i in range(1, 5)]
-    z = [f"MESH Z {i}" for i in range(1, len(_z_edges(v)) + 1)] if v.get("ZE_ON", 1) >= 0.5 else []
+    z = [f"MESH Z {i}" for i in range(1, len(_z_edges(v)) + 1)] if v.get("ZE_ON", 1) >= 0.5 and v.get("WIN_ON", 1) >= 0.5 else []
     return e, z
 
 
@@ -277,6 +281,8 @@ def expected_solids(params):
          "EL WS", "EL WG", "EL WG_1", "WIN", "WIN_1", "TRENCH", "TRENCH_1", "MESH GAP", "MESH GAP_1",
          "PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1"]
     v = evaluate_all(params)
+    if v.get("WIN_ON", 1) < 0.5:
+        s = [x for x in s if x not in ("WIN", "WIN_1", "TRENCH", "TRENCH_1")]
     if v.get("MESH_FINE", 0) >= 0.5:
         e, z = _fine_names(v)
         s += e + z
@@ -318,8 +324,8 @@ def design_checks(v, R):
         p.append("design: CAP_W >= GAP (cap touches the electrodes)")
     if not (0 < v["D_BOX"] <= v["BOX_H"] + 1e-12):
         p.append("design: D_BOX must be in (0, BOX_H]")
-    if 2 * v["T_KEEP"] >= min(v["W_WIN"], v["L_WIN"]):
-        p.append("design: T_KEEP leaves no trench")
+    if 2 * v["T_KEEP"] >= v["W_WIN"] or 2 * v["T_KEEP_Z"] >= v["L_WIN"] or v["T_KEEP_Z"] < 0:
+        p.append("design: T_KEEP / T_KEEP_Z leave no trench (or T_KEEP_Z < 0)")
     if v["CAP_H"] >= v["CLAD_H"] or v["MTX"] >= v["CLAD_H"]:
         p.append("design: cap or metal taller than the cladding (CAP_H or MTX >= CLAD_H)")
     n = v["EL_L"] / v["PITCH"]

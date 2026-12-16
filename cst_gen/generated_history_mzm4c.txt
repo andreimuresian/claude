@@ -538,7 +538,7 @@ With Brick
      .Material "Vacuum"
      .Xrange "-SLAB_H-D_BOX", "0"
      .Yrange "GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"
-     .Zrange "Z_WIN+T_KEEP", "Z_WIN+L_WIN-T_KEEP"
+     .Zrange "Z_WIN+T_KEEP_Z", "Z_WIN+L_WIN-T_KEEP_Z"
      .Create
 End With
 
