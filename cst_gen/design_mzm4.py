@@ -38,6 +38,11 @@ PARAMS = {
     "RIB_DY": ("H_ETCH/tan(ALPHA*pi/180)", "lateral run of one rib sidewall"),
     "CLAD_H": ("3.6/1000",   "SiO2 cladding outside the line footprint"),
     "MTX":    ("2/1000",     "gold thickness"),
+    # --- lifted electrodes (as the coworker tapeout): gold on a SiO2 buffer, stepping
+    #     down to the LN only over UNDER_OXIDE at each gap-facing edge -------------------
+    "LIFT_ON":     ("1",       "1 = lifted electrodes, 0 = flat gold on the slab"),
+    "SIO2_BUFFER": ("1/1000",  "SiO2 buffer under the lifted gold (TO CONFIRM)"),
+    "UNDER_OXIDE": ("3/1000",  "gold width on the LN at each gap edge, wall included (TO CONFIRM)"),
     "CAP_W":  ("2.0/1000",   "SiO2 cap width (centred on the rib)"),
     "CAP_H":  ("1.4/1000",   "SiO2 cap height (from the slab top)"),
     # --- GSG line ---------------------------------------------------------------
@@ -157,16 +162,40 @@ def build_history(params, sim, profile="normal"):
         insert("SIO2 CAP", "RIB"), insert("SIO2 CAP_1", "RIB_1"),
     ]
     # GSG electrodes
-    H += [
-        brick("EL WS", "Gold", mt, ("-WS/2", "WS/2"), zr),
-        brick("EL WG", "Gold", mt, ("GE", "GE+WG"), zr),
-        mirror_copy_y("EL WG"),                                                    # -> EL WG_1
-    ]
+    lift = v.get("LIFT_ON", 0) >= 0.5
+    top = "SIO2_BUFFER+MTX" if lift else "MTX"          # x of the gold top (port, bridge, cutters)
+    if lift:
+        # signal: lifted top on the buffer; at each edge a wall (MTX wide) down to the LN and a
+        # low strip (MTX thick) out to the gap edge. Ground: the same, mirrored.
+        H += [
+            brick("SIO2 BUF S", "SIO2", ("0", "SIO2_BUFFER"), ("-WS/2+UNDER_OXIDE", "WS/2-UNDER_OXIDE"), zr),
+            brick("SIO2 BUF G", "SIO2", ("0", "SIO2_BUFFER"), ("GE+UNDER_OXIDE", "GE+WG"), zr),
+            mirror_copy_y("SIO2 BUF G"),                                           # -> SIO2 BUF G_1
+            brick("EL WS", "Gold", ("SIO2_BUFFER", top), ("-WS/2+UNDER_OXIDE", "WS/2-UNDER_OXIDE"), zr),
+            brick("EL WS WALL", "Gold", ("0", top), ("WS/2-UNDER_OXIDE", "WS/2-UNDER_OXIDE+MTX"), zr),
+            mirror_copy_y("EL WS WALL"),                                           # -> EL WS WALL_1
+            brick("EL WS LOW", "Gold", mt, ("WS/2-UNDER_OXIDE+MTX", "WS/2"), zr),
+            mirror_copy_y("EL WS LOW"),                                            # -> EL WS LOW_1
+            add("EL WS", "EL WS WALL"), add("EL WS", "EL WS WALL_1"),
+            add("EL WS", "EL WS LOW"), add("EL WS", "EL WS LOW_1"),
+            brick("EL WG", "Gold", ("SIO2_BUFFER", top), ("GE+UNDER_OXIDE", "GE+WG"), zr),
+            brick("EL WG WALL", "Gold", ("0", top), ("GE+UNDER_OXIDE-MTX", "GE+UNDER_OXIDE"), zr),
+            brick("EL WG LOW", "Gold", mt, ("GE", "GE+UNDER_OXIDE-MTX"), zr),
+            add("EL WG", "EL WG WALL"), add("EL WG", "EL WG LOW"),
+            mirror_copy_y("EL WG"),                                                # -> EL WG_1
+        ]
+    else:
+        H += [
+            brick("EL WS", "Gold", mt, ("-WS/2", "WS/2"), zr),
+            brick("EL WG", "Gold", mt, ("GE", "GE+WG"), zr),
+            mirror_copy_y("EL WG"),                                                # -> EL WG_1
+        ]
+    mtop = ("0", top)
     # window + rim opening of the first cell (+y ground), repeated, mirrored, cut out
     if v["WIN_ON"] >= 0.5:
       H += [
-        brick("WIN", "Vacuum", mt, ("GE+W_RIM", "GE+W_RIM+W_WIN"), ("Z_WIN", "Z_WIN+L_WIN")),
-        brick("OPEN", "Vacuum", mt, ("GE", "GE+W_RIM"),
+        brick("WIN", "Vacuum", mtop, ("GE+W_RIM", "GE+W_RIM+W_WIN"), ("Z_WIN", "Z_WIN+L_WIN")),
+        brick("OPEN", "Vacuum", mtop, ("GE", "GE+W_RIM"),
               ("Z_WIN+L_WIN/2-L_OPEN/2", "Z_WIN+L_WIN/2+L_OPEN/2")),
         add("WIN", "OPEN"),
         repeat_united("WIN"),
@@ -176,30 +205,39 @@ def build_history(params, sim, profile="normal"):
     # trench under each window (rim opening excluded): slab + box removed, T_KEEP from the gold
     if v["WIN_ON"] >= 0.5:
       H += [
-        brick("TRENCH", "Vacuum", ("-SLAB_H-D_BOX", "0"),
+        brick("TRENCH", "Vacuum", ("-SLAB_H-D_BOX", "SIO2_BUFFER" if lift else "0"),
               ("GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"), ("Z_WIN+T_KEEP_Z", "Z_WIN+L_WIN-T_KEEP_Z")),
         repeat_united("TRENCH"),
         mirror_copy_y("TRENCH"),                                                   # -> TRENCH_1
         insert("SLAB", "TRENCH"), insert("SLAB", "TRENCH_1"),
         insert("SIO2 BOX", "TRENCH"), insert("SIO2 BOX", "TRENCH_1"),
       ]
+      if lift:      # the trench also removes the buffer left in the window
+        H += [insert("SIO2 BUF G", "TRENCH"), insert("SIO2 BUF G_1", "TRENCH_1")]
     # air over the line footprint (baseline 'AIR RECT OVER'): cladding only outside |y| > GE+WG
     # cut the cladding with the full air box first, then cut the air box with the line
     H.append(brick("AIR OVER", "Vacuum", ("0", "CLAD_H"), ("-GE-WG", "GE+WG"), zd))
     H.append(insert("SIO2 CLAD", "AIR OVER"))
-    for s in ["RIB", "RIB_1", "SIO2 CAP", "SIO2 CAP_1", "EL WS", "EL WG", "EL WG_1"]:
+    inside = ["RIB", "RIB_1", "SIO2 CAP", "SIO2 CAP_1", "EL WS", "EL WG", "EL WG_1"]
+    if lift:
+        inside += ["SIO2 BUF S", "SIO2 BUF G", "SIO2 BUF G_1"]
+        if v["WIN_ON"] >= 0.5:
+            inside += ["TRENCH", "TRENCH_1"]
+    for s in inside:
         H.append(insert("AIR OVER", s))
+    yb = "GE+UNDER_OXIDE-MTX" if lift else "GE"          # bridge lands on the (lifted) ground top
+    yp = "WS/2-UNDER_OXIDE+MTX" if lift else "WS/2"      # port spans the (lifted) signal top
     # lumped-port feed, as in the baseline: PEC bridge joins the grounds PORT_H above the
     # signal; a discrete face port fills the slot signal top -> bridge (CPW mode only)
     H += [
-        brick("PEC BRIDGE LAT", "PEC", ("MTX", "MTX+BR_H"), ("GE", "GE+WG"), ("0", "0")),
+        brick("PEC BRIDGE LAT", "PEC", (top, f"{top}+BR_H"), (yb, "GE+WG"), ("0", "0")),
         mirror_copy_y("PEC BRIDGE LAT"),                                           # -> PEC BRIDGE LAT_1
-        brick("PEC BRIDGE CENTRAL", "PEC", ("MTX+PORT_H", "MTX+BR_H"), ("-GE", "GE"), ("0", "0")),
+        brick("PEC BRIDGE CENTRAL", "PEC", (f"{top}+PORT_H", f"{top}+BR_H"), (f"-({yb})", yb), ("0", "0")),
         add("PEC BRIDGE CENTRAL", "PEC BRIDGE LAT"),
         add("PEC BRIDGE CENTRAL", "PEC BRIDGE LAT_1"),
         model.translate("PEC BRIDGE CENTRAL", ("0", "0", "EL_L"), copy=True),     # -> PEC BRIDGE CENTRAL_1
         ("define frequency range", f'Solver.FrequencyRange "{_f(sim["F_MIN"])}", "{_f(sim["F_MAX"])}"'),
-        brick("PORT RECT", "Vacuum", ("MTX", "MTX+PORT_H"), ("-WS/2", "WS/2"), ("0", "0")),
+        brick("PORT RECT", "Vacuum", (top, f"{top}+PORT_H"), (f"-({yp})", yp), ("0", "0")),
         model.translate("PORT RECT", ("0", "0", "EL_L"), copy=True),              # -> PORT RECT_1
         ST.boundaries(sim.get("XMIN_BOUNDARY", "electric")),
         model.clear_picks(),
@@ -220,7 +258,8 @@ def build_history(params, sim, profile="normal"):
     ]
     if v.get("MESH_FINE", 0) >= 0.5:
         H += fine_mesh(v)
-    xa, xb = v["MTX"], v["MTX"] + v["PORT_H"]
+    xa = v["MTX"] + (v["SIO2_BUFFER"] if lift else 0.0)
+    xb = xa + v["PORT_H"]
     H += model.discrete_face_port(1, "PORT RECT", (xa, 0.0, 0.0), (xb, 0.0, 0.0))
     H += model.discrete_face_port(2, "PORT RECT_1", (xa, 0.0, v["EL_L"]), (xb, 0.0, v["EL_L"]))
     H += [ST.solver_td(prof), model.SOLVER_ACCEL, ("change solver type", 'ChangeSolverType "HF Time Domain"')]
@@ -283,6 +322,8 @@ def expected_solids(params):
     v = evaluate_all(params)
     if v.get("WIN_ON", 1) < 0.5:
         s = [x for x in s if x not in ("WIN", "WIN_1", "TRENCH", "TRENCH_1")]
+    if v.get("LIFT_ON", 0) >= 0.5:
+        s += ["SIO2 BUF S", "SIO2 BUF G", "SIO2 BUF G_1"]
     if v.get("MESH_FINE", 0) >= 0.5:
         e, z = _fine_names(v)
         s += e + z
@@ -295,7 +336,8 @@ def critical_gaps(v):
             ("ground front rim W_RIM", 1, v["GE"], v["GE"] + v["W_RIM"]),
             ("LN slab SLAB_H", 0, -v["SLAB_H"], 0.0),
             ("LN rib H_ETCH", 0, 0.0, v["H_ETCH"]),
-            ("metal MTX", 0, 0.0, v["MTX"])]
+            ("metal MTX", 0, 0.0, v["MTX"])] + (
+           [("SiO2 buffer SIO2_BUFFER", 0, 0.0, v["SIO2_BUFFER"])] if v.get("LIFT_ON", 0) >= 0.5 else [])
 
 
 def line_footprint(v):
@@ -326,8 +368,13 @@ def design_checks(v, R):
         p.append("design: D_BOX must be in (0, BOX_H]")
     if 2 * v["T_KEEP"] >= v["W_WIN"] or 2 * v["T_KEEP_Z"] >= v["L_WIN"] or v["T_KEEP_Z"] < 0:
         p.append("design: T_KEEP / T_KEEP_Z leave no trench (or T_KEEP_Z < 0)")
-    if v["CAP_H"] >= v["CLAD_H"] or v["MTX"] >= v["CLAD_H"]:
-        p.append("design: cap or metal taller than the cladding (CAP_H or MTX >= CLAD_H)")
+    if v["CAP_H"] >= v["CLAD_H"]:
+        p.append("design: cap taller than the cladding (CAP_H >= CLAD_H)")
+    if v.get("LIFT_ON", 0) >= 0.5:
+        if v["SIO2_BUFFER"] <= 0:
+            p.append("design: SIO2_BUFFER must be > 0 (or LIFT_ON = 0)")
+        if not (v["MTX"] < v["UNDER_OXIDE"] < min(v["WS"] / 2, v["WG"])):
+            p.append("design: need MTX < UNDER_OXIDE < min(WS/2, WG) (wall inside the edge strip)")
     n = v["EL_L"] / v["PITCH"]
     if abs(n - round(n)) > 1e-9:
         p.append(f"design: EL_L/PITCH = {n:.4f} is not an integer")
