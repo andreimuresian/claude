@@ -33,7 +33,7 @@ PARAMS = {
     "BOX_H":  ("4.7/1000",   "buried SiO2"),
     "SLAB_H": ("0.275/1000", "LN slab (unetched part)"),
     "H_ETCH": ("0.275/1000", "rib height above the slab"),
-    "W_WG":   ("1.4/1000",   "rib top width"),
+    "W_WG":   ("1.0/1000",   "rib top width"),
     "ALPHA":  ("60",         "rib sidewall angle (degrees)"),
     "RIB_DY": ("H_ETCH/tan(ALPHA*pi/180)", "lateral run of one rib sidewall"),
     "CLAD_H": ("3.6/1000",   "SiO2 cladding outside the line footprint"),
