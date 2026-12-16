@@ -150,6 +150,8 @@ class Replay:
             self.S[name] = _solid(p["Material"][0], [X + Y + Z])
         elif obj == "Extrude" and meth == "Create":
             self._extrude(p)
+        elif obj == "Cylinder" and meth == "Create":
+            self._cylinder(p)
         elif obj == "Port" and meth == "Create":
             self.ports.append({"n": p["PortNumber"][0], "wg": True,
                                "X": [self.e(x) for x in p["Xrange"]], "Y": [self.e(x) for x in p["Yrange"]],
@@ -212,6 +214,37 @@ class Replay:
         if p["Material"][0] not in self.mats:
             raise ValueError(f'material {p["Material"][0]} not defined')
         self.S[name] = _solid(p["Material"][0], prisms=[{"poly": poly, "z0": min(z0, z0 + h), "z1": max(z0, z0 + h)}])
+
+    def _cylinder(self, p):
+        """Ring with axis x, drawn as an inscribed staircase of boxes (never larger than
+        the true ring, so a reported overlap is real; slices touch, so a ring is one body)."""
+        if p["Axis"][0] != "x":
+            raise ValueError("checker supports cylinders with axis x only")
+        o = self.o()
+        X = [self.e(x) + o[0] for x in p["Xrange"]]
+        yc, zc = self.e(p["Ycenter"][0]) + o[1], self.e(p["Zcenter"][0]) + o[2]
+        ro, ri = self.e(p["OuterRadius"][0]), self.e(p.get("InnerRadius", ["0"])[0])
+        if not (ro > ri >= 0 and X[1] > X[0]):
+            raise ValueError("cylinder: need OuterRadius > InnerRadius >= 0 and a positive height")
+        name = f'{p["Component"][0]}:{p["Name"][0]}'
+        if name in self.S:
+            raise ValueError(f"solid {name} already exists")
+        n = 400
+        zs = sorted({round(-ro + 2 * ro * k / n, 15) for k in range(n + 1)} | {0.0, ri, -ri})
+        boxes = []
+        for z0, z1 in zip(zs, zs[1:]):
+            zin = 0.0 if z0 < 0 < z1 else min(abs(z0), abs(z1))
+            zout = max(abs(z0), abs(z1))
+            if zout >= ro:
+                continue
+            yo = (ro * ro - zout * zout) ** 0.5
+            if zin < ri:
+                yi = (ri * ri - zin * zin) ** 0.5
+                if yo > yi:
+                    boxes += [X + [yc - yo, yc - yi, zc + z0, zc + z1], X + [yc + yi, yc + yo, zc + z0, zc + z1]]
+            else:
+                boxes.append(X + [yc - yo, yc + yo, zc + z0, zc + z1])
+        self.S[name] = _solid(p["Material"][0], boxes)
 
     def _transform(self, p, kind):
         name = p["Name"][0]
@@ -284,6 +317,10 @@ class Replay:
             s["mat"] = a[1]
         elif cmd == "Solid.Insert":
             self._insert(a[0], a[1])
+        elif cmd == "Solid.Subtract":
+            self._insert(a[0], a[1])
+            self.get(a[0])["holes"].discard(a[1])
+            del self.S[a[1]]
         elif cmd == "WCS.ActivateWCS":
             self.wcs_on = a[0] == "local"
         elif cmd == "WCS.MoveWCS":

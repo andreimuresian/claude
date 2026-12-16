@@ -1,0 +1,4405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folded MZM electrode line — geometry check</title>
+<meta name="claude:search" content="Interactive 3D viewer that replays the generated CST Studio Suite VBA history of a 4 mm straight GSG electrode line with SiO2 cladding outside the line, over a thin-film lithium niobate rib waveguide, with periodic windows in the grounds. Edit parameters, rotate the model, inspect cross-sections and top views, read design-rule checks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mut:light-dark(#4a5068,#9aa3bf);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#c9d2ee,#2a3352);--cob:#1240e0;--warn:light-dark(#b42318,#ff8a80);--ok:light-dark(#067647,#7ee2a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(26px,4vw,40px)}h2{font-size:22px;margin-bottom:10px}
+header{background:var(--cob);color:#fff;padding:18px 20px}
+header p{margin:6px 0 0;max-width:70ch;opacity:.92;font-size:15px}
+main{max-width:1400px;margin:0 auto;padding:16px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;height:min(62vh,640px);min-height:380px;background:var(--zone);border:1px solid var(--line)}
+#view canvas{display:block;width:100%;height:100%}
+#tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);padding:6px 8px;font-size:13px;display:none;max-width:320px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,select{font:inherit;font-size:15px;min-height:40px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--cob)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cob);outline-offset:1px}
+label{font-size:14px;color:var(--mut)}
+input[type=range]{width:140px}
+input[type=text],input[type=number],textarea{font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:4px 6px}
+aside{background:var(--zone);border:1px solid var(--line);padding:12px;max-height:calc(min(62vh,640px) + 120px);overflow:auto}
+.params{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:center}
+.params input{width:100%}
+.params span{font-size:13px;font-family:ui-monospace,monospace}
+.tag{font-size:11px;padding:0 4px;border:1px solid var(--line);margin-left:4px;color:var(--mut)}
+.tag.inf{border-color:var(--ok);color:var(--ok)}
+.mats label{display:flex;gap:6px;align-items:center;color:var(--ink);padding:2px 0}
+.sw{width:14px;height:14px;border:1px solid var(--line);display:inline-block}
+section{margin-top:22px}
+#slice{width:100%;height:380px;background:var(--zone);border:1px solid var(--line);display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-family:ui-monospace,monospace;font-size:13px}
+tr.sel{background:var(--zone)}
+.scroll{overflow-x:auto}
+ul.chk{margin:0;padding-left:18px}ul.chk li{margin:4px 0}
+.w{color:var(--warn)}.g{color:var(--ok)}
+.note{font-size:13px;color:var(--mut)}
+textarea{width:100%;height:80px;font-size:14px}
+details summary{cursor:pointer;min-height:32px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<body>
+<header>
+<h1>Folded MZM line — 3 × 4.0 mm lifted straights, 2 raised U-bends</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm4f</b>, replayed and drawn here. Bend rings are drawn as fine staircases (CST builds true arcs). W_B and TAPER_L are dummy values.</p>
+</header>
+<main>
+<div class="top">
+ <div>
+  <div id="view"><div id="load">Loading 3D engine…</div><div id="tip"></div></div>
+  <div class="bar">
+   <button id="cIso">Bend A (3D)</button><button id="cAll">Whole device</button><button id="cXs">Look along z</button><button id="cTop">Top view</button>
+   <label>Height ×<input type="range" id="hEx" min="1" max="100" value="20"> <b id="hExV">20</b></label>
+   <label>Length ×<input type="range" id="lEx" min="1" max="100" value="30"> <b id="lExV">0.30</b></label>
+  </div>
+  <p class="note">Axes as in CST: x = vertical (stack), y = lateral, z = propagation. Height and length are scaled only for display. Hover over a solid to see its name. Si, SiO₂ (box, cladding, cap) are hidden in 3D by default — tick them under Materials. Slices always show every material.</p>
+ </div>
+ <aside>
+  <h2>Parameters (mm)</h2>
+  <p class="note">Expressions as in the CST Parameter List; value in mm shown on hover. ALPHA in degrees.</p>
+  <div class="params" id="params"></div>
+  <details style="margin-top:8px"><summary>Paste parameter list</summary>
+   <p class="note">Lines like <code>GAP = 0.0042</code> or copied CST Parameter List rows (name, then value).</p>
+   <textarea id="paste"></textarea><button id="apply">Apply</button>
+  </details>
+  <button id="reset" style="margin-top:8px">Reset to spec values</button>
+  <h2 style="margin-top:14px">Materials</h2>
+  <div class="mats" id="mats"></div>
+ </aside>
+</div>
+
+<section>
+ <h2>Checks</h2>
+ <ul class="chk" id="checks"></ul>
+</section>
+
+<section>
+ <h2>Slice</h2>
+ <div class="bar">
+  <select id="sMode"><option value="xs">Cross-section (y–x) at z</option><option value="top">Top view (z–y) at x</option></select>
+  <label id="sPosL">z = <input type="range" id="sPos" min="0" max="10000" value="50"> <b id="sPosV"></b></label>
+  <label>Window <select id="sWin"><option value="gap">One gap (zoom)</option><option value="line">Around the line</option><option value="all">Whole chip</option></select></label>
+  <span class="note" id="sNote"></span>
+ </div>
+ <svg id="slice"></svg>
+</section>
+
+<section class="grid2">
+ <div>
+  <h2>Solids after the history</h2>
+  <div class="scroll"><table class="stack" id="solids"><thead><tr><th>Solid</th><th>Material</th><th>x (µm)</th><th>y (µm)</th><th>z (µm)</th><th>Pieces</th></tr></thead><tbody></tbody></table></div>
+ </div>
+ <div>
+  <h2>How I read the spec</h2>
+  <ul class="chk">
+   <li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 4.7 µm → LN slab 275 nm (top at x = 0) → LN rib 275 nm, 1.4 µm top, 60° walls, centred in each gap (y = ±9.6 µm) → SiO₂ cladding 3.6 µm everywhere, except in each gap band (air) between the gold feet.</li>
+   <li><b>Lifted electrodes:</b> gold MTX on top of the cladding (x = CLAD_H); over W_FOOT at each gap edge it steps down to the LN (wall MTX wide + low strip MTX thick). Trench also removes the cladding under the window.</li>
+   <li><b>Electrodes:</b> gold, MTX = 2 µm. Signal 15 µm, gaps 4.2 µm, grounds 32 µm (2 rim + 18 window + 12 back), ends at y = ±43.7 µm.</li>
+   <li><b>Cap:</b> SiO₂, 2.0 × 1.4 µm, on the slab, over each rib, surrounded by air in the gap.</li>
+   <li><b>Windows:</b> per 200 µm cell, a 120 × 18 µm window 2 µm behind the gap edge at z = 40 … 160 µm, rim cut over its central 40 µm (z = 80 … 120). One cutter, 19 copies united, mirrored, subtracted from the grounds; the holes are air.</li>
+   <li><b>Trench:</b> under each window the LN slab and the SiO₂ box are etched to the Si (D_BOX = BOX_H), 1 µm clear of the gold on all four sides: 16 × 118 µm per window. The rim opening is not etched.</li>
+   <li><b>Ports:</b> lumped (discrete face port, signal top → PEC bridge 5 µm above), at z = 0 and 4.0 mm, both at the centre of an 80 µm solid stretch: 40 µm of plain line before the first window.</li>
+   <li><b>Solver:</b> TD, 0–130 GHz, GPU on, PEC at x min, open elsewhere, 50 µm air above. No field monitors, no bends.</li>
+  </ul></ul>
+ </div>
+</section>
+<details style="margin-top:22px"><summary>History replay log</summary><pre id="log" class="note"></pre></details>
+<details style="margin-top:8px"><summary>History (VBA)</summary><pre id="histShow" class="note"></pre></details>
+</main>
+
+<script id="hist" type="text/plain">
+' ===== define units
+With Units
+     .SetUnit "Length", "mm"
+     .SetUnit "Frequency", "GHz"
+     .SetUnit "Time", "ns"
+     .SetUnit "Temperature", "degC"
+End With
+
+' ===== new component: component1
+Component.New "component1"
+
+' ===== define material: Silicon (lossy)
+With Material
+     .Reset
+     .Name "Silicon (lossy)"
+     .Folder ""
+     .FrqType "all"
+     .Type "Normal"
+     .SetMaterialUnit "GHz", "mm"
+     .Epsilon "11.9"
+     .Mu "1.0"
+     .Kappa "2.5e-004"
+     .TanD "0.00"
+     .TanDFreq "0.0"
+     .TanDGiven "False"
+     .TanDModel "ConstTanD"
+     .KappaM "0.0"
+     .TanDM "0.0"
+     .TanDMFreq "0.0"
+     .TanDMGiven "False"
+     .TanDMModel "ConstKappa"
+     .DispModelEps "None"
+     .DispModelMu "None"
+     .DispersiveFittingSchemeEps "General 1st"
+     .DispersiveFittingSchemeMu "General 1st"
+     .UseGeneralDispersionEps "False"
+     .UseGeneralDispersionMu "False"
+     .Rho "2330.0"
+     .ThermalType "Normal"
+     .ThermalConductivity "148"
+     .SpecificHeat "700", "J/K/kg"
+     .SetActiveMaterial "all"
+     .MechanicsType "Isotropic"
+     .YoungsModulus "112"
+     .PoissonsRatio "0.28"
+     .ThermalExpansionRate "5.1"
+     .Colour "0.94", "0.82", "0.76"
+     .Wireframe "False"
+     .Transparency "0"
+     .Create
+End With
+
+' ===== define material: SIO2
+With Material
+     .Reset
+     .Name "SIO2"
+     .Folder ""
+     .Rho "0"
+     .ThermalType "Normal"
+     .ThermalConductivity "0"
+     .SpecificHeat "0", "J/K/kg"
+     .DynamicViscosity "0"
+     .UseEmissivity "True"
+     .Emissivity "0"
+     .MetabolicRate "0.0"
+     .VoxelConvection "0.0"
+     .BloodFlow "0"
+     .MechanicsType "Unused"
+     .SolarRadiationAbsorptionType "Opaque"
+     .Absorptance "0.0"
+     .UseSemiTransparencyCalculator "False"
+     .SolarRadTransmittance "0.0"
+     .SolarRadReflectance "0.0"
+     .SolarRadSpecimenThickness "0.0"
+     .SolarRadRefractiveIndex "1.0"
+     .SolarRadAbsorptionCoefficient "0.0"
+     .IntrinsicCarrierDensityModel "none"
+     .FrqType "all"
+     .Type "Normal"
+     .MaterialUnit "Frequency", "GHz"
+     .MaterialUnit "Geometry", "mm"
+     .MaterialUnit "Time", "ns"
+     .MaterialUnit "Temperature", "degC"
+     .Epsilon "3.9"
+     .Mu "1"
+     .Sigma "0"
+     .TanD "0.0"
+     .TanDFreq "0.0"
+     .TanDGiven "False"
+     .TanDModel "ConstTanD"
+     .SetConstTanDStrategyEps "AutomaticOrder"
+     .ConstTanDModelOrderEps "3"
+     .DjordjevicSarkarUpperFreqEps "0"
+     .SetElParametricConductivity "False"
+     .ReferenceCoordSystem "Global"
+     .CoordSystemType "Cartesian"
+     .SigmaM "0"
+     .TanDM "0.0"
+     .TanDMFreq "0.0"
+     .TanDMGiven "False"
+     .TanDMModel "ConstTanD"
+     .SetConstTanDStrategyMu "AutomaticOrder"
+     .ConstTanDModelOrderMu "3"
+     .DjordjevicSarkarUpperFreqMu "0"
+     .SetMagParametricConductivity "False"
+     .DispModelEps  "None"
+     .DispModelMu "None"
+     .DispersiveFittingSchemeEps "Nth Order"
+     .MaximalOrderNthModelFitEps "10"
+     .ErrorLimitNthModelFitEps "0.1"
+     .UseOnlyDataInSimFreqRangeNthModelEps "False"
+     .DispersiveFittingSchemeMu "Nth Order"
+     .MaximalOrderNthModelFitMu "10"
+     .ErrorLimitNthModelFitMu "0.1"
+     .UseOnlyDataInSimFreqRangeNthModelMu "False"
+     .UseGeneralDispersionEps "False"
+     .UseGeneralDispersionMu "False"
+     .NLAnisotropy "False"
+     .NLAStackingFactor "1"
+     .NLADirectionX "1"
+     .NLADirectionY "0"
+     .NLADirectionZ "0"
+     .Colour "0", "1", "1"
+     .Wireframe "False"
+     .Reflection "False"
+     .Allowoutline "True"
+     .Transparentoutline "False"
+     .Transparency "0"
+     .Create
+End With
+
+' ===== define material: LN
+With Material
+     .Reset
+     .Name "LN"
+     .Folder ""
+     .Rho "0"
+     .ThermalType "Normal"
+     .ThermalConductivity "0"
+     .SpecificHeat "0", "J/K/kg"
+     .DynamicViscosity "0"
+     .UseEmissivity "True"
+     .Emissivity "0"
+     .MetabolicRate "0.0"
+     .VoxelConvection "0.0"
+     .BloodFlow "0"
+     .MechanicsType "Unused"
+     .SolarRadiationAbsorptionType "Opaque"
+     .Absorptance "0.0"
+     .UseSemiTransparencyCalculator "False"
+     .SolarRadTransmittance "0.0"
+     .SolarRadReflectance "0.0"
+     .SolarRadSpecimenThickness "0.0"
+     .SolarRadRefractiveIndex "1.0"
+     .SolarRadAbsorptionCoefficient "0.0"
+     .IntrinsicCarrierDensityModel "none"
+     .FrqType "all"
+     .Type "Anisotropic"
+     .MaterialUnit "Frequency", "GHz"
+     .MaterialUnit "Geometry", "mm"
+     .MaterialUnit "Time", "ns"
+     .MaterialUnit "Temperature", "degC"
+     .EpsilonX "43"
+     .EpsilonY "28"
+     .EpsilonZ "43"
+     .MuX "1"
+     .MuY "1"
+     .MuZ "1"
+     .SigmaX "0"
+     .SigmaY "0"
+     .SigmaZ "0"
+     .TanDX "0.0"
+     .TanDY "0.0"
+     .TanDZ "0.0"
+     .TanDFreq "0.0"
+     .TanDGiven "False"
+     .TanDModel "ConstTanD"
+     .SetConstTanDStrategyEps "AutomaticOrder"
+     .ConstTanDModelOrderEpsX "3"
+     .ConstTanDModelOrderEpsY "3"
+     .ConstTanDModelOrderEpsZ "3"
+     .DjordjevicSarkarUpperFreqEps "0"
+     .SetElParametricConductivity "False"
+     .ReferenceCoordSystem "Global"
+     .CoordSystemType "Cartesian"
+     .SigmaMX "0"
+     .SigmaMY "0"
+     .SigmaMZ "0"
+     .TanDMX "0.0"
+     .TanDMY "0.0"
+     .TanDMZ "0.0"
+     .TanDMFreq "0.0"
+     .TanDMGiven "False"
+     .TanDMModel "ConstTanD"
+     .SetConstTanDStrategyMu "AutomaticOrder"
+     .ConstTanDModelOrderMuX "3"
+     .ConstTanDModelOrderMuY "3"
+     .ConstTanDModelOrderMuZ "3"
+     .DjordjevicSarkarUpperFreqMu "0"
+     .SetMagParametricConductivity "False"
+     .DispModelEps "None"
+     .DispModelMu "None"
+     .DispersiveFittingSchemeEps "Nth Order"
+     .MaximalOrderNthModelFitEps "10"
+     .ErrorLimitNthModelFitEps "0.1"
+     .UseOnlyDataInSimFreqRangeNthModelEps "False"
+     .DispersiveFittingSchemeMu "Nth Order"
+     .MaximalOrderNthModelFitMu "10"
+     .ErrorLimitNthModelFitMu "0.1"
+     .UseOnlyDataInSimFreqRangeNthModelMu "False"
+     .UseGeneralDispersionEps "False"
+     .UseGeneralDispersionMu "False"
+     .NLAnisotropy "False"
+     .NLAStackingFactor "1"
+     .NLADirectionX "1"
+     .NLADirectionY "0"
+     .NLADirectionZ "0"
+     .Colour "0", "0", "1"
+     .Wireframe "False"
+     .Reflection "False"
+     .Allowoutline "True"
+     .Transparentoutline "False"
+     .Transparency "0"
+     .Create
+End With
+
+' ===== define material: Gold
+With Material
+     .Reset
+     .Name "Gold"
+     .Folder ""
+     .FrqType "static"
+     .Type "Normal"
+     .SetMaterialUnit "Hz", "mm"
+     .Epsilon "1"
+     .Mu "1.0"
+     .Kappa "4.561e+007"
+     .TanD "0.0"
+     .TanDFreq "0.0"
+     .TanDGiven "False"
+     .TanDModel "ConstTanD"
+     .KappaM "0"
+     .TanDM "0.0"
+     .TanDMFreq "0.0"
+     .TanDMGiven "False"
+     .TanDMModel "ConstTanD"
+     .DispModelEps "None"
+     .DispModelMu "None"
+     .DispersiveFittingSchemeEps "General 1st"
+     .DispersiveFittingSchemeMu "General 1st"
+     .UseGeneralDispersionEps "False"
+     .UseGeneralDispersionMu "False"
+     .FrqType "all"
+     .Type "Lossy metal"
+     .MaterialUnit "Frequency", "GHz"
+     .MaterialUnit "Geometry", "mm"
+     .MaterialUnit "Time", "s"
+     .MaterialUnit "Temperature", "Kelvin"
+     .Mu "1.0"
+     .Sigma "4.561e+007"
+     .Rho "19320.0"
+     .ThermalType "Normal"
+     .ThermalConductivity "314.0"
+     .SpecificHeat "130", "J/K/kg"
+     .MetabolicRate "0"
+     .BloodFlow "0"
+     .VoxelConvection "0"
+     .MechanicsType "Isotropic"
+     .YoungsModulus "78"
+     .PoissonsRatio "0.42"
+     .ThermalExpansionRate "14"
+     .ReferenceCoordSystem "Global"
+     .CoordSystemType "Cartesian"
+     .NLAnisotropy "False"
+     .NLAStackingFactor "1"
+     .NLADirectionX "1"
+     .NLADirectionY "0"
+     .NLADirectionZ "0"
+     .Colour "1", "1", "0"
+     .Wireframe "False"
+     .Reflection "False"
+     .Allowoutline "True"
+     .Transparentoutline "False"
+     .Transparency "0"
+     .Create
+End With
+
+' ===== define brick: component1:SI
+With Brick
+     .Reset
+     .Name "SI"
+     .Component "component1"
+     .Material "Silicon (lossy)"
+     .Xrange "-SI_H-BOX_H-SLAB_H", "-BOX_H-SLAB_H"
+     .Yrange "Y_LO", "Y_HI"
+     .Zrange "Z_LO", "Z_HI"
+     .Create
+End With
+
+' ===== define brick: component1:SIO2 BOX
+With Brick
+     .Reset
+     .Name "SIO2 BOX"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "-BOX_H-SLAB_H", "-SLAB_H"
+     .Yrange "Y_LO", "Y_HI"
+     .Zrange "Z_LO", "Z_HI"
+     .Create
+End With
+
+' ===== define brick: component1:SLAB
+With Brick
+     .Reset
+     .Name "SLAB"
+     .Component "component1"
+     .Material "LN"
+     .Xrange "-SLAB_H", "0"
+     .Yrange "Y_LO", "Y_HI"
+     .Zrange "Z_LO", "Z_HI"
+     .Create
+End With
+
+' ===== define brick: component1:SIO2 CLAD
+With Brick
+     .Reset
+     .Name "SIO2 CLAD"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "0", "CLAD_H"
+     .Yrange "Y_LO", "Y_HI"
+     .Zrange "Z_LO", "Z_HI"
+     .Create
+End With
+
+' ===== define extrude: component1:RIB L0
+With Extrude
+     .Reset
+     .Name "RIB L0"
+     .Component "component1"
+     .Material "LN"
+     .Mode "Pointlist"
+     .Height "EL_L+TAPER_L-(-TAPER_L)"
+     .Twist "0.0"
+     .Taper "0.0"
+     .Origin "0.0", "0.0", "-TAPER_L"
+     .Uvector "1.0", "0.0", "0.0"
+     .Vvector "0.0", "1.0", "0.0"
+     .Point "0", "YC-W_WG/2-RIB_DY"
+     .LineTo "0", "YC+W_WG/2+RIB_DY"
+     .LineTo "H_ETCH", "YC+W_WG/2"
+     .LineTo "H_ETCH", "YC-W_WG/2"
+     .LineTo "0", "YC-W_WG/2-RIB_DY"
+     .Create
+End With
+
+' ===== transform: mirror component1:RIB L0
+With Transform
+     .Reset
+     .Name "component1:RIB L0"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:SIO2 CAP L0
+With Brick
+     .Reset
+     .Name "SIO2 CAP L0"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "0", "CAP_H"
+     .Yrange "YC-CAP_W/2", "YC+CAP_W/2"
+     .Zrange "-TAPER_L", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:SIO2 CAP L0
+With Transform
+     .Reset
+     .Name "component1:SIO2 CAP L0"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CAP L0, component1:RIB L0
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CAP L0", "component1:RIB L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CAP L0_1, component1:RIB L0_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CAP L0_1", "component1:RIB L0_1"
+     .Version 1
+End With
+
+' ===== define brick: component1:EL WS L0
+With Brick
+     .Reset
+     .Name "EL WS L0"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-WS/2+W_FOOT", "WS/2-W_FOOT"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WS WALL L0
+With Brick
+     .Reset
+     .Name "EL WS WALL L0"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "WS/2-W_FOOT", "WS/2-W_FOOT+MTX"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WS LOW L0
+With Brick
+     .Reset
+     .Name "EL WS LOW L0"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "MTX"
+     .Yrange "WS/2-W_FOOT+MTX", "WS/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:END WS L0 0
+With Brick
+     .Reset
+     .Name "END WS L0 0"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "WS/2-W_FOOT", "WS/2"
+     .Zrange "0", "MTX"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:EL WS WALL L0, component1:END WS L0 0
+Solid.Add "component1:EL WS WALL L0", "component1:END WS L0 0"
+
+' ===== define brick: component1:END WS L0 L
+With Brick
+     .Reset
+     .Name "END WS L0 L"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "WS/2-W_FOOT", "WS/2"
+     .Zrange "EL_L-MTX", "EL_L"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:EL WS WALL L0, component1:END WS L0 L
+Solid.Add "component1:EL WS WALL L0", "component1:END WS L0 L"
+
+' ===== transform: mirror component1:EL WS WALL L0
+With Transform
+     .Reset
+     .Name "component1:EL WS WALL L0"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== transform: mirror component1:EL WS LOW L0
+With Transform
+     .Reset
+     .Name "component1:EL WS LOW L0"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean add shapes: component1:EL WS L0, component1:EL WS WALL L0
+Solid.Add "component1:EL WS L0", "component1:EL WS WALL L0"
+
+' ===== boolean add shapes: component1:EL WS L0, component1:EL WS WALL L0_1
+Solid.Add "component1:EL WS L0", "component1:EL WS WALL L0_1"
+
+' ===== boolean add shapes: component1:EL WS L0, component1:EL WS LOW L0
+Solid.Add "component1:EL WS L0", "component1:EL WS LOW L0"
+
+' ===== boolean add shapes: component1:EL WS L0, component1:EL WS LOW L0_1
+Solid.Add "component1:EL WS L0", "component1:EL WS LOW L0_1"
+
+' ===== define brick: component1:EL WG L0
+With Brick
+     .Reset
+     .Name "EL WG L0"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "GE+W_FOOT", "GE+WG"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WG WALL L0
+With Brick
+     .Reset
+     .Name "EL WG WALL L0"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE+W_FOOT-MTX", "GE+W_FOOT"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WG LOW L0
+With Brick
+     .Reset
+     .Name "EL WG LOW L0"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "MTX"
+     .Yrange "GE", "GE+W_FOOT-MTX"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:EL WG L0, component1:EL WG WALL L0
+Solid.Add "component1:EL WG L0", "component1:EL WG WALL L0"
+
+' ===== boolean add shapes: component1:EL WG L0, component1:EL WG LOW L0
+Solid.Add "component1:EL WG L0", "component1:EL WG LOW L0"
+
+' ===== define brick: component1:END WG L0 0
+With Brick
+     .Reset
+     .Name "END WG L0 0"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE", "GE+W_FOOT"
+     .Zrange "0", "MTX"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:EL WG L0, component1:END WG L0 0
+Solid.Add "component1:EL WG L0", "component1:END WG L0 0"
+
+' ===== define brick: component1:END WG L0 L
+With Brick
+     .Reset
+     .Name "END WG L0 L"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE", "GE+W_FOOT"
+     .Zrange "EL_L-MTX", "EL_L"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:EL WG L0, component1:END WG L0 L
+Solid.Add "component1:EL WG L0", "component1:END WG L0 L"
+
+' ===== define brick: component1:WIN L0
+With Brick
+     .Reset
+     .Name "WIN L0"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE+W_RIM", "GE+W_RIM+W_WIN"
+     .Zrange "Z_WIN", "Z_WIN+L_WIN"
+     .Create
+End With
+
+' ===== define brick: component1:OPEN L0
+With Brick
+     .Reset
+     .Name "OPEN L0"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE", "GE+W_RIM"
+     .Zrange "Z_WIN+L_WIN/2-L_OPEN/2", "Z_WIN+L_WIN/2+L_OPEN/2"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:WIN L0, component1:OPEN L0
+Solid.Add "component1:WIN L0", "component1:OPEN L0"
+
+' ===== transform: translate component1:WIN L0
+With Transform
+     .Reset
+     .Name "component1:WIN L0"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:EL WG L0
+With Transform
+     .Reset
+     .Name "component1:EL WG L0"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== transform: mirror component1:WIN L0
+With Transform
+     .Reset
+     .Name "component1:WIN L0"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean insert shapes: component1:EL WG L0, component1:WIN L0
+With Solid
+     .Version 10
+     .Insert "component1:EL WG L0", "component1:WIN L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:EL WG L0_1, component1:WIN L0_1
+With Solid
+     .Version 10
+     .Insert "component1:EL WG L0_1", "component1:WIN L0_1"
+     .Version 1
+End With
+
+' ===== define brick: component1:TRENCH L0
+With Brick
+     .Reset
+     .Name "TRENCH L0"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H-D_BOX", "CLAD_H"
+     .Yrange "GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"
+     .Zrange "Z_WIN+T_KEEP_Z", "Z_WIN+L_WIN-T_KEEP_Z"
+     .Create
+End With
+
+' ===== transform: translate component1:TRENCH L0
+With Transform
+     .Reset
+     .Name "component1:TRENCH L0"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:TRENCH L0
+With Transform
+     .Reset
+     .Name "component1:TRENCH L0"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:AIR GAP L0
+With Brick
+     .Reset
+     .Name "AIR GAP L0"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CLAD_H"
+     .Yrange "WS/2-W_FOOT", "GE+W_FOOT"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:AIR GAP L0
+With Transform
+     .Reset
+     .Name "component1:AIR GAP L0"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define extrude: component1:RIB L1
+With Extrude
+     .Reset
+     .Name "RIB L1"
+     .Component "component1"
+     .Material "LN"
+     .Mode "Pointlist"
+     .Height "EL_L+TAPER_L-(-TAPER_L)"
+     .Twist "0.0"
+     .Taper "0.0"
+     .Origin "0.0", "0.0", "-TAPER_L"
+     .Uvector "1.0", "0.0", "0.0"
+     .Vvector "0.0", "1.0", "0.0"
+     .Point "0", "YC-W_WG/2-RIB_DY"
+     .LineTo "0", "YC+W_WG/2+RIB_DY"
+     .LineTo "H_ETCH", "YC+W_WG/2"
+     .LineTo "H_ETCH", "YC-W_WG/2"
+     .LineTo "0", "YC-W_WG/2-RIB_DY"
+     .Create
+End With
+
+' ===== transform: mirror component1:RIB L1
+With Transform
+     .Reset
+     .Name "component1:RIB L1"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:SIO2 CAP L1
+With Brick
+     .Reset
+     .Name "SIO2 CAP L1"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "0", "CAP_H"
+     .Yrange "YC-CAP_W/2", "YC+CAP_W/2"
+     .Zrange "-TAPER_L", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:SIO2 CAP L1
+With Transform
+     .Reset
+     .Name "component1:SIO2 CAP L1"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CAP L1, component1:RIB L1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CAP L1", "component1:RIB L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CAP L1_1, component1:RIB L1_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CAP L1_1", "component1:RIB L1_1"
+     .Version 1
+End With
+
+' ===== define brick: component1:EL WS L1
+With Brick
+     .Reset
+     .Name "EL WS L1"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-WS/2+W_FOOT", "WS/2-W_FOOT"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WS WALL L1
+With Brick
+     .Reset
+     .Name "EL WS WALL L1"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "WS/2-W_FOOT", "WS/2-W_FOOT+MTX"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WS LOW L1
+With Brick
+     .Reset
+     .Name "EL WS LOW L1"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "MTX"
+     .Yrange "WS/2-W_FOOT+MTX", "WS/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:END WS L1 0
+With Brick
+     .Reset
+     .Name "END WS L1 0"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "WS/2-W_FOOT", "WS/2"
+     .Zrange "0", "MTX"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:EL WS WALL L1, component1:END WS L1 0
+Solid.Add "component1:EL WS WALL L1", "component1:END WS L1 0"
+
+' ===== define brick: component1:END WS L1 L
+With Brick
+     .Reset
+     .Name "END WS L1 L"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "WS/2-W_FOOT", "WS/2"
+     .Zrange "EL_L-MTX", "EL_L"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:EL WS WALL L1, component1:END WS L1 L
+Solid.Add "component1:EL WS WALL L1", "component1:END WS L1 L"
+
+' ===== transform: mirror component1:EL WS WALL L1
+With Transform
+     .Reset
+     .Name "component1:EL WS WALL L1"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== transform: mirror component1:EL WS LOW L1
+With Transform
+     .Reset
+     .Name "component1:EL WS LOW L1"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean add shapes: component1:EL WS L1, component1:EL WS WALL L1
+Solid.Add "component1:EL WS L1", "component1:EL WS WALL L1"
+
+' ===== boolean add shapes: component1:EL WS L1, component1:EL WS WALL L1_1
+Solid.Add "component1:EL WS L1", "component1:EL WS WALL L1_1"
+
+' ===== boolean add shapes: component1:EL WS L1, component1:EL WS LOW L1
+Solid.Add "component1:EL WS L1", "component1:EL WS LOW L1"
+
+' ===== boolean add shapes: component1:EL WS L1, component1:EL WS LOW L1_1
+Solid.Add "component1:EL WS L1", "component1:EL WS LOW L1_1"
+
+' ===== define brick: component1:EL WG L1
+With Brick
+     .Reset
+     .Name "EL WG L1"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "GE+W_FOOT", "GE+WG"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WG WALL L1
+With Brick
+     .Reset
+     .Name "EL WG WALL L1"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE+W_FOOT-MTX", "GE+W_FOOT"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WG LOW L1
+With Brick
+     .Reset
+     .Name "EL WG LOW L1"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "MTX"
+     .Yrange "GE", "GE+W_FOOT-MTX"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:EL WG L1, component1:EL WG WALL L1
+Solid.Add "component1:EL WG L1", "component1:EL WG WALL L1"
+
+' ===== boolean add shapes: component1:EL WG L1, component1:EL WG LOW L1
+Solid.Add "component1:EL WG L1", "component1:EL WG LOW L1"
+
+' ===== define brick: component1:END WG L1 0
+With Brick
+     .Reset
+     .Name "END WG L1 0"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE", "GE+W_FOOT"
+     .Zrange "0", "MTX"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:EL WG L1, component1:END WG L1 0
+Solid.Add "component1:EL WG L1", "component1:END WG L1 0"
+
+' ===== define brick: component1:END WG L1 L
+With Brick
+     .Reset
+     .Name "END WG L1 L"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE", "GE+W_FOOT"
+     .Zrange "EL_L-MTX", "EL_L"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:EL WG L1, component1:END WG L1 L
+Solid.Add "component1:EL WG L1", "component1:END WG L1 L"
+
+' ===== define brick: component1:WIN L1
+With Brick
+     .Reset
+     .Name "WIN L1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE+W_RIM", "GE+W_RIM+W_WIN"
+     .Zrange "Z_WIN", "Z_WIN+L_WIN"
+     .Create
+End With
+
+' ===== define brick: component1:OPEN L1
+With Brick
+     .Reset
+     .Name "OPEN L1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE", "GE+W_RIM"
+     .Zrange "Z_WIN+L_WIN/2-L_OPEN/2", "Z_WIN+L_WIN/2+L_OPEN/2"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:WIN L1, component1:OPEN L1
+Solid.Add "component1:WIN L1", "component1:OPEN L1"
+
+' ===== transform: translate component1:WIN L1
+With Transform
+     .Reset
+     .Name "component1:WIN L1"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:EL WG L1
+With Transform
+     .Reset
+     .Name "component1:EL WG L1"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== transform: mirror component1:WIN L1
+With Transform
+     .Reset
+     .Name "component1:WIN L1"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean insert shapes: component1:EL WG L1, component1:WIN L1
+With Solid
+     .Version 10
+     .Insert "component1:EL WG L1", "component1:WIN L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:EL WG L1_1, component1:WIN L1_1
+With Solid
+     .Version 10
+     .Insert "component1:EL WG L1_1", "component1:WIN L1_1"
+     .Version 1
+End With
+
+' ===== define brick: component1:TRENCH L1
+With Brick
+     .Reset
+     .Name "TRENCH L1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H-D_BOX", "CLAD_H"
+     .Yrange "GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"
+     .Zrange "Z_WIN+T_KEEP_Z", "Z_WIN+L_WIN-T_KEEP_Z"
+     .Create
+End With
+
+' ===== transform: translate component1:TRENCH L1
+With Transform
+     .Reset
+     .Name "component1:TRENCH L1"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:TRENCH L1
+With Transform
+     .Reset
+     .Name "component1:TRENCH L1"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:AIR GAP L1
+With Brick
+     .Reset
+     .Name "AIR GAP L1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CLAD_H"
+     .Yrange "WS/2-W_FOOT", "GE+W_FOOT"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:AIR GAP L1
+With Transform
+     .Reset
+     .Name "component1:AIR GAP L1"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== transform: translate component1:RIB L1
+With Transform
+     .Reset
+     .Name "component1:RIB L1"
+     .Vector "0", "-2*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:RIB L1_1
+With Transform
+     .Reset
+     .Name "component1:RIB L1_1"
+     .Vector "0", "-2*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:SIO2 CAP L1
+With Transform
+     .Reset
+     .Name "component1:SIO2 CAP L1"
+     .Vector "0", "-2*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:SIO2 CAP L1_1
+With Transform
+     .Reset
+     .Name "component1:SIO2 CAP L1_1"
+     .Vector "0", "-2*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:EL WS L1
+With Transform
+     .Reset
+     .Name "component1:EL WS L1"
+     .Vector "0", "-2*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:EL WG L1
+With Transform
+     .Reset
+     .Name "component1:EL WG L1"
+     .Vector "0", "-2*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:EL WG L1_1
+With Transform
+     .Reset
+     .Name "component1:EL WG L1_1"
+     .Vector "0", "-2*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:AIR GAP L1
+With Transform
+     .Reset
+     .Name "component1:AIR GAP L1"
+     .Vector "0", "-2*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:AIR GAP L1_1
+With Transform
+     .Reset
+     .Name "component1:AIR GAP L1_1"
+     .Vector "0", "-2*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:WIN L1
+With Transform
+     .Reset
+     .Name "component1:WIN L1"
+     .Vector "0", "-2*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:WIN L1_1
+With Transform
+     .Reset
+     .Name "component1:WIN L1_1"
+     .Vector "0", "-2*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:TRENCH L1
+With Transform
+     .Reset
+     .Name "component1:TRENCH L1"
+     .Vector "0", "-2*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:TRENCH L1_1
+With Transform
+     .Reset
+     .Name "component1:TRENCH L1_1"
+     .Vector "0", "-2*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== define extrude: component1:RIB L2
+With Extrude
+     .Reset
+     .Name "RIB L2"
+     .Component "component1"
+     .Material "LN"
+     .Mode "Pointlist"
+     .Height "EL_L-(-TAPER_L)"
+     .Twist "0.0"
+     .Taper "0.0"
+     .Origin "0.0", "0.0", "-TAPER_L"
+     .Uvector "1.0", "0.0", "0.0"
+     .Vvector "0.0", "1.0", "0.0"
+     .Point "0", "YC-W_WG/2-RIB_DY"
+     .LineTo "0", "YC+W_WG/2+RIB_DY"
+     .LineTo "H_ETCH", "YC+W_WG/2"
+     .LineTo "H_ETCH", "YC-W_WG/2"
+     .LineTo "0", "YC-W_WG/2-RIB_DY"
+     .Create
+End With
+
+' ===== transform: mirror component1:RIB L2
+With Transform
+     .Reset
+     .Name "component1:RIB L2"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:SIO2 CAP L2
+With Brick
+     .Reset
+     .Name "SIO2 CAP L2"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "0", "CAP_H"
+     .Yrange "YC-CAP_W/2", "YC+CAP_W/2"
+     .Zrange "-TAPER_L", "EL_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:SIO2 CAP L2
+With Transform
+     .Reset
+     .Name "component1:SIO2 CAP L2"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CAP L2, component1:RIB L2
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CAP L2", "component1:RIB L2"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CAP L2_1, component1:RIB L2_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CAP L2_1", "component1:RIB L2_1"
+     .Version 1
+End With
+
+' ===== define brick: component1:EL WS L2
+With Brick
+     .Reset
+     .Name "EL WS L2"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-WS/2+W_FOOT", "WS/2-W_FOOT"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WS WALL L2
+With Brick
+     .Reset
+     .Name "EL WS WALL L2"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "WS/2-W_FOOT", "WS/2-W_FOOT+MTX"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WS LOW L2
+With Brick
+     .Reset
+     .Name "EL WS LOW L2"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "MTX"
+     .Yrange "WS/2-W_FOOT+MTX", "WS/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:END WS L2 0
+With Brick
+     .Reset
+     .Name "END WS L2 0"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "WS/2-W_FOOT", "WS/2"
+     .Zrange "0", "MTX"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:EL WS WALL L2, component1:END WS L2 0
+Solid.Add "component1:EL WS WALL L2", "component1:END WS L2 0"
+
+' ===== transform: mirror component1:EL WS WALL L2
+With Transform
+     .Reset
+     .Name "component1:EL WS WALL L2"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== transform: mirror component1:EL WS LOW L2
+With Transform
+     .Reset
+     .Name "component1:EL WS LOW L2"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean add shapes: component1:EL WS L2, component1:EL WS WALL L2
+Solid.Add "component1:EL WS L2", "component1:EL WS WALL L2"
+
+' ===== boolean add shapes: component1:EL WS L2, component1:EL WS WALL L2_1
+Solid.Add "component1:EL WS L2", "component1:EL WS WALL L2_1"
+
+' ===== boolean add shapes: component1:EL WS L2, component1:EL WS LOW L2
+Solid.Add "component1:EL WS L2", "component1:EL WS LOW L2"
+
+' ===== boolean add shapes: component1:EL WS L2, component1:EL WS LOW L2_1
+Solid.Add "component1:EL WS L2", "component1:EL WS LOW L2_1"
+
+' ===== define brick: component1:EL WG L2
+With Brick
+     .Reset
+     .Name "EL WG L2"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "GE+W_FOOT", "GE+WG"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WG WALL L2
+With Brick
+     .Reset
+     .Name "EL WG WALL L2"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE+W_FOOT-MTX", "GE+W_FOOT"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WG LOW L2
+With Brick
+     .Reset
+     .Name "EL WG LOW L2"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "MTX"
+     .Yrange "GE", "GE+W_FOOT-MTX"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:EL WG L2, component1:EL WG WALL L2
+Solid.Add "component1:EL WG L2", "component1:EL WG WALL L2"
+
+' ===== boolean add shapes: component1:EL WG L2, component1:EL WG LOW L2
+Solid.Add "component1:EL WG L2", "component1:EL WG LOW L2"
+
+' ===== define brick: component1:END WG L2 0
+With Brick
+     .Reset
+     .Name "END WG L2 0"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE", "GE+W_FOOT"
+     .Zrange "0", "MTX"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:EL WG L2, component1:END WG L2 0
+Solid.Add "component1:EL WG L2", "component1:END WG L2 0"
+
+' ===== define brick: component1:WIN L2
+With Brick
+     .Reset
+     .Name "WIN L2"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE+W_RIM", "GE+W_RIM+W_WIN"
+     .Zrange "Z_WIN", "Z_WIN+L_WIN"
+     .Create
+End With
+
+' ===== define brick: component1:OPEN L2
+With Brick
+     .Reset
+     .Name "OPEN L2"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CLAD_H+MTX"
+     .Yrange "GE", "GE+W_RIM"
+     .Zrange "Z_WIN+L_WIN/2-L_OPEN/2", "Z_WIN+L_WIN/2+L_OPEN/2"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:WIN L2, component1:OPEN L2
+Solid.Add "component1:WIN L2", "component1:OPEN L2"
+
+' ===== transform: translate component1:WIN L2
+With Transform
+     .Reset
+     .Name "component1:WIN L2"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:EL WG L2
+With Transform
+     .Reset
+     .Name "component1:EL WG L2"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== transform: mirror component1:WIN L2
+With Transform
+     .Reset
+     .Name "component1:WIN L2"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean insert shapes: component1:EL WG L2, component1:WIN L2
+With Solid
+     .Version 10
+     .Insert "component1:EL WG L2", "component1:WIN L2"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:EL WG L2_1, component1:WIN L2_1
+With Solid
+     .Version 10
+     .Insert "component1:EL WG L2_1", "component1:WIN L2_1"
+     .Version 1
+End With
+
+' ===== define brick: component1:TRENCH L2
+With Brick
+     .Reset
+     .Name "TRENCH L2"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H-D_BOX", "CLAD_H"
+     .Yrange "GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"
+     .Zrange "Z_WIN+T_KEEP_Z", "Z_WIN+L_WIN-T_KEEP_Z"
+     .Create
+End With
+
+' ===== transform: translate component1:TRENCH L2
+With Transform
+     .Reset
+     .Name "component1:TRENCH L2"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:TRENCH L2
+With Transform
+     .Reset
+     .Name "component1:TRENCH L2"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:AIR GAP L2
+With Brick
+     .Reset
+     .Name "AIR GAP L2"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CLAD_H"
+     .Yrange "WS/2-W_FOOT", "GE+W_FOOT"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:AIR GAP L2
+With Transform
+     .Reset
+     .Name "component1:AIR GAP L2"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== transform: translate component1:RIB L2
+With Transform
+     .Reset
+     .Name "component1:RIB L2"
+     .Vector "0", "-4*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:RIB L2_1
+With Transform
+     .Reset
+     .Name "component1:RIB L2_1"
+     .Vector "0", "-4*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:SIO2 CAP L2
+With Transform
+     .Reset
+     .Name "component1:SIO2 CAP L2"
+     .Vector "0", "-4*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:SIO2 CAP L2_1
+With Transform
+     .Reset
+     .Name "component1:SIO2 CAP L2_1"
+     .Vector "0", "-4*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:EL WS L2
+With Transform
+     .Reset
+     .Name "component1:EL WS L2"
+     .Vector "0", "-4*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:EL WG L2
+With Transform
+     .Reset
+     .Name "component1:EL WG L2"
+     .Vector "0", "-4*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:EL WG L2_1
+With Transform
+     .Reset
+     .Name "component1:EL WG L2_1"
+     .Vector "0", "-4*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:AIR GAP L2
+With Transform
+     .Reset
+     .Name "component1:AIR GAP L2"
+     .Vector "0", "-4*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:AIR GAP L2_1
+With Transform
+     .Reset
+     .Name "component1:AIR GAP L2_1"
+     .Vector "0", "-4*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:WIN L2
+With Transform
+     .Reset
+     .Name "component1:WIN L2"
+     .Vector "0", "-4*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:WIN L2_1
+With Transform
+     .Reset
+     .Name "component1:WIN L2_1"
+     .Vector "0", "-4*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:TRENCH L2
+With Transform
+     .Reset
+     .Name "component1:TRENCH L2"
+     .Vector "0", "-4*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: translate component1:TRENCH L2_1
+With Transform
+     .Reset
+     .Name "component1:TRENCH L2_1"
+     .Vector "0", "-4*BEND_R", "0"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "False"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== boolean insert shapes: component1:SLAB, component1:TRENCH L0
+With Solid
+     .Version 10
+     .Insert "component1:SLAB", "component1:TRENCH L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 BOX, component1:TRENCH L0
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 BOX", "component1:TRENCH L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:TRENCH L0
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:TRENCH L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR GAP L0
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:AIR GAP L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:RIB L0
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:RIB L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:SIO2 CAP L0
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:SIO2 CAP L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SLAB, component1:TRENCH L0_1
+With Solid
+     .Version 10
+     .Insert "component1:SLAB", "component1:TRENCH L0_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 BOX, component1:TRENCH L0_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 BOX", "component1:TRENCH L0_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:TRENCH L0_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:TRENCH L0_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR GAP L0_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:AIR GAP L0_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:RIB L0_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:RIB L0_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:SIO2 CAP L0_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:SIO2 CAP L0_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L0, component1:RIB L0
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L0", "component1:RIB L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L0, component1:SIO2 CAP L0
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L0", "component1:SIO2 CAP L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L0, component1:EL WG L0
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L0", "component1:EL WG L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L0, component1:TRENCH L0
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L0", "component1:TRENCH L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L0, component1:EL WS L0
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L0", "component1:EL WS L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L0_1, component1:RIB L0_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L0_1", "component1:RIB L0_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L0_1, component1:SIO2 CAP L0_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L0_1", "component1:SIO2 CAP L0_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L0_1, component1:EL WG L0_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L0_1", "component1:EL WG L0_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L0_1, component1:TRENCH L0_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L0_1", "component1:TRENCH L0_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L0_1, component1:EL WS L0
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L0_1", "component1:EL WS L0"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SLAB, component1:TRENCH L1
+With Solid
+     .Version 10
+     .Insert "component1:SLAB", "component1:TRENCH L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 BOX, component1:TRENCH L1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 BOX", "component1:TRENCH L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:TRENCH L1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:TRENCH L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR GAP L1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:AIR GAP L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:RIB L1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:RIB L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:SIO2 CAP L1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:SIO2 CAP L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SLAB, component1:TRENCH L1_1
+With Solid
+     .Version 10
+     .Insert "component1:SLAB", "component1:TRENCH L1_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 BOX, component1:TRENCH L1_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 BOX", "component1:TRENCH L1_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:TRENCH L1_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:TRENCH L1_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR GAP L1_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:AIR GAP L1_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:RIB L1_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:RIB L1_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:SIO2 CAP L1_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:SIO2 CAP L1_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L1, component1:RIB L1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L1", "component1:RIB L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L1, component1:SIO2 CAP L1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L1", "component1:SIO2 CAP L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L1, component1:EL WG L1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L1", "component1:EL WG L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L1, component1:TRENCH L1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L1", "component1:TRENCH L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L1, component1:EL WS L1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L1", "component1:EL WS L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L1_1, component1:RIB L1_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L1_1", "component1:RIB L1_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L1_1, component1:SIO2 CAP L1_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L1_1", "component1:SIO2 CAP L1_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L1_1, component1:EL WG L1_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L1_1", "component1:EL WG L1_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L1_1, component1:TRENCH L1_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L1_1", "component1:TRENCH L1_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L1_1, component1:EL WS L1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L1_1", "component1:EL WS L1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SLAB, component1:TRENCH L2
+With Solid
+     .Version 10
+     .Insert "component1:SLAB", "component1:TRENCH L2"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 BOX, component1:TRENCH L2
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 BOX", "component1:TRENCH L2"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:TRENCH L2
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:TRENCH L2"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR GAP L2
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:AIR GAP L2"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:RIB L2
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:RIB L2"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:SIO2 CAP L2
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:SIO2 CAP L2"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SLAB, component1:TRENCH L2_1
+With Solid
+     .Version 10
+     .Insert "component1:SLAB", "component1:TRENCH L2_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 BOX, component1:TRENCH L2_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 BOX", "component1:TRENCH L2_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:TRENCH L2_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:TRENCH L2_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR GAP L2_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:AIR GAP L2_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:RIB L2_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:RIB L2_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CLAD, component1:SIO2 CAP L2_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CLAD", "component1:SIO2 CAP L2_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L2, component1:RIB L2
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L2", "component1:RIB L2"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L2, component1:SIO2 CAP L2
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L2", "component1:SIO2 CAP L2"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L2, component1:EL WG L2
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L2", "component1:EL WG L2"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L2, component1:TRENCH L2
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L2", "component1:TRENCH L2"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L2, component1:EL WS L2
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L2", "component1:EL WS L2"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L2_1, component1:RIB L2_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L2_1", "component1:RIB L2_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L2_1, component1:SIO2 CAP L2_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L2_1", "component1:SIO2 CAP L2_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L2_1, component1:EL WG L2_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L2_1", "component1:EL WG L2_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L2_1, component1:TRENCH L2_1
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L2_1", "component1:TRENCH L2_1"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:AIR GAP L2_1, component1:EL WS L2
+With Solid
+     .Version 10
+     .Insert "component1:AIR GAP L2_1", "component1:EL WS L2"
+     .Version 1
+End With
+
+' ===== define brick: component1:RS WS 0A
+With Brick
+     .Reset
+     .Name "RS WS 0A"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "0-WS/2", "0+WS/2"
+     .Zrange "EL_L", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== define brick: component1:RS WGP 0A
+With Brick
+     .Reset
+     .Name "RS WGP 0A"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "0+WS/2+W_B", "0+GE+WG"
+     .Zrange "EL_L", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== define brick: component1:RS WGM 0A
+With Brick
+     .Reset
+     .Name "RS WGM 0A"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "0-GE-WG", "0-WS/2-W_B"
+     .Zrange "EL_L", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== define brick: component1:RS WS 1A
+With Brick
+     .Reset
+     .Name "RS WS 1A"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-2*BEND_R-WS/2", "-2*BEND_R+WS/2"
+     .Zrange "EL_L", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== define brick: component1:RS WGP 1A
+With Brick
+     .Reset
+     .Name "RS WGP 1A"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-2*BEND_R+WS/2+W_B", "-2*BEND_R+GE+WG"
+     .Zrange "EL_L", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== define brick: component1:RS WGM 1A
+With Brick
+     .Reset
+     .Name "RS WGM 1A"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-2*BEND_R-GE-WG", "-2*BEND_R-WS/2-W_B"
+     .Zrange "EL_L", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== define brick: component1:RS WS 1B
+With Brick
+     .Reset
+     .Name "RS WS 1B"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-2*BEND_R-WS/2", "-2*BEND_R+WS/2"
+     .Zrange "-TAPER_L", "0"
+     .Create
+End With
+
+' ===== define brick: component1:RS WGP 1B
+With Brick
+     .Reset
+     .Name "RS WGP 1B"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-2*BEND_R+WS/2+W_B", "-2*BEND_R+GE+WG"
+     .Zrange "-TAPER_L", "0"
+     .Create
+End With
+
+' ===== define brick: component1:RS WGM 1B
+With Brick
+     .Reset
+     .Name "RS WGM 1B"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-2*BEND_R-GE-WG", "-2*BEND_R-WS/2-W_B"
+     .Zrange "-TAPER_L", "0"
+     .Create
+End With
+
+' ===== define brick: component1:RS WS 2B
+With Brick
+     .Reset
+     .Name "RS WS 2B"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-4*BEND_R-WS/2", "-4*BEND_R+WS/2"
+     .Zrange "-TAPER_L", "0"
+     .Create
+End With
+
+' ===== define brick: component1:RS WGP 2B
+With Brick
+     .Reset
+     .Name "RS WGP 2B"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-4*BEND_R+WS/2+W_B", "-4*BEND_R+GE+WG"
+     .Zrange "-TAPER_L", "0"
+     .Create
+End With
+
+' ===== define brick: component1:RS WGM 2B
+With Brick
+     .Reset
+     .Name "RS WGM 2B"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-4*BEND_R-GE-WG", "-4*BEND_R-WS/2-W_B"
+     .Zrange "-TAPER_L", "0"
+     .Create
+End With
+
+' ===== define cylinder: component1:ARC WS A
+With Cylinder
+     .Reset
+     .Name "ARC WS A"
+     .Component "component1"
+     .Material "Gold"
+     .OuterRadius "BEND_R+WS/2"
+     .InnerRadius "BEND_R-WS/2"
+     .Axis "x"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Ycenter "-BEND_R"
+     .Zcenter "EL_L+TAPER_L"
+     .Segments "0"
+     .Create
+End With
+
+' ===== define brick: component1:CUT ARC WS A
+With Brick
+     .Reset
+     .Name "CUT ARC WS A"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-BEND_R-(BEND_R+GE+WG+1/1000)", "-BEND_R+BEND_R+GE+WG+1/1000"
+     .Zrange "EL_L+TAPER_L-(BEND_R+GE+WG+1/1000)", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:ARC WS A, component1:CUT ARC WS A
+Solid.Subtract "component1:ARC WS A", "component1:CUT ARC WS A"
+
+' ===== define cylinder: component1:ARC WGO A
+With Cylinder
+     .Reset
+     .Name "ARC WGO A"
+     .Component "component1"
+     .Material "Gold"
+     .OuterRadius "BEND_R+GE+WG"
+     .InnerRadius "BEND_R+WS/2+W_B"
+     .Axis "x"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Ycenter "-BEND_R"
+     .Zcenter "EL_L+TAPER_L"
+     .Segments "0"
+     .Create
+End With
+
+' ===== define brick: component1:CUT ARC WGO A
+With Brick
+     .Reset
+     .Name "CUT ARC WGO A"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-BEND_R-(BEND_R+GE+WG+1/1000)", "-BEND_R+BEND_R+GE+WG+1/1000"
+     .Zrange "EL_L+TAPER_L-(BEND_R+GE+WG+1/1000)", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:ARC WGO A, component1:CUT ARC WGO A
+Solid.Subtract "component1:ARC WGO A", "component1:CUT ARC WGO A"
+
+' ===== define cylinder: component1:ARC WGI A
+With Cylinder
+     .Reset
+     .Name "ARC WGI A"
+     .Component "component1"
+     .Material "Gold"
+     .OuterRadius "BEND_R-WS/2-W_B"
+     .InnerRadius "BEND_R-GE-WG"
+     .Axis "x"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Ycenter "-BEND_R"
+     .Zcenter "EL_L+TAPER_L"
+     .Segments "0"
+     .Create
+End With
+
+' ===== define brick: component1:CUT ARC WGI A
+With Brick
+     .Reset
+     .Name "CUT ARC WGI A"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-BEND_R-(BEND_R+GE+WG+1/1000)", "-BEND_R+BEND_R+GE+WG+1/1000"
+     .Zrange "EL_L+TAPER_L-(BEND_R+GE+WG+1/1000)", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:ARC WGI A, component1:CUT ARC WGI A
+Solid.Subtract "component1:ARC WGI A", "component1:CUT ARC WGI A"
+
+' ===== define cylinder: component1:ARC WS B
+With Cylinder
+     .Reset
+     .Name "ARC WS B"
+     .Component "component1"
+     .Material "Gold"
+     .OuterRadius "BEND_R+WS/2"
+     .InnerRadius "BEND_R-WS/2"
+     .Axis "x"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Ycenter "-3*BEND_R"
+     .Zcenter "-TAPER_L"
+     .Segments "0"
+     .Create
+End With
+
+' ===== define brick: component1:CUT ARC WS B
+With Brick
+     .Reset
+     .Name "CUT ARC WS B"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-3*BEND_R-(BEND_R+GE+WG+1/1000)", "-3*BEND_R+BEND_R+GE+WG+1/1000"
+     .Zrange "-TAPER_L", "-TAPER_L+BEND_R+GE+WG+1/1000"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:ARC WS B, component1:CUT ARC WS B
+Solid.Subtract "component1:ARC WS B", "component1:CUT ARC WS B"
+
+' ===== define cylinder: component1:ARC WGO B
+With Cylinder
+     .Reset
+     .Name "ARC WGO B"
+     .Component "component1"
+     .Material "Gold"
+     .OuterRadius "BEND_R+GE+WG"
+     .InnerRadius "BEND_R+WS/2+W_B"
+     .Axis "x"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Ycenter "-3*BEND_R"
+     .Zcenter "-TAPER_L"
+     .Segments "0"
+     .Create
+End With
+
+' ===== define brick: component1:CUT ARC WGO B
+With Brick
+     .Reset
+     .Name "CUT ARC WGO B"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-3*BEND_R-(BEND_R+GE+WG+1/1000)", "-3*BEND_R+BEND_R+GE+WG+1/1000"
+     .Zrange "-TAPER_L", "-TAPER_L+BEND_R+GE+WG+1/1000"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:ARC WGO B, component1:CUT ARC WGO B
+Solid.Subtract "component1:ARC WGO B", "component1:CUT ARC WGO B"
+
+' ===== define cylinder: component1:ARC WGI B
+With Cylinder
+     .Reset
+     .Name "ARC WGI B"
+     .Component "component1"
+     .Material "Gold"
+     .OuterRadius "BEND_R-WS/2-W_B"
+     .InnerRadius "BEND_R-GE-WG"
+     .Axis "x"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Ycenter "-3*BEND_R"
+     .Zcenter "-TAPER_L"
+     .Segments "0"
+     .Create
+End With
+
+' ===== define brick: component1:CUT ARC WGI B
+With Brick
+     .Reset
+     .Name "CUT ARC WGI B"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-3*BEND_R-(BEND_R+GE+WG+1/1000)", "-3*BEND_R+BEND_R+GE+WG+1/1000"
+     .Zrange "-TAPER_L", "-TAPER_L+BEND_R+GE+WG+1/1000"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:ARC WGI B, component1:CUT ARC WGI B
+Solid.Subtract "component1:ARC WGI B", "component1:CUT ARC WGI B"
+
+' ===== boolean add shapes: component1:EL WS L0, component1:EL WS L1
+Solid.Add "component1:EL WS L0", "component1:EL WS L1"
+
+' ===== boolean add shapes: component1:EL WS L0, component1:EL WS L2
+Solid.Add "component1:EL WS L0", "component1:EL WS L2"
+
+' ===== boolean add shapes: component1:EL WS L0, component1:RS WS 0A
+Solid.Add "component1:EL WS L0", "component1:RS WS 0A"
+
+' ===== boolean add shapes: component1:EL WS L0, component1:RS WS 1A
+Solid.Add "component1:EL WS L0", "component1:RS WS 1A"
+
+' ===== boolean add shapes: component1:EL WS L0, component1:RS WS 1B
+Solid.Add "component1:EL WS L0", "component1:RS WS 1B"
+
+' ===== boolean add shapes: component1:EL WS L0, component1:RS WS 2B
+Solid.Add "component1:EL WS L0", "component1:RS WS 2B"
+
+' ===== boolean add shapes: component1:EL WS L0, component1:ARC WS A
+Solid.Add "component1:EL WS L0", "component1:ARC WS A"
+
+' ===== boolean add shapes: component1:EL WS L0, component1:ARC WS B
+Solid.Add "component1:EL WS L0", "component1:ARC WS B"
+
+' ===== boolean add shapes: component1:EL WG L0, component1:RS WGP 0A
+Solid.Add "component1:EL WG L0", "component1:RS WGP 0A"
+
+' ===== boolean add shapes: component1:EL WG L0, component1:ARC WGO A
+Solid.Add "component1:EL WG L0", "component1:ARC WGO A"
+
+' ===== boolean add shapes: component1:EL WG L0, component1:RS WGM 1A
+Solid.Add "component1:EL WG L0", "component1:RS WGM 1A"
+
+' ===== boolean add shapes: component1:EL WG L0, component1:EL WG L1_1
+Solid.Add "component1:EL WG L0", "component1:EL WG L1_1"
+
+' ===== boolean add shapes: component1:EL WG L0, component1:RS WGM 1B
+Solid.Add "component1:EL WG L0", "component1:RS WGM 1B"
+
+' ===== boolean add shapes: component1:EL WG L0, component1:ARC WGI B
+Solid.Add "component1:EL WG L0", "component1:ARC WGI B"
+
+' ===== boolean add shapes: component1:EL WG L0, component1:RS WGP 2B
+Solid.Add "component1:EL WG L0", "component1:RS WGP 2B"
+
+' ===== boolean add shapes: component1:EL WG L0, component1:EL WG L2
+Solid.Add "component1:EL WG L0", "component1:EL WG L2"
+
+' ===== boolean add shapes: component1:EL WG L0_1, component1:RS WGM 0A
+Solid.Add "component1:EL WG L0_1", "component1:RS WGM 0A"
+
+' ===== boolean add shapes: component1:EL WG L0_1, component1:ARC WGI A
+Solid.Add "component1:EL WG L0_1", "component1:ARC WGI A"
+
+' ===== boolean add shapes: component1:EL WG L0_1, component1:RS WGP 1A
+Solid.Add "component1:EL WG L0_1", "component1:RS WGP 1A"
+
+' ===== boolean add shapes: component1:EL WG L0_1, component1:EL WG L1
+Solid.Add "component1:EL WG L0_1", "component1:EL WG L1"
+
+' ===== boolean add shapes: component1:EL WG L0_1, component1:RS WGP 1B
+Solid.Add "component1:EL WG L0_1", "component1:RS WGP 1B"
+
+' ===== boolean add shapes: component1:EL WG L0_1, component1:ARC WGO B
+Solid.Add "component1:EL WG L0_1", "component1:ARC WGO B"
+
+' ===== boolean add shapes: component1:EL WG L0_1, component1:RS WGM 2B
+Solid.Add "component1:EL WG L0_1", "component1:RS WGM 2B"
+
+' ===== boolean add shapes: component1:EL WG L0_1, component1:EL WG L2_1
+Solid.Add "component1:EL WG L0_1", "component1:EL WG L2_1"
+
+' ===== define brick: component1:PEC BRIDGE LAT
+With Brick
+     .Reset
+     .Name "PEC BRIDGE LAT"
+     .Component "component1"
+     .Material "PEC"
+     .Xrange "CLAD_H+MTX", "CLAD_H+MTX+BR_H"
+     .Yrange "GE+W_FOOT-MTX", "GE+WG"
+     .Zrange "0", "0"
+     .Create
+End With
+
+' ===== transform: mirror component1:PEC BRIDGE LAT
+With Transform
+     .Reset
+     .Name "component1:PEC BRIDGE LAT"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:PEC BRIDGE CENTRAL
+With Brick
+     .Reset
+     .Name "PEC BRIDGE CENTRAL"
+     .Component "component1"
+     .Material "PEC"
+     .Xrange "CLAD_H+MTX+PORT_H", "CLAD_H+MTX+BR_H"
+     .Yrange "-(GE+W_FOOT-MTX)", "GE+W_FOOT-MTX"
+     .Zrange "0", "0"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:PEC BRIDGE CENTRAL, component1:PEC BRIDGE LAT
+Solid.Add "component1:PEC BRIDGE CENTRAL", "component1:PEC BRIDGE LAT"
+
+' ===== boolean add shapes: component1:PEC BRIDGE CENTRAL, component1:PEC BRIDGE LAT_1
+Solid.Add "component1:PEC BRIDGE CENTRAL", "component1:PEC BRIDGE LAT_1"
+
+' ===== transform: translate component1:PEC BRIDGE CENTRAL
+With Transform
+     .Reset
+     .Name "component1:PEC BRIDGE CENTRAL"
+     .Vector "0", "-4*BEND_R", "EL_L"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material "" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== define frequency range
+Solver.FrequencyRange "0", "130"
+
+' ===== define brick: component1:PORT RECT
+With Brick
+     .Reset
+     .Name "PORT RECT"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H+MTX", "CLAD_H+MTX+PORT_H"
+     .Yrange "-(WS/2-W_FOOT+MTX)", "WS/2-W_FOOT+MTX"
+     .Zrange "0", "0"
+     .Create
+End With
+
+' ===== transform: translate component1:PORT RECT
+With Transform
+     .Reset
+     .Name "component1:PORT RECT"
+     .Vector "0", "-4*BEND_R", "EL_L"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material "" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== define boundaries
+With Boundary
+     .Xmin "electric"
+     .Xmax "open"
+     .Ymin "open"
+     .Ymax "open"
+     .Zmin "open"
+     .Zmax "open"
+     .Xsymmetry "none"
+     .Ysymmetry "none"
+     .Zsymmetry "none"
+     .ApplyInAllDirections "False"
+End With
+
+' ===== clear picks
+Pick.ClearAllPicks
+
+' ===== set mesh properties (Hexahedral FIT)
+With Mesh
+     .MeshType "PBA"
+     .SetCreator "High Frequency"
+End With
+With MeshSettings
+     .SetMeshType "Hex"
+     .Set "Version", 1%
+     'MAX CELL - WAVELENGTH REFINEMENT
+     .Set "StepsPerWaveNear", "20"
+     .Set "StepsPerWaveFar", "20"
+     .Set "WavelengthRefinementSameAsNear", "1"
+     'MAX CELL - GEOMETRY REFINEMENT
+     .Set "StepsPerBoxNear", "20"
+     .Set "StepsPerBoxFar", "20"
+     .Set "MaxStepNear", "0"
+     .Set "MaxStepFar", "0"
+     .Set "ModelBoxDescrNear", "maxedge"
+     .Set "ModelBoxDescrFar", "maxedge"
+     .Set "UseMaxStepAbsolute", "0"
+     .Set "GeometryRefinementSameAsNear", "1"
+     'MIN CELL
+     .Set "UseRatioLimitGeometry", "1"
+     .Set "RatioLimitGeometry", "60"
+     .Set "MinStepGeometryX", "0"
+     .Set "MinStepGeometryY", "0"
+     .Set "MinStepGeometryZ", "0"
+     .Set "UseSameMinStepGeometryXYZ", "1"
+End With
+With MeshSettings
+     .Set "PlaneMergeVersion", "2"
+End With
+With MeshSettings
+     .SetMeshType "Hex"
+     .Set "FaceRefinementType", "NONE"
+     .Set "FaceRefinementRatio", "2"
+     .Set "FaceRefinementStep", "0"
+     .Set "FaceRefinementNSteps", "2"
+     .Set "EllipseRefinementType", "NONE"
+     .Set "EllipseRefinementRatio", "2"
+     .Set "EllipseRefinementStep", "0"
+     .Set "EllipseRefinementNSteps", "2"
+     .Set "FaceRefinementBufferLines", "3"
+     .Set "EdgeRefinementType", "RATIO"
+     .Set "EdgeRefinementRatio", "2"
+     .Set "EdgeRefinementStep", "0"
+     .Set "EdgeRefinementBufferLines", "3"
+     .Set "RefineEdgeMaterialGlobal", "0"
+     .Set "RefineAxialEdgeGlobal", "0"
+     .Set "BufferLinesNear", "3"
+     .Set "UseDielectrics", "1"
+     .Set "EquilibrateOn", "1"
+     .Set "Equilibrate", "1.5"
+     .Set "IgnoreThinPanelMaterial", "0"
+End With
+With MeshSettings
+     .SetMeshType "Hex"
+     .Set "SnapToAxialEdges", "0"
+     .Set "SnapToPlanes", "1"
+     .Set "SnapToSpheres", "1"
+     .Set "SnapToEllipses", "0"
+     .Set "SnapToCylinders", "1"
+     .Set "SnapToCylinderCenters", "1"
+     .Set "SnapToEllipseCenters", "1"
+     .Set "SnapToTori", "1"
+     .Set "SnapXYZ" , "1", "1", "1"
+End With
+With Mesh
+     .ConnectivityCheck "True"
+     .UsePecEdgeModel "True"
+     .PointAccEnhancement "0"
+     .TSTVersion "0"
+     .PBAVersion "2025053025"
+     .SetCADProcessingMethod "MultiThread22", "-1"
+     .SetGPUForMatrixCalculationDisabled "False"
+End With
+
+' ===== define background
+With Background
+     .ResetBackground
+     .XminSpace "0.0"
+     .XmaxSpace "0.05"
+     .YminSpace "0.0"
+     .YmaxSpace "0.0"
+     .ZminSpace "0.0"
+     .ZmaxSpace "0.0"
+     .ApplyInAllDirections "False"
+End With
+
+' ===== define brick: component1:MESH GAP 0
+With Brick
+     .Reset
+     .Name "MESH GAP 0"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "0+YC-GAP/2", "0+YC+GAP/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH GAP 0_1
+With Brick
+     .Reset
+     .Name "MESH GAP 0_1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "0-YC-GAP/2", "0-YC+GAP/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH GAP 1
+With Brick
+     .Reset
+     .Name "MESH GAP 1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-2*BEND_R+YC-GAP/2", "-2*BEND_R+YC+GAP/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH GAP 1_1
+With Brick
+     .Reset
+     .Name "MESH GAP 1_1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-2*BEND_R-YC-GAP/2", "-2*BEND_R-YC+GAP/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH GAP 2
+With Brick
+     .Reset
+     .Name "MESH GAP 2"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-4*BEND_R+YC-GAP/2", "-4*BEND_R+YC+GAP/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH GAP 2_1
+With Brick
+     .Reset
+     .Name "MESH GAP 2_1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "-4*BEND_R-YC-GAP/2", "-4*BEND_R-YC+GAP/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH RS 0A
+With Brick
+     .Reset
+     .Name "MESH RS 0A"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "0+WS/2", "0+WS/2+W_B"
+     .Zrange "EL_L", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH RS 0A_1
+With Brick
+     .Reset
+     .Name "MESH RS 0A_1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "0-WS/2-W_B", "0-WS/2"
+     .Zrange "EL_L", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH RS 1A
+With Brick
+     .Reset
+     .Name "MESH RS 1A"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-2*BEND_R+WS/2", "-2*BEND_R+WS/2+W_B"
+     .Zrange "EL_L", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH RS 1A_1
+With Brick
+     .Reset
+     .Name "MESH RS 1A_1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-2*BEND_R-WS/2-W_B", "-2*BEND_R-WS/2"
+     .Zrange "EL_L", "EL_L+TAPER_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH RS 1B
+With Brick
+     .Reset
+     .Name "MESH RS 1B"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-2*BEND_R+WS/2", "-2*BEND_R+WS/2+W_B"
+     .Zrange "-TAPER_L", "0"
+     .Create
+End With
+
+' ===== define brick: component1:MESH RS 1B_1
+With Brick
+     .Reset
+     .Name "MESH RS 1B_1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-2*BEND_R-WS/2-W_B", "-2*BEND_R-WS/2"
+     .Zrange "-TAPER_L", "0"
+     .Create
+End With
+
+' ===== define brick: component1:MESH RS 2B
+With Brick
+     .Reset
+     .Name "MESH RS 2B"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-4*BEND_R+WS/2", "-4*BEND_R+WS/2+W_B"
+     .Zrange "-TAPER_L", "0"
+     .Create
+End With
+
+' ===== define brick: component1:MESH RS 2B_1
+With Brick
+     .Reset
+     .Name "MESH RS 2B_1"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-4*BEND_R-WS/2-W_B", "-4*BEND_R-WS/2"
+     .Zrange "-TAPER_L", "0"
+     .Create
+End With
+
+' ===== define brick: component1:MESH BEND A
+With Brick
+     .Reset
+     .Name "MESH BEND A"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-BEND_R-(BEND_R+GE+WG)", "-BEND_R+BEND_R+GE+WG"
+     .Zrange "EL_L+TAPER_L", "EL_L+TAPER_L+BEND_R+GE+WG"
+     .Create
+End With
+
+' ===== define brick: component1:MESH BEND B
+With Brick
+     .Reset
+     .Name "MESH BEND B"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
+     .Yrange "-3*BEND_R-(BEND_R+GE+WG)", "-3*BEND_R+BEND_R+GE+WG"
+     .Zrange "-TAPER_L-(BEND_R+GE+WG)", "-TAPER_L"
+     .Create
+End With
+
+' ===== define brick: component1:MESH RZ L
+With Brick
+     .Reset
+     .Name "MESH RZ L"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "CLAD_H+MTX"
+     .Yrange "-4*BEND_R-GE-WG", "GE+WG"
+     .Zrange "EL_L-MTX/2-ZE_L/2", "EL_L-MTX/2+ZE_L/2"
+     .Create
+End With
+
+' ===== define brick: component1:MESH RZ 0
+With Brick
+     .Reset
+     .Name "MESH RZ 0"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "CLAD_H+MTX"
+     .Yrange "-4*BEND_R-GE-WG", "GE+WG"
+     .Zrange "MTX/2-ZE_L/2", "MTX/2+ZE_L/2"
+     .Create
+End With
+
+' ===== create group: meshgroup1
+Group.Add "meshgroup1", "mesh"
+
+' ===== set local mesh properties for: meshgroup1
+With MeshSettings
+     With .ItemMeshSettings ("group$meshgroup1")
+          .SetMeshType "Hex"
+          .Set "ConsiderGlobalEdgeRefinement", 1
+          .Set "ConsiderGlobalFaceRefinement", 1
+          .Set "ConsiderGlobalMaterialRefinement", 1
+          .Set "ConsiderGlobalRefinement", 1
+          .Set "ConsiderGlobalSnapping", 1
+          .Set "EdgeRefinementApplyBufferInDir", 1, 1, 1
+          .Set "EdgeRefinementBufferLines", 3
+          .Set "EdgeRefinementRatio", "2"
+          .Set "EdgeRefinementRefineInDir", 1, 1, 1
+          .Set "EdgeRefinementStep", "0"
+          .Set "EdgeRefinementType", "NONE"
+          .Set "EllipseRefinementNSteps", 2
+          .Set "EllipseRefinementRatio", 2
+          .Set "EllipseRefinementStep", 0
+          .Set "EllipseRefinementType", "NONE"
+          .Set "FaceRefinementBufferLines", 3
+          .Set "FaceRefinementNSteps", 2
+          .Set "FaceRefinementRatio", 2
+          .Set "FaceRefinementStep", 0
+          .Set "FaceRefinementType", "NONE"
+          .Set "SnappingIntervals", 0, 0, 0
+          .Set "SnappingPriority", 0
+          .Set "SnapToAxialEdges", 0
+          .Set "SnapToCylinderCenters", 1
+          .Set "SnapToCylinders", 1
+          .Set "SnapToEllipseCenters", 1
+          .Set "SnapToEllipses", 0
+          .Set "SnapToObjectBoundaries", 0
+          .Set "SnapToPlanes", 1
+          .Set "SnapToSpheres", 1
+          .Set "SnapToTori", 1
+          .Set "SnapToVertices", 0
+          .Set "SnapXYZ", "1", "1", "1"
+          .Set "UseMaterialRefinement", 1
+          .Set "UseSnappingPriority", 0
+          .Set "VolumeRefinementExtentNumSteps", 3, 3, 3
+          .Set "VolumeRefinementExtentStep", 0, 0, 0
+          .Set "VolumeRefinementExtentType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementExtentValueUseSameXYZ", 1
+          .Set "VolumeRefinementNumSteps", "17", "8", "1"
+          .Set "VolumeRefinementRatio", "2", "2", "2"
+          .Set "VolumeRefinementScopeType", "ALL"
+          .Set "VolumeRefinementStep", "0", "0", "0"
+          .Set "VolumeRefinementType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementValueUseSameXYZ", 0
+     End With
+End With
+
+' ===== add items to group: "meshgroup1"
+Group.AddItem "solid$component1:MESH GAP 0", "meshgroup1"
+Group.AddItem "solid$component1:MESH GAP 0_1", "meshgroup1"
+Group.AddItem "solid$component1:MESH GAP 1", "meshgroup1"
+Group.AddItem "solid$component1:MESH GAP 1_1", "meshgroup1"
+Group.AddItem "solid$component1:MESH GAP 2", "meshgroup1"
+Group.AddItem "solid$component1:MESH GAP 2_1", "meshgroup1"
+
+' ===== create group: meshgroup4
+Group.Add "meshgroup4", "mesh"
+
+' ===== set local mesh properties for: meshgroup4
+With MeshSettings
+     With .ItemMeshSettings ("group$meshgroup4")
+          .SetMeshType "Hex"
+          .Set "ConsiderGlobalEdgeRefinement", 1
+          .Set "ConsiderGlobalFaceRefinement", 1
+          .Set "ConsiderGlobalMaterialRefinement", 1
+          .Set "ConsiderGlobalRefinement", 1
+          .Set "ConsiderGlobalSnapping", 1
+          .Set "EdgeRefinementApplyBufferInDir", 1, 1, 1
+          .Set "EdgeRefinementBufferLines", 3
+          .Set "EdgeRefinementRatio", "2"
+          .Set "EdgeRefinementRefineInDir", 1, 1, 1
+          .Set "EdgeRefinementStep", "0"
+          .Set "EdgeRefinementType", "NONE"
+          .Set "EllipseRefinementNSteps", 2
+          .Set "EllipseRefinementRatio", 2
+          .Set "EllipseRefinementStep", 0
+          .Set "EllipseRefinementType", "NONE"
+          .Set "FaceRefinementBufferLines", 3
+          .Set "FaceRefinementNSteps", 2
+          .Set "FaceRefinementRatio", 2
+          .Set "FaceRefinementStep", 0
+          .Set "FaceRefinementType", "NONE"
+          .Set "SnappingIntervals", 0, 0, 0
+          .Set "SnappingPriority", 0
+          .Set "SnapToAxialEdges", 0
+          .Set "SnapToCylinderCenters", 1
+          .Set "SnapToCylinders", 1
+          .Set "SnapToEllipseCenters", 1
+          .Set "SnapToEllipses", 0
+          .Set "SnapToObjectBoundaries", 0
+          .Set "SnapToPlanes", 1
+          .Set "SnapToSpheres", 1
+          .Set "SnapToTori", 1
+          .Set "SnapToVertices", 0
+          .Set "SnapXYZ", "1", "1", "1"
+          .Set "UseMaterialRefinement", 1
+          .Set "UseSnappingPriority", 0
+          .Set "VolumeRefinementExtentNumSteps", 3, 3, 3
+          .Set "VolumeRefinementExtentStep", 0, 0, 0
+          .Set "VolumeRefinementExtentType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementExtentValueUseSameXYZ", 1
+          .Set "VolumeRefinementNumSteps", "3", "8", "1"
+          .Set "VolumeRefinementRatio", "2", "2", "2"
+          .Set "VolumeRefinementScopeType", "ALL"
+          .Set "VolumeRefinementStep", "0", "0", "0"
+          .Set "VolumeRefinementType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementValueUseSameXYZ", 0
+     End With
+End With
+
+' ===== add items to group: "meshgroup4"
+Group.AddItem "solid$component1:MESH RS 0A", "meshgroup4"
+Group.AddItem "solid$component1:MESH RS 0A_1", "meshgroup4"
+Group.AddItem "solid$component1:MESH RS 1A", "meshgroup4"
+Group.AddItem "solid$component1:MESH RS 1A_1", "meshgroup4"
+Group.AddItem "solid$component1:MESH RS 1B", "meshgroup4"
+Group.AddItem "solid$component1:MESH RS 1B_1", "meshgroup4"
+Group.AddItem "solid$component1:MESH RS 2B", "meshgroup4"
+Group.AddItem "solid$component1:MESH RS 2B_1", "meshgroup4"
+
+' ===== create group: meshgroup6
+Group.Add "meshgroup6", "mesh"
+
+' ===== set local mesh properties for: meshgroup6
+With MeshSettings
+     With .ItemMeshSettings ("group$meshgroup6")
+          .SetMeshType "Hex"
+          .Set "ConsiderGlobalEdgeRefinement", 1
+          .Set "ConsiderGlobalFaceRefinement", 1
+          .Set "ConsiderGlobalMaterialRefinement", 1
+          .Set "ConsiderGlobalRefinement", 1
+          .Set "ConsiderGlobalSnapping", 1
+          .Set "EdgeRefinementApplyBufferInDir", 1, 1, 1
+          .Set "EdgeRefinementBufferLines", 3
+          .Set "EdgeRefinementRatio", "2"
+          .Set "EdgeRefinementRefineInDir", 1, 1, 1
+          .Set "EdgeRefinementStep", "0"
+          .Set "EdgeRefinementType", "NONE"
+          .Set "EllipseRefinementNSteps", 2
+          .Set "EllipseRefinementRatio", 2
+          .Set "EllipseRefinementStep", 0
+          .Set "EllipseRefinementType", "NONE"
+          .Set "FaceRefinementBufferLines", 3
+          .Set "FaceRefinementNSteps", 2
+          .Set "FaceRefinementRatio", 2
+          .Set "FaceRefinementStep", 0
+          .Set "FaceRefinementType", "NONE"
+          .Set "SnappingIntervals", 0, 0, 0
+          .Set "SnappingPriority", 0
+          .Set "SnapToAxialEdges", 0
+          .Set "SnapToCylinderCenters", 1
+          .Set "SnapToCylinders", 1
+          .Set "SnapToEllipseCenters", 1
+          .Set "SnapToEllipses", 0
+          .Set "SnapToObjectBoundaries", 0
+          .Set "SnapToPlanes", 1
+          .Set "SnapToSpheres", 1
+          .Set "SnapToTori", 1
+          .Set "SnapToVertices", 0
+          .Set "SnapXYZ", "1", "1", "1"
+          .Set "UseMaterialRefinement", 1
+          .Set "UseSnappingPriority", 0
+          .Set "VolumeRefinementExtentNumSteps", 3, 3, 3
+          .Set "VolumeRefinementExtentStep", 0, 0, 0
+          .Set "VolumeRefinementExtentType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementExtentValueUseSameXYZ", 1
+          .Set "VolumeRefinementNumSteps", "2", "163", "82"
+          .Set "VolumeRefinementRatio", "2", "2", "2"
+          .Set "VolumeRefinementScopeType", "ALL"
+          .Set "VolumeRefinementStep", "0", "0", "0"
+          .Set "VolumeRefinementType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementValueUseSameXYZ", 0
+     End With
+End With
+
+' ===== add items to group: "meshgroup6"
+Group.AddItem "solid$component1:MESH BEND A", "meshgroup6"
+Group.AddItem "solid$component1:MESH BEND B", "meshgroup6"
+
+' ===== create group: meshgroup5
+Group.Add "meshgroup5", "mesh"
+
+' ===== set local mesh properties for: meshgroup5
+With MeshSettings
+     With .ItemMeshSettings ("group$meshgroup5")
+          .SetMeshType "Hex"
+          .Set "ConsiderGlobalEdgeRefinement", 1
+          .Set "ConsiderGlobalFaceRefinement", 1
+          .Set "ConsiderGlobalMaterialRefinement", 1
+          .Set "ConsiderGlobalRefinement", 1
+          .Set "ConsiderGlobalSnapping", 1
+          .Set "EdgeRefinementApplyBufferInDir", 1, 1, 1
+          .Set "EdgeRefinementBufferLines", 3
+          .Set "EdgeRefinementRatio", "2"
+          .Set "EdgeRefinementRefineInDir", 1, 1, 1
+          .Set "EdgeRefinementStep", "0"
+          .Set "EdgeRefinementType", "NONE"
+          .Set "EllipseRefinementNSteps", 2
+          .Set "EllipseRefinementRatio", 2
+          .Set "EllipseRefinementStep", 0
+          .Set "EllipseRefinementType", "NONE"
+          .Set "FaceRefinementBufferLines", 3
+          .Set "FaceRefinementNSteps", 2
+          .Set "FaceRefinementRatio", 2
+          .Set "FaceRefinementStep", 0
+          .Set "FaceRefinementType", "NONE"
+          .Set "SnappingIntervals", 0, 0, 0
+          .Set "SnappingPriority", 0
+          .Set "SnapToAxialEdges", 0
+          .Set "SnapToCylinderCenters", 1
+          .Set "SnapToCylinders", 1
+          .Set "SnapToEllipseCenters", 1
+          .Set "SnapToEllipses", 0
+          .Set "SnapToObjectBoundaries", 0
+          .Set "SnapToPlanes", 1
+          .Set "SnapToSpheres", 1
+          .Set "SnapToTori", 1
+          .Set "SnapToVertices", 0
+          .Set "SnapXYZ", "1", "1", "1"
+          .Set "UseMaterialRefinement", 1
+          .Set "UseSnappingPriority", 0
+          .Set "VolumeRefinementExtentNumSteps", 3, 3, 3
+          .Set "VolumeRefinementExtentStep", 0, 0, 0
+          .Set "VolumeRefinementExtentType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementExtentValueUseSameXYZ", 1
+          .Set "VolumeRefinementNumSteps", "1", "1", "4"
+          .Set "VolumeRefinementRatio", "2", "2", "2"
+          .Set "VolumeRefinementScopeType", "ALL"
+          .Set "VolumeRefinementStep", "0", "0", "0"
+          .Set "VolumeRefinementType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementValueUseSameXYZ", 0
+     End With
+End With
+
+' ===== add items to group: "meshgroup5"
+Group.AddItem "solid$component1:MESH RZ L", "meshgroup5"
+Group.AddItem "solid$component1:MESH RZ 0", "meshgroup5"
+
+' ===== add items to group: "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH GAP 0", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH GAP 0_1", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH GAP 1", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH GAP 1_1", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH GAP 2", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH GAP 2_1", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH RS 0A", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH RS 0A_1", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH RS 1A", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH RS 1A_1", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH RS 1B", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH RS 1B_1", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH RS 2B", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH RS 2B_1", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH BEND A", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH BEND B", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH RZ L", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH RZ 0", "Excluded from Simulation"
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT", "3", "3"
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT", "1", "1"
+
+' ===== define discrete face port: 1
+With DiscreteFacePort
+     .Reset
+     .PortNumber "1"
+     .Type "SParameter"
+     .Label ""
+     .Folder ""
+     .Impedance "50.0"
+     .VoltageAmplitude "1.0"
+     .CurrentAmplitude "1.0"
+     .Monitor "True"
+     .CenterEdge "True"
+     .SetP1 "True", "0.0056", "0", "0"
+     .SetP2 "True", "0.0106", "0", "0"
+     .LocalCoordinates "False"
+     .InvertDirection "False"
+     .UseProjection "False"
+     .ReverseProjection "False"
+     .FaceType "Linear"
+     .Create
+End With
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT_1", "3", "3"
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT_1", "1", "1"
+
+' ===== define discrete face port: 2
+With DiscreteFacePort
+     .Reset
+     .PortNumber "2"
+     .Type "SParameter"
+     .Label ""
+     .Folder ""
+     .Impedance "50.0"
+     .VoltageAmplitude "1.0"
+     .CurrentAmplitude "1.0"
+     .Monitor "True"
+     .CenterEdge "True"
+     .SetP1 "True", "0.0056", "-0.41", "4"
+     .SetP2 "True", "0.0106", "-0.41", "4"
+     .LocalCoordinates "False"
+     .InvertDirection "False"
+     .UseProjection "False"
+     .ReverseProjection "False"
+     .FaceType "Linear"
+     .Create
+End With
+
+' ===== define time domain solver parameters
+Mesh.SetCreator "High Frequency"
+
+With Solver
+     .Method "Hexahedral"
+     .CalculationType "TD-S"
+     .StimulationPort "All"
+     .StimulationMode "All"
+     .SteadyStateLimit "-30"
+     .MeshAdaption "False"
+     .AutoNormImpedance "False"
+     .NormingImpedance "50"
+     .CalculateModesOnly "False"
+     .SParaSymmetry "False"
+     .StoreTDResultsInCache  "False"
+     .RunDiscretizerOnly "False"
+     .FullDeembedding "False"
+     .SuperimposePLWExcitation "False"
+     .UseSensitivityAnalysis "False"
+End With
+
+' ===== define time domain solver acceleration
+With Solver
+     .UseParallelization "True"
+     .MaximumNumberOfThreads "1024"
+     .MaximumNumberOfCPUDevices "2"
+     .RemoteCalculation "False"
+     .UseDistributedComputing "False"
+     .MaxNumberOfDistributedComputingPorts "64"
+     .DistributeMatrixCalculation "True"
+     .MPIParallelization "False"
+     .AutomaticMPI "False"
+     .ConsiderOnly0D1DResultsForMPI "False"
+     .HardwareAcceleration "True"
+     .MaximumNumberOfGPUs "1"
+End With
+UseDistributedComputingForParameters "False"
+MaxNumberOfDistributedComputingParameters "2"
+UseDistributedComputingMemorySetting "False"
+MinDistributedComputingMemoryLimit "0"
+UseDistributedComputingSharedDirectory "False"
+OnlyConsider0D1DResultsForDC "False"
+
+' ===== change solver type
+ChangeSolverType "HF Time Domain"
+
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// ---------- parameters (mm, ALPHA in degrees) ----------
+const P0 = [
+[
+"SI_H",
+"525/1000",
+"Si substrate"
+],
+[
+"BOX_H",
+"4.7/1000",
+"buried SiO2"
+],
+[
+"SLAB_H",
+"0.275/1000",
+"LN slab (unetched part)"
+],
+[
+"H_ETCH",
+"0.275/1000",
+"rib height above the slab"
+],
+[
+"W_WG",
+"1.4/1000",
+"rib top width"
+],
+[
+"ALPHA",
+"60",
+"rib sidewall angle (degrees)"
+],
+[
+"RIB_DY",
+"H_ETCH/tan(ALPHA*pi/180)",
+"lateral run of one rib sidewall"
+],
+[
+"CLAD_H",
+"3.6/1000",
+"SiO2 cladding outside the line footprint"
+],
+[
+"MTX",
+"2/1000",
+"gold thickness"
+],
+[
+"LIFT_ON",
+"1",
+"1 = lifted electrodes on the cladding, 0 = flat gold on the slab"
+],
+[
+"W_FOOT",
+"5/1000",
+"gold width on the LN at each gap edge (wall included)"
+],
+[
+"RIB_ON",
+"1",
+"0 = no LN rib (coworker model has slab only)"
+],
+[
+"CLAD_OUT",
+"1",
+"0 = no cladding beyond the ground outer edges (coworker)"
+],
+[
+"BOT_OPEN",
+"0",
+"1 = open bottom boundary instead of electric (coworker)"
+],
+[
+"SYM_Y",
+"0",
+"1 = magnetic symmetry plane (Ht = 0) at y = 0: half the cells (coworker)"
+],
+[
+"CAP_W",
+"2.0/1000",
+"SiO2 cap width (centred on the rib)"
+],
+[
+"CAP_H",
+"1.4/1000",
+"SiO2 cap height (from the slab top)"
+],
+[
+"WS",
+"15/1000",
+"signal width"
+],
+[
+"GAP",
+"4.2/1000",
+"signal-ground gap"
+],
+[
+"YC",
+"WS/2+GAP/2",
+"gap centre = rib centre (y)"
+],
+[
+"W_RIM",
+"2/1000",
+"ground front rim"
+],
+[
+"W_WIN",
+"18/1000",
+"window width (y)"
+],
+[
+"W_BACK",
+"12/1000",
+"ground back strip"
+],
+[
+"WG",
+"W_RIM+W_WIN+W_BACK",
+"total ground width"
+],
+[
+"GE",
+"WS/2+GAP",
+"inner edge of the grounds (y)"
+],
+[
+"PITCH",
+"200/1000",
+"cell period"
+],
+[
+"Z_WIN",
+"40/1000",
+"window start in the cell = port to first window"
+],
+[
+"L_WIN",
+"120/1000",
+"window length"
+],
+[
+"L_OPEN",
+"40/1000",
+"rim opening length (centred on the window)"
+],
+[
+"EL_L",
+"4.0",
+"length of each buried straight line (20 cells)"
+],
+[
+"N_REP",
+"EL_L/PITCH-1",
+"copies of the first window per line"
+],
+[
+"W_B",
+"5.4/1000",
+"gap of the raised CPW, straights and bends (DUMMY until R1)"
+],
+[
+"BEND_R",
+"0.1025",
+"bend radius at the signal centre; lines 2*BEND_R apart"
+],
+[
+"TAPER_L",
+"0.1",
+"raised straight between riser and bend, each side (DUMMY)"
+],
+[
+"BEND_N",
+"3",
+"cells across W_B in the bend mesh boxes (y and z)"
+],
+[
+"RZ_ON",
+"1",
+"1 = z refinement boxes at the riser faces"
+],
+[
+"MON_ON",
+"0",
+"1 = E and H field monitors (spec lists, heavy)"
+],
+[
+"Y_MARG",
+"0.15",
+"chip beyond the outermost ground (y)"
+],
+[
+"Z_MARG",
+"0.1",
+"chip beyond the outermost bend (z)"
+],
+[
+"Y_LO",
+"-4*BEND_R-GE-WG-Y_MARG",
+"chip y min"
+],
+[
+"Y_HI",
+"GE+WG+Y_MARG",
+"chip y max"
+],
+[
+"Z_LO",
+"-TAPER_L-BEND_R-GE-WG-Z_MARG",
+"chip z min"
+],
+[
+"Z_HI",
+"EL_L+TAPER_L+BEND_R+GE+WG+Z_MARG",
+"chip z max"
+],
+[
+"DEV_W",
+"Y_HI-Y_LO",
+"chip width (y)"
+],
+[
+"DEV_L",
+"Z_HI-Z_LO",
+"chip length (z)"
+],
+[
+"T_KEEP",
+"1/1000",
+"trench clearance from the gold edges in y"
+],
+[
+"T_KEEP_Z",
+"T_KEEP",
+"trench clearance from the window ends in z (0 = no extra z mesh lines)"
+],
+[
+"WIN_ON",
+"1",
+"0 = plain CPW: no windows, no trench (test)"
+],
+[
+"D_BOX",
+"BOX_H",
+"box etch depth below the slab (BOX_H = down to the Si)"
+],
+[
+"PORT_H",
+"5/1000",
+"port height: signal top -> PEC bridge"
+],
+[
+"BR_H",
+"15/1000",
+"PEC bridge top above the metal"
+],
+[
+"AIR_X",
+"0.05",
+"air above the chip (background space)"
+],
+[
+"ZE_L",
+"8/1000",
+"length of the box centred on each window/opening edge"
+],
+[
+"ZE_N",
+"4",
+"cells along ZE_L (4 -> 2 um)"
+]
+];
+const KEY='cstv-mzm4a';
+const par = {};
+let saved=null; try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+for(const [k,v] of P0) par[k] = saved && saved[k]!=null ? String(saved[k]) : v;
+let val = {};
+function evalAll(){val={};for(const [k] of P0){try{val[k]=ev(par[k])}catch(e){val[k]=NaN}}}
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function renderParams(){
+ $('params').innerHTML = P0.map(([k,,d])=>`<span title="${esc(d)}">${k}</span><input type="text" id="p_${k}" value="${esc(par[k])}" aria-label="${k}" title="${esc(d)} = ${val[k]} mm">`).join('');
+ for(const [k] of P0) $('p_'+k).addEventListener('change',e=>{par[k]=e.target.value.trim(); persist(); rebuild(); renderParams();});
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(par))}catch(e){}}
+
+// ---------- expression evaluation (CST/VBA style) ----------
+const FN={tan:'Math.tan',sin:'Math.sin',cos:'Math.cos',atn:'Math.atan',sqr:'Math.sqrt',sqrt:'Math.sqrt',abs:'Math.abs',exp:'Math.exp',log:'Math.log'};
+function ev(expr){
+ const s = String(expr).trim();
+ if(s==='') return 0;
+ const js = s.replace(/[A-Za-z_][A-Za-z0-9_]*/g, id=>{
+  if(id in val) return '('+val[id]+')';
+  const l=id.toLowerCase();
+  if(l==='pi') return '(Math.PI)';
+  if(l in FN) return FN[l];
+  if(/^e$/i.test(id)) return id;
+  throw new Error('unknown parameter '+id);
+ });
+ if(/[^0-9eE+\-*/().\s,]/.test(js.replace(/Math\.(tan|sin|cos|atan|sqrt|abs|exp|log|PI)/g,''))) throw new Error('bad expression '+s);
+ const v=Function('"use strict";return ('+js.replace(/\^/g,'**')+')')();
+ if(!isFinite(v)) throw new Error('expression '+s+' is not finite');
+ return v;
+}
+
+// ---------- tiny VBA history interpreter ----------
+const BUILTIN = {PEC:{name:'PEC',col:[0.62,0.62,0.66],type:'PEC'},Vacuum:{name:'Vacuum',col:[0.55,0.75,1],type:'Normal'}};
+function args(str){const out=[];const re=/"([^"]*)"|([^,\s]+)/g;let m;while((m=re.exec(str)))out.push(m[1]!==undefined?m[1]:m[2]);return out}
+function boxSub(a,b){
+ for(let i=0;i<3;i++){ if(a[2*i+1]<=b[2*i]||b[2*i+1]<=a[2*i]) return [a]; }
+ const out=[]; const r=a.slice();
+ for(let i=0;i<3;i++){
+  if(r[2*i]<b[2*i]){const p=r.slice();p[2*i+1]=b[2*i];out.push(p);r[2*i]=b[2*i]}
+  if(r[2*i+1]>b[2*i+1]){const p=r.slice();p[2*i]=b[2*i+1];out.push(p);r[2*i+1]=b[2*i+1]}
+ }
+ return out;
+}
+const vol=b=>(b[1]-b[0])*(b[3]-b[2])*(b[5]-b[4]);
+const pbox=p=>{const xs=p.poly.map(q=>q[0]),ys=p.poly.map(q=>q[1]);return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys),p.z0,p.z1]};
+const pieces=s=>s.boxes.concat(s.prisms.map(pbox));   // prisms as their bounding boxes
+
+function replay(text){
+ const S=new Map(), mats={...BUILTIN}, groups={}, ports=[], log=[], errs=[], bc={}, bg={};
+ let wcsOn=false, org=[0,0,0];
+ const O=()=>wcsOn?org:[0,0,0];
+ const get=n=>{const s=S.get(n); if(!s) throw new Error('solid "'+n+'" does not exist'); return s};
+ const nextName=base=>{let k=1;while(S.has(base+'_'+k))k++;return base+'_'+k};
+ const mk=(name,mat)=>({name,mat,boxes:[],prisms:[],holes:new Set()});
+ const lines=text.split('\n'); let blk=null, ln=0;
+ const insertS=(na,nb)=>{const A=get(na),B=get(nb);let bx=A.boxes;for(const b of B.boxes){if(vol(b)<=0)continue;bx=bx.flatMap(x=>boxSub(x,b))}A.boxes=bx;A.holes.add(nb);log.push('insert '+nb+' into '+na+(B.prisms.length?' (prism hole not drawn)':''))};
+ const run=(f,where)=>{try{f()}catch(e){errs.push(`line ${where}: ${e.message}`)}};
+ for(const raw of lines){
+  ln++; const t=raw.trim(); if(!t||t.startsWith("'")) continue;
+  if(/^With\s+/i.test(t)){blk={obj:t.slice(5).trim(),props:{},line:ln};continue}
+  if(/^End With/i.test(t)){blk=null;continue}
+  if(blk && t.startsWith('.')){
+   const m=t.match(/^\.(\w+)\s*(.*)$/); const meth=m[1], a=args(m[2]);
+   const p=blk.props, at=blk.line;
+   if(meth==='Reset'||meth==='ResetBackground'){blk.props={};continue}
+   if(blk.obj==='Brick' && meth==='Create') run(()=>{
+    const o=O(), X=p.Xrange.map(ev), Y=p.Yrange.map(ev), Z=p.Zrange.map(ev);
+    const b=[X[0]+o[0],X[1]+o[0],Y[0]+o[1],Y[1]+o[1],Z[0]+o[2],Z[1]+o[2]];
+    const nz=[b[1]-b[0],b[3]-b[2],b[5]-b[4]]; if(nz.some(d=>d<0)||nz.filter(d=>d===0).length>1) throw new Error('brick '+p.Name[0]+' has negative size or is not a sheet');
+    const name=p.Component[0]+':'+p.Name[0];
+    if(S.has(name)) throw new Error('brick '+name+' already exists');
+    const s=mk(name,p.Material[0]); s.boxes.push(b); S.set(name,s); log.push('brick '+name);
+   },at);
+   else if(blk.obj==='Cylinder' && meth==='Create') run(()=>{
+    if(p.Axis[0]!=='x') throw new Error('only axis-x cylinders are drawn');
+    const o=O(), X=p.Xrange.map(ev).map(x=>x+o[0]), yc=ev(p.Ycenter[0])+o[1], zc=ev(p.Zcenter[0])+o[2];
+    const ro=ev(p.OuterRadius[0]), ri=ev((p.InnerRadius||['0'])[0]), name=p.Component[0]+':'+p.Name[0];
+    if(S.has(name)) throw new Error('solid '+name+' already exists');
+    const s=mk(name,p.Material[0]), n=160, zs=[...new Set([...Array(n+1).keys()].map(k=>-ro+2*ro*k/n).concat([0,ri,-ri]))].sort((a,b)=>a-b);
+    for(let i=0;i<zs.length-1;i++){const z0=zs[i],z1=zs[i+1],zin=(z0<0&&z1>0)?0:Math.min(Math.abs(z0),Math.abs(z1)),zout=Math.max(Math.abs(z0),Math.abs(z1));
+     if(zout>=ro)continue; const yo=Math.sqrt(ro*ro-zout*zout);
+     if(zin<ri){const yi=Math.sqrt(ri*ri-zin*zin); if(yo>yi){s.boxes.push([X[0],X[1],yc-yo,yc-yi,zc+z0,zc+z1],[X[0],X[1],yc+yi,yc+yo,zc+z0,zc+z1])}}
+     else s.boxes.push([X[0],X[1],yc-yo,yc+yo,zc+z0,zc+z1]);}
+    S.set(name,s); log.push('ring '+name+' (drawn as '+s.boxes.length+' boxes)');
+   },at);
+   else if(blk.obj==='Extrude' && meth==='Create') run(()=>{
+    if(p.Mode[0]!=='Pointlist') throw new Error('only Pointlist extrusions supported');
+    const U=p.Uvector.map(ev), V=p.Vvector.map(ev), o0=p.Origin.map(ev), o=O();
+    if(!(U[0]===1&&U[1]===0&&U[2]===0&&V[0]===0&&V[1]===1&&V[2]===0)) throw new Error('viewer supports U = x, V = y only');
+    let poly=(p.pts||[]).map(q=>[ev(q[0])+o0[0]+o[0],ev(q[1])+o0[1]+o[1]]);
+    const f=poly[0], l=poly[poly.length-1]; if(poly.length>1&&Math.abs(f[0]-l[0])<1e-12&&Math.abs(f[1]-l[1])<1e-12) poly.pop();
+    if(poly.length<3) throw new Error('extrude needs ≥3 points');
+    const h=ev(p.Height[0]), z0=o0[2]+o[2];
+    const name=p.Component[0]+':'+p.Name[0]; if(S.has(name)) throw new Error('solid '+name+' already exists');
+    const s=mk(name,p.Material[0]); s.prisms.push({poly,z0:Math.min(z0,z0+h),z1:Math.max(z0,z0+h)}); S.set(name,s); log.push('extrude '+name+' ('+poly.length+' points)');
+   },at);
+   else if(blk.obj==='Transform' && meth==='Transform') run(()=>{
+    const name=p.Name[0], s=get(name), kind=a[1], copy=(p.MultipleObjects||['False'])[0]==='True', grp=(p.GroupObjects||['False'])[0]==='True';
+    const reps=Math.round(ev((p.Repetitions||['1'])[0]));
+    let f, g;
+    if(kind==='Translate'){const v=p.Vector.map(ev);
+     f=(b,k)=>[b[0]+k*v[0],b[1]+k*v[0],b[2]+k*v[1],b[3]+k*v[1],b[4]+k*v[2],b[5]+k*v[2]];
+     g=(q,k)=>({poly:q.poly.map(([x,y])=>[x+k*v[0],y+k*v[1]]),z0:q.z0+k*v[2],z1:q.z1+k*v[2]});}
+    else if(kind==='Mirror'){const o=O(), c=p.Center.map(ev).map((x,i)=>x+o[i]), nrm=p.PlaneNormal.map(ev);
+     const ax=nrm.findIndex(x=>Math.abs(x)>0); if(nrm.filter(x=>Math.abs(x)>0).length!==1) throw new Error('only axis-aligned mirror planes supported');
+     f=b=>{const r=b.slice();r[2*ax]=2*c[ax]-b[2*ax+1];r[2*ax+1]=2*c[ax]-b[2*ax];return r};
+     g=q=>ax===2?{poly:q.poly,z0:2*c[2]-q.z1,z1:2*c[2]-q.z0}:{poly:q.poly.map(pt=>{const r=pt.slice();r[ax]=2*c[ax]-pt[ax];return r}).reverse(),z0:q.z0,z1:q.z1};}
+    else throw new Error('transform '+kind+' not supported yet');
+    const n=kind==='Mirror'?1:reps;
+    if(copy&&grp){const b0=s.boxes.slice(),p0=s.prisms.slice();for(let k=1;k<=n;k++){s.boxes.push(...b0.map(b=>f(b,k)));s.prisms.push(...p0.map(q=>g(q,k)))} log.push(kind.toLowerCase()+' '+n+' copies of '+name+', united with it');}
+    else if(copy){const made=[];for(let k=1;k<=n;k++){const nn=nextName(name);const c=mk(nn,s.mat);c.boxes=s.boxes.map(b=>f(b,k));c.prisms=s.prisms.map(q=>g(q,k));S.set(nn,c);made.push(nn.split(':')[1])} log.push(kind.toLowerCase()+' copy '+name+' → '+made.join(', '));}
+    else {s.boxes=s.boxes.map(b=>f(b,1));s.prisms=s.prisms.map(q=>g(q,1)); log.push(kind.toLowerCase()+' '+name);}
+   },at);
+   else if(blk.obj==='Material' && meth==='Create') run(()=>{
+    const n=p.Name[0]; mats[n]={name:n,col:(p.Colour||['0.5','0.5','0.5']).map(Number),type:p.Type?p.Type[0]:'Normal',
+     eps:p.Epsilon?p.Epsilon[0]:(p.EpsilonX?`${p.EpsilonX[0]}/${p.EpsilonY[0]}/${p.EpsilonZ[0]}`:''),sig:(p.Sigma||p.Kappa||[''])[0]}; log.push('material '+n);
+   },at);
+   else if(blk.obj==='Port' && meth==='Create') run(()=>{
+    const X=p.Xrange.map(ev),Y=p.Yrange.map(ev),Z=p.Zrange.map(ev);
+    ports.push({n:p.PortNumber[0],wg:true,X,Y,z:Z[0],ori:p.Orientation[0]}); log.push('waveguide port '+p.PortNumber[0]+' at z = '+Z[0]+' mm');
+   },at);
+   else if(blk.obj==='Solid' && meth==='Insert') run(()=>insertS(a[0],a[1]),at);
+   else if(blk.obj==='DiscreteFacePort' && meth==='Create') run(()=>{
+    const P1=p.SetP1.slice(1).map(Number), P2=p.SetP2.slice(1).map(Number);
+    ports.push({n:p.PortNumber[0],wg:false,p1:P1,p2:P2,z:P1[2]}); log.push('discrete port '+p.PortNumber[0]+' at z = '+P1[2]+' mm');
+   },at);
+   else if(blk.obj==='Boundary') bc[meth]=a[0];
+   else if(blk.obj==='Background') bg[meth]=a[0];
+   else if(meth==='Point'||meth==='LineTo') (p.pts??=[]).push(a);
+   else blk.props[meth]=a;
+   continue;
+  }
+  const m=t.match(/^([\w.]+)\s*(.*)$/); const cmd=m[1], a=args(m[2]);
+  run(()=>{
+   if(cmd==='Solid.Add'){const A=get(a[0]),B=get(a[1]);A.boxes.push(...B.boxes);A.prisms.push(...B.prisms);S.delete(a[1]);log.push('add '+a[1]+' → '+a[0])}
+   else if(cmd==='Solid.Insert') insertS(a[0],a[1]);
+   else if(cmd==='Solid.Subtract'){insertS(a[0],a[1]);get(a[0]).holes.delete(a[1]);S.delete(a[1]);log.push('subtract '+a[1]+' from '+a[0])}
+   else if(cmd==='Solid.ChangeMaterial'){const s=get(a[0]);if(!mats[a[1]])throw new Error('material '+a[1]+' not defined');s.mat=a[1];log.push('material of '+a[0]+' = '+a[1])}
+   else if(cmd==='WCS.ActivateWCS'){wcsOn=a[0]==='local';log.push('WCS '+a[0])}
+   else if(cmd==='WCS.MoveWCS'){const v=a.slice(1).map(ev);org=org.map((x,i)=>x+v[i]);log.push('move WCS')}
+   else log.push('(ignored) '+cmd);
+  },ln);
+ }
+ for(const s of S.values()) if(s.mat && !mats[s.mat]) errs.push('material '+s.mat+' of '+s.name+' is not defined');
+ return {S,mats,groups,ports,log,errs,bc,bg};
+}
+
+// ---------- state & checks ----------
+let M=null; const hidden=new Set(['Vacuum','Silicon (lossy)','SIO2']);
+const um=v=>(v*1000);
+const f2=v=>{const x=um(v);return Math.abs(x)>=100?x.toFixed(0):x.toFixed(2)};
+function bbox(bs){const r=[Infinity,-Infinity,Infinity,-Infinity,Infinity,-Infinity];for(const b of bs)for(let i=0;i<6;i+=2){r[i]=Math.min(r[i],b[i]);r[i+1]=Math.max(r[i+1],b[i+1])}return r}
+const sbb=s=>bbox(pieces(s));
+const short=n=>n.split(':')[1];
+const NW=()=>val.L_S!=null?2*val.L_S/val.PITCH:val.EL_L/val.PITCH;
+function checks(){
+ const out=[], v=val;
+ if(M.errs.length) for(const e of M.errs) out.push(['w','Replay error — '+e]);
+ else out.push(['g',`History replayed with no errors: ${M.S.size} solids. Each ground has ${Math.round(NW())} windows.`]);
+ const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'); const bb=real.map(sbb); const ov=[];
+ for(let i=0;i<real.length;i++)for(let j=i+1;j<real.length;j++){
+  if(real[i].holes.has(real[j].name)||real[j].holes.has(real[i].name))continue;
+  if([0,1,2].some(k=>Math.min(bb[i][2*k+1],bb[j][2*k+1])-Math.max(bb[i][2*k],bb[j][2*k])<=0))continue;
+  let w=0;for(const a of pieces(real[i]))for(const b of pieces(real[j])){const d=[0,1,2].map(k=>Math.min(a[2*k+1],b[2*k+1])-Math.max(a[2*k],b[2*k]));if(d.every(x=>x>0))w+=d[0]*d[1]*d[2]}
+  if(w>1e-15)ov.push(short(real[i].name)+' ∩ '+short(real[j].name));
+ }
+ out.push(ov.length?['w','Overlapping solids (CST would ask how to intersect them): '+ov.join('; ')]:['g','No overlaps between solids (touching faces are fine).']);
+ const rh=v.W_WG/2+v.RIB_DY;
+ out.push(rh<v.GAP/2?['g',`Rib foot ${f2(2*rh)} µm wide, ${f2(v.GAP/2-rh)} µm clear of each electrode.`]:['w','Rib foot reaches the electrodes.']);
+ out.push(v.CAP_W/2>=rh&&v.CAP_W<v.GAP?['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm covers the rib and clears the electrodes by ${f2((v.GAP-v.CAP_W)/2)} µm.`]:['w','Cap narrower than the rib foot, or touching the electrodes.']);
+ const lift=v.LIFT_ON>=0.5, air=[...M.S.values()].find(s=>short(s.name).startsWith(lift?'AIR GAP':'AIR OVER'));
+ out.push(air?['g',lift?`Air in each gap band: |y| ${f2(v.WS/2-v.W_FOOT)} … ${f2(v.GE+v.W_FOOT)} µm, x 0 … ${f2(v.CLAD_H)} µm; cladding under the lifted gold and outside.`:`Air over the line: y ±${f2(v.GE+v.WG)} µm, x 0 … ${f2(v.CLAD_H)} µm; cladding only outside.`]:['w','Air region missing.']);
+ out.push(v.CAP_H<v.CLAD_H?['g',`Cap (${f2(v.CAP_H)} µm) lower than the cladding (${f2(v.CLAD_H)} µm); gold top at ${f2(v.MTX+(lift?v.CLAD_H:0))} µm.`]:['w','Cap taller than the cladding.']);
+ if(lift) out.push(v.MTX<v.W_FOOT&&v.W_FOOT<Math.min(v.WS/2,v.WG)?['g',`Lifted electrodes on the ${f2(v.CLAD_H)} µm cladding; at each gap edge a ${f2(v.W_FOOT)} µm foot on the LN (wall ${f2(v.MTX)} + low strip ${f2(v.W_FOOT-v.MTX)} µm).`]:['w','Lift geometry invalid: need MTX < W_FOOT < min(WS/2, WG).']);
+ out.push(v.D_BOX>0&&v.D_BOX<=v.BOX_H+1e-12&&2*v.T_KEEP<v.W_WIN?['g',`Trench ${f2(v.W_WIN-2*v.T_KEEP)} × ${f2(v.L_WIN-2*v.T_KEEP)} µm under each window, ${f2(v.T_KEEP)} µm from the gold, ${f2(v.SLAB_H+v.D_BOX)} µm deep (slab + ${v.D_BOX>=v.BOX_H-1e-12?'full box, down to the Si':f2(v.D_BOX)+' µm of box'}).`]:['w','Trench depth or clearance out of range.']);
+ const n=NW(); if(Math.abs(n-Math.round(n))>1e-9) out.push(['w',`Window count ${n.toFixed(3)} is not an integer.`]);
+ out.push(Math.abs(2*v.Z_WIN+v.L_WIN-v.PITCH)<1e-12?['g',`Ports at the centre of a solid stretch: ${f2(v.Z_WIN)} µm of plain line before the first window and after the last.`]:['w','Ports not centred on a solid-ground stretch (2·Z_WIN + L_WIN ≠ PITCH).']);
+ if(v.L_OPEN>=v.L_WIN) out.push(['w','Rim opening longer than the window.']);
+ out.push(['g',`Ground: rim ${f2(v.W_RIM)} + window ${f2(v.W_WIN)} + back ${f2(v.W_BACK)} = ${f2(v.WG)} µm; outer edge at y = ±${f2(v.GE+v.WG)} µm inside the ±${f2(v.DEV_W/2)} µm chip.`]);
+ $('checks').innerHTML=out.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
+}
+
+function table(){
+ $('solids').tBodies[0].innerHTML=[...M.S.values()].map(s=>{const b=sbb(s);
+  return `<tr data-n="${esc(s.name)}"><td class="n">${esc(short(s.name))}${s.holes.size?' <i class="tag">with holes</i>':''}</td><td>${esc(s.mat)}</td><td>${f2(b[0])} … ${f2(b[1])}</td><td>${f2(b[2])} … ${f2(b[3])}</td><td>${f2(b[4])} … ${f2(b[5])}</td><td>${s.boxes.length}${s.prisms.length?' + '+s.prisms.length+' prism':''}</td></tr>`}).join('');
+}
+function matsUI(){
+ const used=new Set([...M.S.values()].map(s=>s.mat));
+ $('mats').innerHTML=[...used].map(n=>{const m=M.mats[n]||BUILTIN.PEC;const c=m.col.map(x=>Math.round(x*255));
+  return `<label><input type="checkbox" data-m="${esc(n)}" ${hidden.has(n)?'':'checked'}><span class="sw" style="background:rgb(${c})"></span>${esc(n)} <span class="note">${esc(m.type)}${m.eps?' · ε '+esc(m.eps):''}${m.sig?' · σ '+esc(m.sig):''}</span></label>`}).join('')
+  + `<p class="note">Ports: ${M.ports.map(p=>'#'+esc(p.n)+(p.wg?' waveguide':' discrete')+' at z = '+f2(p.z)+' µm').join(', ')} — red. Boundaries: ${Object.entries(M.bc).map(([k,v])=>esc(k)+' '+esc(v)).join(', ')}.</p>`;
+ for(const cb of $('mats').querySelectorAll('input'))cb.addEventListener('change',e=>{const n=e.target.dataset.m;e.target.checked?hidden.delete(n):hidden.add(n);draw3d();slice()});
+}
+
+// ---------- 3D ----------
+let R=null, scene, cam, ctl, group, ray, mouse, pick=[];
+const H=()=>+$('hEx').value, Lz=()=>+$('lEx').value/100;
+function toW(x,y,z){return [y*1000, x*1000*H(), -z*1000*Lz()]}
+function init3d(){
+ if(!window.THREE){$('load').textContent='3D engine could not load; tables and slices still work.';return}
+ $('load').remove();
+ R=new THREE.WebGLRenderer({antialias:true}); R.setPixelRatio(Math.min(devicePixelRatio,2)); $('view').prepend(R.domElement);
+ scene=new THREE.Scene(); cam=new THREE.PerspectiveCamera(35,1,0.1,1e7);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x445066,0.9)); const dl=new THREE.DirectionalLight(0xffffff,0.6);dl.position.set(1,2,1.5);scene.add(dl);
+ ctl=new THREE.OrbitControls(cam,R.domElement); ctl.addEventListener('change',()=>R.render(scene,cam));
+ ray=new THREE.Raycaster(); mouse=new THREE.Vector2();
+ const ro=new ResizeObserver(()=>{const w=$('view').clientWidth,h=$('view').clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();R.render(scene,cam)}); ro.observe($('view'));
+ R.domElement.addEventListener('pointermove',hover); R.domElement.addEventListener('pointerleave',()=>$('tip').style.display='none');
+}
+// all boxes of one solid in one geometry (faces + edges)
+function boxesGeom(boxes){
+ const P=[],N=[],E=[];
+ for(const b of boxes){
+  const a=toW(b[0],b[2],b[4]), c=toW(b[1],b[3],b[5]), lo=[],hi=[];
+  for(let i=0;i<3;i++){let l=Math.min(a[i],c[i]),h=Math.max(a[i],c[i]);if(h-l<0.3){const m=(h+l)/2;l=m-0.15;h=m+0.15}lo.push(l);hi.push(h)}
+  const V=(i,j,k)=>[i?hi[0]:lo[0],j?hi[1]:lo[1],k?hi[2]:lo[2]];
+  for(let d=0;d<3;d++)for(let s=0;s<2;s++){
+   const e1=(d+1)%3,e2=(d+2)%3,q=[];
+   for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){const idx=[0,0,0];idx[d]=s;idx[e1]=u;idx[e2]=v;q.push(V(...idx))}
+   const nr=[0,0,0];nr[d]=s?1:-1;
+   for(const t of [0,1,2,0,2,3]){P.push(...q[t]);N.push(...nr)}
+  }
+  for(let d=0;d<3;d++){const e1=(d+1)%3,e2=(d+2)%3;for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const i0=[0,0,0],i1=[0,0,0];i0[e1]=i1[e1]=u;i0[e2]=i1[e2]=v;i1[d]=1;E.push(...V(...i0),...V(...i1))}}
+ }
+ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));
+ const ge=new THREE.BufferGeometry(); ge.setAttribute('position',new THREE.Float32BufferAttribute(E,3));
+ return [g,ge];
+}
+function draw3d(){
+ if(!R) return;
+ if(group) scene.remove(group);
+ group=new THREE.Group(); pick=[];
+ scene.background=new THREE.Color(matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark'?0x141a2e:0xeef2ff);
+ for(const s of M.S.values()){
+  if(hidden.has(s.mat)) continue;
+  const m=M.mats[s.mat]||BUILTIN.PEC, diel=s.mat==='SIO2'||s.mat==='Quartz';
+  const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(...m.col),metalness:m.type.includes('metal')?0.4:0,roughness:0.6,transparent:diel,opacity:diel?0.35:1,side:THREE.DoubleSide,depthWrite:!diel});
+  const lm=new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:0.35});
+  if(s.boxes.length){const [g,ge]=boxesGeom(s.boxes);const mesh=new THREE.Mesh(g,mat);mesh.userData=s;group.add(mesh);pick.push(mesh);if(!diel)group.add(new THREE.LineSegments(ge,lm))}
+  for(const q of s.prisms){
+   const sh=new THREE.Shape(q.poly.map(([x,y])=>{const w=toW(x,y,0);return new THREE.Vector2(w[0],w[1])}));
+   const g=new THREE.ExtrudeGeometry(sh,{depth:(q.z1-q.z0)*1000*Lz(),bevelEnabled:false});
+   const mesh=new THREE.Mesh(g,mat); mesh.position.z=-q.z1*1000*Lz(); mesh.userData=s; group.add(mesh); pick.push(mesh);
+   const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),lm); e.position.copy(mesh.position); group.add(e);
+  }
+ }
+ for(const p of M.ports){
+  const c=p.wg?[[p.X[0],p.Y[0]],[p.X[1],p.Y[0]],[p.X[1],p.Y[1]],[p.X[0],p.Y[1]],[p.X[0],p.Y[0]]].map(([x,y])=>new THREE.Vector3(...toW(x,y,p.z)))
+   :[new THREE.Vector3(...toW(p.p1[0],p.p1[1],p.p1[2])),new THREE.Vector3(...toW(p.p2[0],p.p2[1],p.p2[2]))];
+  group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(c),new THREE.LineBasicMaterial({color:0xe00000})));
+ }
+ scene.add(group); R.render(scene,cam);
+}
+function frame(kind){
+ if(!R) return;
+ const box=new THREE.Box3().setFromObject(group), c=box.getCenter(new THREE.Vector3()), s=box.getSize(new THREE.Vector3());
+ const d=Math.max(s.x,s.y,s.z)*1.3;
+ if(kind==='xs'){cam.position.set(c.x,c.y,c.z+d*1.2)}
+ else if(kind==='top'){cam.position.set(c.x,c.y+d*1.4,c.z+0.001)}
+ else if(kind==='all'){cam.position.set(c.x+d*0.35,c.y+d*0.45,c.z+d*0.55)}
+ else {const w=toW(val.CLAD_H+val.MTX,-val.BEND_R,val.EL_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+320,c.z-200)}
+ ctl.target.copy(c); cam.near=d/10000; cam.far=d*20; cam.updateProjectionMatrix(); ctl.update(); R.render(scene,cam);
+}
+function hover(e){
+ const r=R.domElement.getBoundingClientRect(); mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ ray.setFromCamera(mouse,cam); const hit=ray.intersectObjects(pick)[0]; const tip=$('tip');
+ if(!hit){tip.style.display='none';return}
+ const s=hit.object.userData, b=sbb(s);
+ tip.innerHTML=`<b>${esc(short(s.name))}</b> · ${esc(s.mat)}<br>x ${f2(b[0])}…${f2(b[1])} · y ${f2(b[2])}…${f2(b[3])}<br>z ${f2(b[4])}…${f2(b[5])} µm`;
+ tip.style.display='block'; tip.style.left=Math.min(e.clientX-r.left+12,r.width-200)+'px'; tip.style.top=(e.clientY-r.top+12)+'px';
+}
+
+// ---------- slice (2D) ----------
+function polyYatX(poly,x){const ys=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0])ys.push(a[1]+(x-a[0])/(b[0]-a[0])*(b[1]-a[1]));else if(a[0]===x){ys.push(a[1],b[1])}}return ys.length?[Math.min(...ys),Math.max(...ys)]:null}
+function sRange(mode){const tot=bbox([...M.S.values()].flatMap(pieces));return mode==='xs'?[tot[4],tot[5]]:[-(val.SLAB_H+val.BOX_H),val.CLAD_H]}
+function slice(){
+ const svg=$('slice'), W=svg.clientWidth, Hh=svg.clientHeight, mode=$('sMode').value, win=$('sWin').value;
+ const all=[...M.S.values()].filter(s=>s.mat!=='Vacuum');
+ const tot=bbox([...M.S.values()].flatMap(pieces));
+ const el=bbox([...M.S.values()].filter(s=>s.mat==='Gold').flatMap(pieces));
+ const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.W_RIM+0.003]:[val.WS/2-0.002, val.GE+val.WG+0.003];
+ const rg=sRange(mode), pos=rg[0]+(+$('sPos').value/10000)*(rg[1]-rg[0]);
+ let shapes=[], U, V, ul, vl;
+ if(mode==='xs'){ $('sPosL').firstChild.textContent='z = ';
+  for(const s of all){for(const b of s.boxes)if(b[4]<=pos&&pos<=b[5])shapes.push([s,'r',b[2],b[3],b[0],b[1]]);
+   for(const q of s.prisms)if(q.z0<=pos&&pos<=q.z1)shapes.push([s,'p',q.poly.map(([x,y])=>[y,x])])}
+  U=win==='gap'?gap:win==='line'?[el[2]-0.01,el[3]+0.01]:[tot[2],tot[3]];
+  V=win==='all'?[tot[0],tot[1]+0.01]:[-(val.SLAB_H+val.BOX_H)*1.15, val.CLAD_H+0.0015];
+  ul='y (µm)'; vl='x (µm)';}
+ else { $('sPosL').firstChild.textContent='x = ';
+  for(const s of all){for(const b of s.boxes)if(b[0]<=pos&&pos<=b[1])shapes.push([s,'r',b[4],b[5],b[2],b[3]]);
+   for(const q of s.prisms){const yy=polyYatX(q.poly,pos);if(yy)shapes.push([s,'r',q.z0,q.z1,yy[0],yy[1]])}}
+  U=win==='gap'?[0,1.25*val.PITCH]:win==='line'?[0,Math.min(3*val.PITCH,tot[5])]:[tot[4],tot[5]];
+  V=win==='gap'?gap:win==='line'?[el[2]-0.005,el[3]+0.005]:[tot[2],tot[3]];
+  ul='z (µm)'; vl='y (µm)';}
+ $('sPosV').textContent=f2(pos)+' µm';
+ const pad=50, sx=(W-pad-10)/(U[1]-U[0]), sy=(Hh-pad-10)/(V[1]-V[0]);
+ $('sNote').textContent=`vertical stretch ×${(sy/sx).toFixed(1)} vs. horizontal`;
+ const X=u=>pad+(u-U[0])*sx, Y=v=>Hh-pad-(v-V[0])*sy;
+ const order=r=>r[0].mat==='SIO2'||r[0].mat==='Quartz'?0:1;
+ shapes.sort((a,b)=>order(a)-order(b));
+ let h=`<defs><clipPath id="clp"><rect x="${pad}" y="0" width="${W-pad}" height="${Hh-pad}"/></clipPath></defs><g clip-path="url(#clp)">`;
+ for(const sh of shapes){
+  const s=sh[0], m=M.mats[s.mat]||BUILTIN.PEC, c=m.col.map(x=>Math.round(x*255)), op=s.mat==='SIO2'?0.35:0.9;
+  const ttl=`<title>${esc(short(s.name))} (${esc(s.mat)})</title>`;
+  if(sh[1]==='p'){h+=`<polygon points="${sh[2].map(([u,v])=>X(u)+','+Y(v)).join(' ')}" fill="rgb(${c})" fill-opacity="${op}" stroke="#000" stroke-opacity="0.6">${ttl}</polygon>`;continue}
+  const [, ,u0,u1,v0,v1]=sh; const x0=Math.max(X(u0),pad-2),x1=Math.min(X(u1),W), y0=Math.min(Y(v0),Hh-pad+2), y1=Math.max(Y(v1),-2);
+  if(x1<=x0||y0<=y1)continue;
+  h+=`<rect x="${x0}" y="${y1}" width="${x1-x0}" height="${y0-y1}" fill="rgb(${c})" fill-opacity="${op}" stroke="#000" stroke-opacity="${s.mat==='SIO2'?0.15:0.5}">${ttl}</rect>`;
+ }
+ if(mode==='xs')for(const p of M.ports)if(p.wg&&Math.abs(p.z-pos)<1e-6)h+=`<rect x="${X(p.Y[0])}" y="${Y(p.X[1])}" width="${X(p.Y[1])-X(p.Y[0])}" height="${Y(p.X[0])-Y(p.X[1])}" fill="none" stroke="#e00000" stroke-width="2" stroke-dasharray="6 4"/>`;
+ h+='</g>';
+ const ticks=(a,b,n)=>{const st=Math.pow(10,Math.floor(Math.log10((b-a)/n)));const s=[1,2,5,10].map(k=>k*st).find(k=>(b-a)/k<=n);const r=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-12;v+=s)r.push(v);return r};
+ const ink=getComputedStyle(document.body).color;
+ h+=`<g fill="${ink}" font-size="12" font-family="Inter,sans-serif">`;
+ for(const u of ticks(U[0],U[1],Math.max(3,W/90)))h+=`<line x1="${X(u)}" x2="${X(u)}" y1="${Hh-pad}" y2="${Hh-pad+5}" stroke="${ink}"/><text x="${X(u)}" y="${Hh-pad+18}" text-anchor="middle">${Math.abs(u)<1e-9?0:+(u*1000).toPrecision(4)}</text>`;
+ for(const v of ticks(V[0],V[1],6))h+=`<line x1="${pad-5}" x2="${pad}" y1="${Y(v)}" y2="${Y(v)}" stroke="${ink}"/><text x="${pad-7}" y="${Y(v)+4}" text-anchor="end">${Math.abs(v)<1e-9?0:+(v*1000).toPrecision(4)}</text>`;
+ h+=`<text x="${W/2}" y="${Hh-6}" text-anchor="middle">${ul}</text><text x="${pad+6}" y="14">${vl}</text></g>`;
+ h+=`<line x1="${pad}" x2="${W}" y1="${Hh-pad}" y2="${Hh-pad}" stroke="${ink}"/><line x1="${pad}" x2="${pad}" y1="0" y2="${Hh-pad}" stroke="${ink}"/>`;
+ svg.innerHTML=h;
+}
+
+// ---------- rebuild ----------
+let first=true;
+function rebuild(){
+ evalAll(); M=replay($('hist').textContent);
+ $('log').textContent=M.log.join('\n')+(M.errs.length?'\n\nERRORS:\n'+M.errs.join('\n'):'');
+ checks(); table(); matsUI(); draw3d(); slice();
+ if(first&&R){frame('iso');first=false}
+}
+function setPos(mode){const rg=sRange(mode);const t=mode==='top'?val.MTX/2:val.Z_WIN+val.L_WIN/2;$('sPos').value=Math.round((t-rg[0])/(rg[1]-rg[0])*10000)}
+
+$('histShow').textContent=$('hist').textContent.trim();
+evalAll(); renderParams(); init3d(); rebuild(); setPos('xs'); slice();
+$('cIso').addEventListener('click',()=>frame('iso'));
+$('cAll').addEventListener('click',()=>frame('all'));
+$('cXs').addEventListener('click',()=>frame('xs'));
+$('cTop').addEventListener('click',()=>frame('top'));
+$('hEx').addEventListener('input',()=>{$('hExV').textContent=H();draw3d()});
+$('lEx').addEventListener('input',()=>{$('lExV').textContent=Lz().toFixed(2);draw3d()});
+for(const id of ['sPos','sWin'])$(id).addEventListener('input',slice);
+$('sMode').addEventListener('change',()=>{setPos($('sMode').value);slice()});
+$('apply').addEventListener('click',()=>{
+ for(const line of $('paste').value.split('\n')){
+  const m=line.trim().match(/^([A-Za-z_]\w*)\s*(?:=|\t|\s)\s*([-+0-9.eE]+)/);
+  if(m&&m[1] in par){par[m[1]]=m[2]}
+ }
+ persist(); rebuild(); renderParams();
+});
+$('reset').addEventListener('click',()=>{for(const [k,v] of P0)par[k]=v;persist();rebuild();renderParams()});
+$('solids').addEventListener('click',e=>{const tr=e.target.closest('tr[data-n]');if(!tr)return;for(const r of $('solids').querySelectorAll('tr'))r.classList.toggle('sel',r===tr)});
+new ResizeObserver(()=>M&&slice()).observe($('slice'));
+}
+</script>
+</body>
+</html>

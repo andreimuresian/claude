@@ -1673,6 +1673,18 @@ function replay(text){
     if(S.has(name)) throw new Error('brick '+name+' already exists');
     const s=mk(name,p.Material[0]); s.boxes.push(b); S.set(name,s); log.push('brick '+name);
    },at);
+   else if(blk.obj==='Cylinder' && meth==='Create') run(()=>{
+    if(p.Axis[0]!=='x') throw new Error('only axis-x cylinders are drawn');
+    const o=O(), X=p.Xrange.map(ev).map(x=>x+o[0]), yc=ev(p.Ycenter[0])+o[1], zc=ev(p.Zcenter[0])+o[2];
+    const ro=ev(p.OuterRadius[0]), ri=ev((p.InnerRadius||['0'])[0]), name=p.Component[0]+':'+p.Name[0];
+    if(S.has(name)) throw new Error('solid '+name+' already exists');
+    const s=mk(name,p.Material[0]), n=160, zs=[...new Set([...Array(n+1).keys()].map(k=>-ro+2*ro*k/n).concat([0,ri,-ri]))].sort((a,b)=>a-b);
+    for(let i=0;i<zs.length-1;i++){const z0=zs[i],z1=zs[i+1],zin=(z0<0&&z1>0)?0:Math.min(Math.abs(z0),Math.abs(z1)),zout=Math.max(Math.abs(z0),Math.abs(z1));
+     if(zout>=ro)continue; const yo=Math.sqrt(ro*ro-zout*zout);
+     if(zin<ri){const yi=Math.sqrt(ri*ri-zin*zin); if(yo>yi){s.boxes.push([X[0],X[1],yc-yo,yc-yi,zc+z0,zc+z1],[X[0],X[1],yc+yi,yc+yo,zc+z0,zc+z1])}}
+     else s.boxes.push([X[0],X[1],yc-yo,yc+yo,zc+z0,zc+z1]);}
+    S.set(name,s); log.push('ring '+name+' (drawn as '+s.boxes.length+' boxes)');
+   },at);
    else if(blk.obj==='Extrude' && meth==='Create') run(()=>{
     if(p.Mode[0]!=='Pointlist') throw new Error('only Pointlist extrusions supported');
     const U=p.Uvector.map(ev), V=p.Vvector.map(ev), o0=p.Origin.map(ev), o=O();
@@ -1724,6 +1736,7 @@ function replay(text){
   run(()=>{
    if(cmd==='Solid.Add'){const A=get(a[0]),B=get(a[1]);A.boxes.push(...B.boxes);A.prisms.push(...B.prisms);S.delete(a[1]);log.push('add '+a[1]+' → '+a[0])}
    else if(cmd==='Solid.Insert') insertS(a[0],a[1]);
+   else if(cmd==='Solid.Subtract'){insertS(a[0],a[1]);get(a[0]).holes.delete(a[1]);S.delete(a[1]);log.push('subtract '+a[1]+' from '+a[0])}
    else if(cmd==='Solid.ChangeMaterial'){const s=get(a[0]);if(!mats[a[1]])throw new Error('material '+a[1]+' not defined');s.mat=a[1];log.push('material of '+a[0]+' = '+a[1])}
    else if(cmd==='WCS.ActivateWCS'){wcsOn=a[0]==='local';log.push('WCS '+a[0])}
    else if(cmd==='WCS.MoveWCS'){const v=a.slice(1).map(ev);org=org.map((x,i)=>x+v[i]);log.push('move WCS')}
@@ -1757,7 +1770,7 @@ function checks(){
  const rh=v.W_WG/2+v.RIB_DY;
  out.push(rh<v.GAP/2?['g',`Rib foot ${f2(2*rh)} µm wide, ${f2(v.GAP/2-rh)} µm clear of each electrode.`]:['w','Rib foot reaches the electrodes.']);
  out.push(v.CAP_W/2>=rh&&v.CAP_W<v.GAP?['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm covers the rib and clears the electrodes by ${f2((v.GAP-v.CAP_W)/2)} µm.`]:['w','Cap narrower than the rib foot, or touching the electrodes.']);
- const lift=v.LIFT_ON>=0.5, air=[...M.S.values()].find(s=>short(s.name)===(lift?'AIR GAP':'AIR OVER'));
+ const lift=v.LIFT_ON>=0.5, air=[...M.S.values()].find(s=>short(s.name).startsWith(lift?'AIR GAP':'AIR OVER'));
  out.push(air?['g',lift?`Air in each gap band: |y| ${f2(v.WS/2-v.W_FOOT)} … ${f2(v.GE+v.W_FOOT)} µm, x 0 … ${f2(v.CLAD_H)} µm; cladding under the lifted gold and outside.`:`Air over the line: y ±${f2(v.GE+v.WG)} µm, x 0 … ${f2(v.CLAD_H)} µm; cladding only outside.`]:['w','Air region missing.']);
  out.push(v.CAP_H<v.CLAD_H?['g',`Cap (${f2(v.CAP_H)} µm) lower than the cladding (${f2(v.CLAD_H)} µm); gold top at ${f2(v.MTX+(lift?v.CLAD_H:0))} µm.`]:['w','Cap taller than the cladding.']);
  if(lift) out.push(v.MTX<v.W_FOOT&&v.W_FOOT<Math.min(v.WS/2,v.WG)?['g',`Lifted electrodes on the ${f2(v.CLAD_H)} µm cladding; at each gap edge a ${f2(v.W_FOOT)} µm foot on the LN (wall ${f2(v.MTX)} + low strip ${f2(v.W_FOOT-v.MTX)} µm).`]:['w','Lift geometry invalid: need MTX < W_FOOT < min(WS/2, WG).']);

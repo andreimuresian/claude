@@ -93,6 +93,25 @@ sub(""" const run=(f,where)=>""",
     """ const insertS=(na,nb)=>{const A=get(na),B=get(nb);let bx=A.boxes;for(const b of B.boxes){if(vol(b)<=0)continue;bx=bx.flatMap(x=>boxSub(x,b))}A.boxes=bx;A.holes.add(nb);log.push('insert '+nb+' into '+na+(B.prisms.length?' (prism hole not drawn)':''))};
  const run=(f,where)=>""")
 
+# ---- rings (Cylinder, axis x) as inscribed staircases; Solid.Subtract --------
+sub("""   else if(blk.obj==='Extrude' && meth==='Create') run(()=>{""",
+    """   else if(blk.obj==='Cylinder' && meth==='Create') run(()=>{
+    if(p.Axis[0]!=='x') throw new Error('only axis-x cylinders are drawn');
+    const o=O(), X=p.Xrange.map(ev).map(x=>x+o[0]), yc=ev(p.Ycenter[0])+o[1], zc=ev(p.Zcenter[0])+o[2];
+    const ro=ev(p.OuterRadius[0]), ri=ev((p.InnerRadius||['0'])[0]), name=p.Component[0]+':'+p.Name[0];
+    if(S.has(name)) throw new Error('solid '+name+' already exists');
+    const s=mk(name,p.Material[0]), n=160, zs=[...new Set([...Array(n+1).keys()].map(k=>-ro+2*ro*k/n).concat([0,ri,-ri]))].sort((a,b)=>a-b);
+    for(let i=0;i<zs.length-1;i++){const z0=zs[i],z1=zs[i+1],zin=(z0<0&&z1>0)?0:Math.min(Math.abs(z0),Math.abs(z1)),zout=Math.max(Math.abs(z0),Math.abs(z1));
+     if(zout>=ro)continue; const yo=Math.sqrt(ro*ro-zout*zout);
+     if(zin<ri){const yi=Math.sqrt(ri*ri-zin*zin); if(yo>yi){s.boxes.push([X[0],X[1],yc-yo,yc-yi,zc+z0,zc+z1],[X[0],X[1],yc+yi,yc+yo,zc+z0,zc+z1])}}
+     else s.boxes.push([X[0],X[1],yc-yo,yc+yo,zc+z0,zc+z1]);}
+    S.set(name,s); log.push('ring '+name+' (drawn as '+s.boxes.length+' boxes)');
+   },at);
+   else if(blk.obj==='Extrude' && meth==='Create') run(()=>{""")
+sub("""   else if(cmd==='Solid.Insert') insertS(a[0],a[1]);""",
+    """   else if(cmd==='Solid.Insert') insertS(a[0],a[1]);
+   else if(cmd==='Solid.Subtract'){insertS(a[0],a[1]);get(a[0]).holes.delete(a[1]);S.delete(a[1]);log.push('subtract '+a[1]+' from '+a[0])}""")
+
 # ---- state, checks ------------------------------------------------------------
 sub("let M=null; const hidden=new Set(['Vacuum','Quartz']);",
     "let M=null; const hidden=new Set(['Vacuum','Silicon (lossy)','SIO2']);")
@@ -114,7 +133,7 @@ function checks(){
  const rh=v.W_WG/2+v.RIB_DY;
  out.push(rh<v.GAP/2?['g',`Rib foot ${f2(2*rh)} µm wide, ${f2(v.GAP/2-rh)} µm clear of each electrode.`]:['w','Rib foot reaches the electrodes.']);
  out.push(v.CAP_W/2>=rh&&v.CAP_W<v.GAP?['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm covers the rib and clears the electrodes by ${f2((v.GAP-v.CAP_W)/2)} µm.`]:['w','Cap narrower than the rib foot, or touching the electrodes.']);
- const lift=v.LIFT_ON>=0.5, air=[...M.S.values()].find(s=>short(s.name)===(lift?'AIR GAP':'AIR OVER'));
+ const lift=v.LIFT_ON>=0.5, air=[...M.S.values()].find(s=>short(s.name).startsWith(lift?'AIR GAP':'AIR OVER'));
  out.push(air?['g',lift?`Air in each gap band: |y| ${f2(v.WS/2-v.W_FOOT)} … ${f2(v.GE+v.W_FOOT)} µm, x 0 … ${f2(v.CLAD_H)} µm; cladding under the lifted gold and outside.`:`Air over the line: y ±${f2(v.GE+v.WG)} µm, x 0 … ${f2(v.CLAD_H)} µm; cladding only outside.`]:['w','Air region missing.']);
  out.push(v.CAP_H<v.CLAD_H?['g',`Cap (${f2(v.CAP_H)} µm) lower than the cladding (${f2(v.CLAD_H)} µm); gold top at ${f2(v.MTX+(lift?v.CLAD_H:0))} µm.`]:['w','Cap taller than the cladding.']);
  if(lift) out.push(v.MTX<v.W_FOOT&&v.W_FOOT<Math.min(v.WS/2,v.WG)?['g',`Lifted electrodes on the ${f2(v.CLAD_H)} µm cladding; at each gap edge a ${f2(v.W_FOOT)} µm foot on the LN (wall ${f2(v.MTX)} + low strip ${f2(v.W_FOOT-v.MTX)} µm).`]:['w','Lift geometry invalid: need MTX < W_FOOT < min(WS/2, WG).']);
@@ -182,6 +201,20 @@ if DESIGN == "mzm4r":
     sub("else {const w=toW(val.MTX,val.YC,3*val.PITCH);c.set(w[0],w[1],w[2]);cam.position.set(c.x+110,c.y+130,c.z+150)}",
         "else if(kind==='all'){cam.position.set(c.x+d*0.35,c.y+d*0.45,c.z+d*0.55)}\n"
         " else {const w=toW(val.CLAD_H+val.MTX,0,val.L_T);c.set(w[0],w[1],w[2]);cam.position.set(c.x+90,c.y+110,c.z-130)}")
+    sub("$('cIso').addEventListener('click',()=>frame('iso'));",
+        "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
+if DESIGN == "mzm4f":
+    sub("<title>MZM straight GSG line (4 mm) — geometry check</title>",
+        "<title>Folded MZM electrode line — geometry check</title>")
+    cut("<header>", "</header>", """<header>
+<h1>Folded MZM line — 3 × 4.0 mm lifted straights, 2 raised U-bends</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm4f</b>, replayed and drawn here. Bend rings are drawn as fine staircases (CST builds true arcs). W_B and TAPER_L are dummy values.</p>
+""")
+    sub('<button id="cIso">3D view</button>',
+        '<button id="cIso">Bend A (3D)</button><button id="cAll">Whole device</button>')
+    sub("else {const w=toW(val.MTX,val.YC,3*val.PITCH);c.set(w[0],w[1],w[2]);cam.position.set(c.x+110,c.y+130,c.z+150)}",
+        "else if(kind==='all'){cam.position.set(c.x+d*0.35,c.y+d*0.45,c.z+d*0.55)}\n"
+        " else {const w=toW(val.CLAD_H+val.MTX,-val.BEND_R,val.EL_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+320,c.z-200)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
 open(os.path.join(HERE, f"{DESIGN}.html"), "w", encoding="utf-8").write(src)
