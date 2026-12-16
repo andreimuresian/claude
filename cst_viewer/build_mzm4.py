@@ -7,7 +7,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "cst_gen"))
-import design_mzm4 as D  # noqa: E402
+import importlib  # noqa: E402
+DESIGN = sys.argv[1] if len(sys.argv) > 1 else "mzm4"
+D = importlib.import_module(f"design_{DESIGN}")
 
 src = open(os.path.join(HERE, "yue2024.html"), encoding="utf-8").read()
 
@@ -96,10 +98,11 @@ sub("let M=null; const hidden=new Set(['Vacuum','Quartz']);",
     "let M=null; const hidden=new Set(['Vacuum','Silicon (lossy)','SIO2']);")
 sub("const YC=()=>par.WS/2+par.W3+par.W2+par.GTOP/2;\n", "")
 sub("const RDY=()=>par.H_ETCH/Math.tan(par.ALPHA*Math.PI/180);\n", "")
-cut("function checks(){", "function table(){", r"""function checks(){
+cut("function checks(){", "function table(){", r"""const NW=()=>val.L_S!=null?2*val.L_S/val.PITCH:val.EL_L/val.PITCH;
+function checks(){
  const out=[], v=val;
  if(M.errs.length) for(const e of M.errs) out.push(['w','Replay error — '+e]);
- else out.push(['g',`History replayed with no errors: ${M.S.size} solids. Each ground has ${Math.round(v.EL_L/v.PITCH)} windows (1 + ${Math.round(v.N_REP)} copies, united).`]);
+ else out.push(['g',`History replayed with no errors: ${M.S.size} solids. Each ground has ${Math.round(NW())} windows.`]);
  const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'); const bb=real.map(sbb); const ov=[];
  for(let i=0;i<real.length;i++)for(let j=i+1;j<real.length;j++){
   if(real[i].holes.has(real[j].name)||real[j].holes.has(real[i].name))continue;
@@ -116,7 +119,7 @@ cut("function checks(){", "function table(){", r"""function checks(){
  out.push(v.CAP_H<v.CLAD_H?['g',`Cap (${f2(v.CAP_H)} µm) lower than the cladding (${f2(v.CLAD_H)} µm); gold top at ${f2(v.MTX+(lift?v.CLAD_H:0))} µm.`]:['w','Cap taller than the cladding.']);
  if(lift) out.push(v.MTX<v.W_FOOT&&v.W_FOOT<Math.min(v.WS/2,v.WG)?['g',`Lifted electrodes on the ${f2(v.CLAD_H)} µm cladding; at each gap edge a ${f2(v.W_FOOT)} µm foot on the LN (wall ${f2(v.MTX)} + low strip ${f2(v.W_FOOT-v.MTX)} µm).`]:['w','Lift geometry invalid: need MTX < W_FOOT < min(WS/2, WG).']);
  out.push(v.D_BOX>0&&v.D_BOX<=v.BOX_H+1e-12&&2*v.T_KEEP<v.W_WIN?['g',`Trench ${f2(v.W_WIN-2*v.T_KEEP)} × ${f2(v.L_WIN-2*v.T_KEEP)} µm under each window, ${f2(v.T_KEEP)} µm from the gold, ${f2(v.SLAB_H+v.D_BOX)} µm deep (slab + ${v.D_BOX>=v.BOX_H-1e-12?'full box, down to the Si':f2(v.D_BOX)+' µm of box'}).`]:['w','Trench depth or clearance out of range.']);
- const n=v.EL_L/v.PITCH; if(Math.abs(n-Math.round(n))>1e-9) out.push(['w',`EL_L/PITCH = ${n.toFixed(3)} is not an integer.`]);
+ const n=NW(); if(Math.abs(n-Math.round(n))>1e-9) out.push(['w',`Window count ${n.toFixed(3)} is not an integer.`]);
  out.push(Math.abs(2*v.Z_WIN+v.L_WIN-v.PITCH)<1e-12?['g',`Ports at the centre of a solid stretch: ${f2(v.Z_WIN)} µm of plain line before the first window and after the last.`]:['w','Ports not centred on a solid-ground stretch (2·Z_WIN + L_WIN ≠ PITCH).']);
  if(v.L_OPEN>=v.L_WIN) out.push(['w','Rim opening longer than the window.']);
  out.push(['g',`Ground: rim ${f2(v.W_RIM)} + window ${f2(v.W_WIN)} + back ${f2(v.W_BACK)} = ${f2(v.WG)} µm; outer edge at y = ±${f2(v.GE+v.WG)} µm inside the ±${f2(v.DEV_W/2)} µm chip.`]);
@@ -167,5 +170,12 @@ cut('<script id="hist" type="text/plain">', "</script>",
 
 if "par.LP" in src or "par.H1" in src or "YC()" in src or "par.GTOP" in src:
     raise SystemExit("leftover yue2024 references")
-open(os.path.join(HERE, "mzm4.html"), "w", encoding="utf-8").write(src)
-print("wrote cst_viewer/mzm4.html")
+if DESIGN == "mzm4r":
+    sub("<title>MZM straight GSG line (4 mm) — geometry check</title>",
+        "<title>MZM riser verification model (R1) — geometry check</title>")
+    cut("<header>", "</header>", """<header>
+<h1>MZM riser model — straight 1.6 mm · riser up · raised CPW 0.5 mm · riser down · straight 1.6 mm</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm4r</b>, replayed and drawn here. Slice at z = L_T ∓ 0.01 mm to see the channel end; set RISER_ON = 0 and L_R = 0 for the reference R0.</p>
+""")
+open(os.path.join(HERE, f"{DESIGN}.html"), "w", encoding="utf-8").write(src)
+print(f"wrote cst_viewer/{DESIGN}.html")

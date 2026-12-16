@@ -1417,6 +1417,26 @@ const P0 = [
 "gold width on the LN at each gap edge (wall included)"
 ],
 [
+"RIB_ON",
+"1",
+"0 = no LN rib (coworker model has slab only)"
+],
+[
+"CLAD_OUT",
+"1",
+"0 = no cladding beyond the ground outer edges (coworker)"
+],
+[
+"BOT_OPEN",
+"0",
+"1 = open bottom boundary instead of electric (coworker)"
+],
+[
+"SYM_Y",
+"0",
+"1 = magnetic symmetry plane (Ht = 0) at y = 0: half the cells (coworker)"
+],
+[
 "CAP_W",
 "2.0/1000",
 "SiO2 cap width (centred on the rib)"
@@ -1721,10 +1741,11 @@ const f2=v=>{const x=um(v);return Math.abs(x)>=100?x.toFixed(0):x.toFixed(2)};
 function bbox(bs){const r=[Infinity,-Infinity,Infinity,-Infinity,Infinity,-Infinity];for(const b of bs)for(let i=0;i<6;i+=2){r[i]=Math.min(r[i],b[i]);r[i+1]=Math.max(r[i+1],b[i+1])}return r}
 const sbb=s=>bbox(pieces(s));
 const short=n=>n.split(':')[1];
+const NW=()=>val.L_S!=null?2*val.L_S/val.PITCH:val.EL_L/val.PITCH;
 function checks(){
  const out=[], v=val;
  if(M.errs.length) for(const e of M.errs) out.push(['w','Replay error — '+e]);
- else out.push(['g',`History replayed with no errors: ${M.S.size} solids. Each ground has ${Math.round(v.EL_L/v.PITCH)} windows (1 + ${Math.round(v.N_REP)} copies, united).`]);
+ else out.push(['g',`History replayed with no errors: ${M.S.size} solids. Each ground has ${Math.round(NW())} windows.`]);
  const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'); const bb=real.map(sbb); const ov=[];
  for(let i=0;i<real.length;i++)for(let j=i+1;j<real.length;j++){
   if(real[i].holes.has(real[j].name)||real[j].holes.has(real[i].name))continue;
@@ -1741,7 +1762,7 @@ function checks(){
  out.push(v.CAP_H<v.CLAD_H?['g',`Cap (${f2(v.CAP_H)} µm) lower than the cladding (${f2(v.CLAD_H)} µm); gold top at ${f2(v.MTX+(lift?v.CLAD_H:0))} µm.`]:['w','Cap taller than the cladding.']);
  if(lift) out.push(v.MTX<v.W_FOOT&&v.W_FOOT<Math.min(v.WS/2,v.WG)?['g',`Lifted electrodes on the ${f2(v.CLAD_H)} µm cladding; at each gap edge a ${f2(v.W_FOOT)} µm foot on the LN (wall ${f2(v.MTX)} + low strip ${f2(v.W_FOOT-v.MTX)} µm).`]:['w','Lift geometry invalid: need MTX < W_FOOT < min(WS/2, WG).']);
  out.push(v.D_BOX>0&&v.D_BOX<=v.BOX_H+1e-12&&2*v.T_KEEP<v.W_WIN?['g',`Trench ${f2(v.W_WIN-2*v.T_KEEP)} × ${f2(v.L_WIN-2*v.T_KEEP)} µm under each window, ${f2(v.T_KEEP)} µm from the gold, ${f2(v.SLAB_H+v.D_BOX)} µm deep (slab + ${v.D_BOX>=v.BOX_H-1e-12?'full box, down to the Si':f2(v.D_BOX)+' µm of box'}).`]:['w','Trench depth or clearance out of range.']);
- const n=v.EL_L/v.PITCH; if(Math.abs(n-Math.round(n))>1e-9) out.push(['w',`EL_L/PITCH = ${n.toFixed(3)} is not an integer.`]);
+ const n=NW(); if(Math.abs(n-Math.round(n))>1e-9) out.push(['w',`Window count ${n.toFixed(3)} is not an integer.`]);
  out.push(Math.abs(2*v.Z_WIN+v.L_WIN-v.PITCH)<1e-12?['g',`Ports at the centre of a solid stretch: ${f2(v.Z_WIN)} µm of plain line before the first window and after the last.`]:['w','Ports not centred on a solid-ground stretch (2·Z_WIN + L_WIN ≠ PITCH).']);
  if(v.L_OPEN>=v.L_WIN) out.push(['w','Rim opening longer than the window.']);
  out.push(['g',`Ground: rim ${f2(v.W_RIM)} + window ${f2(v.W_WIN)} + back ${f2(v.W_BACK)} = ${f2(v.WG)} µm; outer edge at y = ±${f2(v.GE+v.WG)} µm inside the ±${f2(v.DEV_W/2)} µm chip.`]);
