@@ -342,7 +342,7 @@ function draw0(){
         const jit=k=>((k*0.6180339887498949+0.5)%1)-0.5;
         const pc=c.pcm==='box'?col:c.pcm==='black'?'#000':c.pcm==='grey'?'#666':c.pcc,bx=c.pp==='beside'?xl-jw/2-3:cx;
         r.a.forEach((v,k)=>{const isO=v<r.lo||v>r.hi;if(c.out&&isO)return;o.push(`<circle cx="${bx+jit(k)*jw}" cy="${Y(v)}" r="${c.pr}" fill="${pc}" fill-opacity="${c.pop/100}" ${c.pol?'stroke="#fff" stroke-width="0.6"':''}/>`)})}
-      if(c.out)r.out.forEach(v=>o.push(`<circle cx="${cx}" cy="${Y(v)}" r="${Math.max(c.pr,fs*.22)}" fill="#fff" stroke="${col}" stroke-width="${lw}"/>`));
+      if(c.out)r.out.forEach(v=>o.push(`<circle cx="${cx}" cy="${Y(v)}" r="${c.pr}" fill="#fff" stroke="${col}" stroke-width="${lw}"/>`));
       if(c.mean)o.push(`<text x="${cx}" y="${Y(r.mean)}" text-anchor="middle" dominant-baseline="central" fill="${col}">×</text>`);
       if(c.ml!=='none'){const dy=S.nudge[b.id]||0,t=r.med.toFixed(c.dec);let x,y,a;
         if(c.ml==='right'){x=xl+bw+4;y=Y(r.med);a='start'}else if(c.ml==='left'){x=xl-4-(c.pts&&c.pp==='beside'?jw+3:0);y=Y(r.med);a='end'}else{x=cx;y=Y(r.hi)-6;a='middle'}
