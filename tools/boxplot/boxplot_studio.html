@@ -21,6 +21,7 @@ button:hover{border-color:var(--acc)}.pri{background:var(--acc);color:#fff;borde
 .item.off{background:#f3f3f3;opacity:.6}.item.newg{border-top:2px solid #999}
 .row{display:flex;gap:6px;flex-wrap:wrap}.hint{color:var(--mut);font-size:11px}
 #plotwrap{background:#fff;border:1px solid var(--ln);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.spec{border:1px solid var(--ln);border-radius:4px;padding:4px 6px;margin:4px 0;background:#fafbfc}.spec .r{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:2px 0}.spec input[type=number]{width:62px}.spec input[type=text]{width:90px}.spec select{width:auto}
 #msg{font-size:12px;margin-top:4px}
 </style></head><body>
 <div id="side">
@@ -52,18 +53,11 @@ Every (label 1, label 2) pair becomes <b>one independent box</b>.</div>
 <label><span>Tag position</span><select id="fpos"><option value="top">Top of plot</option><option value="above">Above the boxes</option></select></label>
 <label><span>Tag text colour</span><input type="color" id="ftc" value="#7a5a00"></label>
 <label><span>Bold box outline when flagged</span><input type="checkbox" id="fbo"></label>
-<h2>Specification</h2>
-<label><span>Show nominal line</span><input type="checkbox" id="snom"></label>
-<label><span>Nominal value</span><input type="number" id="nom" value="190" step="any"></label>
-<label><span>Show tolerance band</span><input type="checkbox" id="stol"></label>
-<label><span>Tolerance type</span><select id="tt"><option value="pct">± %</option><option value="abs">± absolute</option><option value="lim">Explicit limits</option></select></label>
-<label><span>Tolerance – (or lower limit)</span><input type="number" id="tlo" value="10" step="any"></label>
-<label><span>Tolerance + (or upper limit)</span><input type="number" id="thi" value="10" step="any"></label>
-<label><span>Spec colour</span><input type="color" id="scol" value="#2e9e5a"></label>
-<label><span>Band opacity (%)</span><input type="number" id="sop" value="12" min="0" max="100"></label>
-<label><span>Dashed limit lines</span><input type="checkbox" id="slim" checked></label>
+<h2>Specifications</h2>
+<div class="hint">Add as many as you need; each has its own values, colour and style. <b>Band</b> = coloured tolerance band. <b>Grey-out</b> = band left clear, regions above USL and below LSL dimmed.</div>
+<div id="speclist"></div>
+<div class="row" style="margin:4px 0 8px"><button id="addspec">+ Add specification</button></div>
 <label><span>Spec labels on the right</span><input type="checkbox" id="slab" checked></label>
-<label><span>Nominal label text</span><input type="text" id="snt" value="Nominal"></label>
 <label><span>Spec unit</span><input type="text" id="sunit" value="Ω"></label>
 <label><span>Spec decimals</span><input type="number" id="sdec" value="1" min="0" max="4"></label>
 <h2>Text</h2>
@@ -72,7 +66,7 @@ Every (label 1, label 2) pair becomes <b>one independent box</b>.</div>
 <label><span>X-axis label</span><input type="text" id="xlab"></label>
 <label><span>Colour name in tick labels</span><input type="checkbox" id="lab1" checked></label>
 <label><span>Group name in tick labels</span><input type="checkbox" id="lab2"></label>
-<label><span>Tick labels</span><select id="xm"><option value="none">None</option><option value="box">One per box</option><option value="grp">One per group</option><option value="both">Per box + group below</option></select></label>
+<label><span>Tick labels</span><select id="xm"><option value="none">None</option><option value="box" selected>One per box</option><option value="grp">One per group</option><option value="both">Per box + group below</option></select></label>
 <label><span>Font</span><select id="font"><option>Arial</option><option>Calibri</option><option>Helvetica</option><option>Times New Roman</option><option>Cambria</option></select></label>
 <label><span>Font size</span><input type="number" id="fs" value="14" min="6" max="40"></label>
 <label><span>Title size</span><input type="number" id="tfs" value="18" min="6" max="48"></label>
@@ -125,7 +119,7 @@ Every (label 1, label 2) pair becomes <b>one independent box</b>.</div>
 <script>
 const $=id=>document.getElementById(id);
 const PAL=['#1f5fa8','#4fa3e0','#e07b22','#2e9e5a','#a8329e','#8c564b','#d62728','#7f7f7f','#bcbd22','#17becf'];
-let S={series:[],boxes:[],nudge:{}};
+let S={series:[],boxes:[],nudge:{},specs:[]};
 const SAMPLE=`wafer	9.6	10.4	11.2	12.0	11.8	12.3	12.8	13.3
 IS1	285.6	263.6	244.9	230.2				
 IS1	316.5	274.1	256.3	240.4				
@@ -166,7 +160,7 @@ IS3					263	254.7	245.8	220.2
 IS3					265.2	253.3	245.2	233.8
 IS3					260.1	248.9	243.7	232.7
 IS3					256.2	247.3	235.6	227.2`;
-const CTRL=['lab1','lab2','fst','fcol','fop','fpos','ftc','fbo','snom','nom','stol','tt','tlo','thi','scol','sop','slim','slab','snt','sunit','sdec','xm','colby','title','ylab','xlab','font','fs','tfs','W','H','bw','gg','leg','grid','sep','yauto','ymin','ymax','ystep','ml','dec','mlb','mlc','op','lw','wh','qm','out','mean','nlab','pts','pcm','pcc','pp','pjw','pr','pop','pol'];
+const CTRL=['lab1','lab2','fst','fcol','fop','fpos','ftc','fbo','slab','sunit','sdec','xm','colby','title','ylab','xlab','font','fs','tfs','W','H','bw','gg','leg','grid','sep','yauto','ymin','ymax','ystep','ml','dec','mlb','mlc','op','lw','wh','qm','out','mean','nlab','pts','pcm','pcc','pp','pjw','pr','pop','pol'];
 function getCfg(){const c={};CTRL.forEach(k=>{const e=$(k);c[k]=e.type=='checkbox'?e.checked:(e.type=='number'?+e.value:e.value)});return c}
 function setCfg(c){CTRL.forEach(k=>{if(c[k]===undefined)return;const e=$(k);if(e.type=='checkbox')e.checked=c[k];else e.value=c[k]})}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -251,7 +245,24 @@ function buildBoxes(){
     dragify(d,S.boxes,i,buildBoxes);el.appendChild(d);
   });
 }
-function buildLists(){buildSeries();buildBoxes()}
+const SPAL=['#2e9e5a','#c0392b','#8e44ad','#e07b22','#1f5fa8'];
+function newSpec(){const k=S.specs.length;return {on:true,name:k?'Spec '+(k+1):'Nominal',nomOn:true,n:190,tolOn:true,tt:'pct',lo:10,hi:10,col:SPAL[k%SPAL.length],style:'band',op:12,dash:true}}
+function buildSpecs(){
+  const el=$('speclist');el.innerHTML='';
+  S.specs.forEach((p,i)=>{const d=document.createElement('div');d.className='spec';
+    d.innerHTML=`<div class="r"><input type="checkbox" data-k="on" title="Show"><input type="color" data-k="col"><input type="text" data-k="name" title="Nominal label"><button data-a="up">▲</button><button data-a="dn">▼</button><button data-a="del" title="Remove">✕</button></div>
+    <div class="r"><label style="margin:0"><input type="checkbox" data-k="nomOn"> nominal</label><input type="number" step="any" data-k="n" title="Nominal value"></div>
+    <div class="r"><label style="margin:0"><input type="checkbox" data-k="tolOn"> limits</label><select data-k="tt"><option value="pct">± %</option><option value="abs">± abs</option><option value="lim">LSL / USL</option></select>
+      <input type="number" step="any" data-k="lo" title="− tolerance or LSL"><input type="number" step="any" data-k="hi" title="+ tolerance or USL"></div>
+    <div class="r"><select data-k="style"><option value="band">Band</option><option value="grey">Grey-out</option></select> opacity <input type="number" min="0" max="100" data-k="op"> %<label style="margin:0"><input type="checkbox" data-k="dash"> dashed limits</label></div>`;
+    d.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;if(e.type==='checkbox')e.checked=!!p[k];else e.value=p[k];
+      e.oninput=e.onchange=()=>{p[k]=e.type==='checkbox'?e.checked:(e.type==='number'?+e.value:e.value);draw()}});
+    d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+      if(a==='del')S.specs.splice(i,1);else{const j=a==='up'?i-1:i+1;if(j<0||j>=S.specs.length)return;S.specs.splice(j,0,S.specs.splice(i,1)[0])}buildSpecs();draw()});
+    el.appendChild(d)});
+}
+$('addspec').onclick=()=>{S.specs.push(newSpec());buildSpecs();draw()};
+function buildLists(){buildSeries();buildBoxes();buildSpecs()}
 $('sortg').onclick=()=>{const go=[...new Set(S.boxes.map(b=>b.g))],so=S.series.map(s=>s.key);S.boxes.sort((x,y)=>go.indexOf(x.g)-go.indexOf(y.g)||so.indexOf(x.s)-so.indexOf(y.s));buildBoxes();draw()};
 $('sorts').onclick=()=>{const go=[...new Set(S.boxes.map(b=>b.g))],so=S.series.map(s=>s.key);S.boxes.sort((x,y)=>so.indexOf(x.s)-so.indexOf(y.s)||go.indexOf(x.g)-go.indexOf(y.g));buildBoxes();draw()};
 $('allon').onclick=()=>{S.boxes.forEach(b=>b.show=true);buildBoxes();draw()};
@@ -278,12 +289,12 @@ function draw0(){
   const usedS=S.series.filter(s=>B.some(b=>b.s===s.key));
   const F=c.font,fs=c.fs,W=c.W,H=c.H;
   let all=[];B.forEach(b=>all.push(...(c.out||c.wh==='mm'||c.pts?b.st.a:[b.st.lo,b.st.hi])));
-  let sp=null;if(c.snom||c.stol){const n=c.nom;let lo,hi;if(c.tt==='pct'){lo=n*(1-c.tlo/100);hi=n*(1+c.thi/100)}else if(c.tt==='abs'){lo=n-c.tlo;hi=n+c.thi}else{lo=c.tlo;hi=c.thi}
-    sp={n,lo,hi};if(c.snom)all.push(n);if(c.stol)all.push(lo,hi)}
+  const SP=(S.specs||[]).filter(p=>p.on&&(p.nomOn||p.tolOn)).map(p=>{const n=+p.n;let lo,hi;if(p.tt==='pct'){lo=n*(1-p.lo/100);hi=n*(1+p.hi/100)}else if(p.tt==='abs'){lo=n-p.lo;hi=n+p.hi}else{lo=+p.lo;hi=+p.hi}
+    if(p.nomOn)all.push(n);if(p.tolOn)all.push(lo,hi);return {...p,n,lo,hi}});
   let ymin=c.ymin,ymax=c.ymax;
   if(c.yauto){const mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn)*.08||1;ymin=mn-pad;ymax=mx+pad;const t=nice(ymin,ymax,0);ymin=Math.floor(ymin/t)*t;ymax=Math.ceil(ymax/t)*t}
   const step=nice(ymin,ymax,c.ystep);
-  const spW=sp&&c.slab?fs*(7.5+0.5*(c.sunit||'').length+0.5*c.sdec):0;
+  const spW=SP.length&&c.slab?fs*(7.5+0.5*(c.sunit||'').length+0.5*c.sdec):0;
   const legW=spW+(c.leg==='right'?Math.max(...usedS.map(s=>s.label.length))*fs*.6+50:0);
   const bL=b=>(b.lab??defLab(b)).split('|'),gL=g=>g.g.split('|');
   const nb_=b=>bL(b).filter(x=>x!=='').length;
@@ -304,12 +315,17 @@ function draw0(){
   if(c.ylab)o.push(`<text transform="translate(${fs+2},${mt+ph/2}) rotate(-90)" text-anchor="middle" fill="#111">${esc(c.ylab)}</text>`);
   if(c.xlab)o.push(`<text x="${ml+pw/2}" y="${H-8}" text-anchor="middle" fill="#111">${esc(c.xlab)}</text>`);
   const gap=c.gg,ss=pw/(B.length+G.length*gap),bw=ss*c.bw/100,op=c.op/100,lw=c.lw;
-  if(sp){const sc=c.scol,fmt=v=>v.toFixed(c.sdec)+(c.sunit?' '+c.sunit:'');
-    if(c.stol){o.push(`<rect x="${ml}" y="${Y(sp.hi)}" width="${pw}" height="${Y(sp.lo)-Y(sp.hi)}" fill="${sc}" fill-opacity="${c.sop/100}" clip-path="url(#cp)"/>`);
-      if(c.slim)[sp.lo,sp.hi].forEach(v=>o.push(`<line x1="${ml}" x2="${ml+pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${sc}" stroke-opacity=".7" stroke-dasharray="6 4" stroke-width="1.2"/>`));
-      if(c.slab){labs.push(`<text x="${ml+pw+6}" y="${Y(sp.hi)}" dominant-baseline="central" font-size="${fs*.8}" fill="${sc}">USL ${fmt(sp.hi)}</text>`,`<text x="${ml+pw+6}" y="${Y(sp.lo)}" dominant-baseline="central" font-size="${fs*.8}" fill="${sc}">LSL ${fmt(sp.lo)}</text>`)}}
-    if(c.snom){o.push(`<line x1="${ml}" x2="${ml+pw}" y1="${Y(sp.n)}" y2="${Y(sp.n)}" stroke="${sc}" stroke-width="2"/>`);
-      if(c.slab)labs.push(`<text x="${ml+pw+6}" y="${Y(sp.n)}" dominant-baseline="central" font-size="${fs*.8}" font-weight="bold" fill="${sc}">${esc(c.snt)} ${fmt(sp.n)}</text>`)}}
+  if(SP.length){const fmt=v=>v.toFixed(c.sdec)+(c.sunit?' '+c.sunit:''),rl=[];
+    const yT=mt,yB=mt+ph,cl=v=>Math.min(yB,Math.max(yT,Y(v)));
+    SP.forEach(p=>{if(!p.tolOn)return;const yh=cl(p.hi),yl=cl(p.lo);
+      if(p.style==='grey'){o.push(`<rect x="${ml}" y="${yT}" width="${pw}" height="${yh-yT}" fill="#555" fill-opacity="${p.op/100}"/>`,`<rect x="${ml}" y="${yl}" width="${pw}" height="${yB-yl}" fill="#555" fill-opacity="${p.op/100}"/>`)}
+      else o.push(`<rect x="${ml}" y="${yh}" width="${pw}" height="${yl-yh}" fill="${p.col}" fill-opacity="${p.op/100}"/>`)});
+    SP.forEach(p=>{const sc=p.col;
+      if(p.tolOn){[p.lo,p.hi].forEach(v=>{if(Y(v)>=yT&&Y(v)<=yB)o.push(`<line x1="${ml}" x2="${ml+pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${sc}" stroke-opacity=".8" ${p.dash?'stroke-dasharray="6 4"':''} stroke-width="1.2"/>`)});
+        rl.push({y:Y(p.hi),t:'USL '+fmt(p.hi),c:sc},{y:Y(p.lo),t:'LSL '+fmt(p.lo),c:sc})}
+      if(p.nomOn){if(Y(p.n)>=yT&&Y(p.n)<=yB)o.push(`<line x1="${ml}" x2="${ml+pw}" y1="${Y(p.n)}" y2="${Y(p.n)}" stroke="${sc}" stroke-width="2"/>`);rl.push({y:Y(p.n),t:(p.name?p.name+' ':'')+fmt(p.n),c:sc,b:1})}});
+    if(c.slab){const d=fs*0.95;rl.filter(r=>r.y>=yT-1&&r.y<=yB+1).sort((a,b)=>a.y-b.y).forEach((r,k,arr)=>{if(k&&r.y<arr[k-1].y+d)r.y=arr[k-1].y+d;
+      labs.push(`<text x="${ml+pw+6}" y="${r.y}" dominant-baseline="central" font-size="${fs*.8}" ${r.b?'font-weight="bold"':''} fill="${r.c}">${esc(r.t)}</text>`)})}}
   o.push(`<g clip-path="url(#cp)">`);const flagAt=o.length;
   let gx=ml;
   G.forEach((grp,gi)=>{
@@ -368,9 +384,9 @@ $('png').onclick=()=>{const s=svgText(),c=getCfg(),k=3,img=new Image();img.onloa
 $('csv').onclick=()=>{let t='x_label,colour,n,lower_whisker,Q1,median,Q3,upper_whisker,mean,outliers\n';
   (window._B||[]).forEach(b=>{const r=b.st,s=(S.series.find(x=>x.key===b.s)||{label:b.s}).label;t+=[b.g,s,r.n,r.lo,r.q1.toFixed(3),r.med.toFixed(3),r.q3.toFixed(3),r.hi,r.mean.toFixed(3),r.out.join(' ')].map(v=>`"${v}"`).join(',')+'\n'});
   dl(new Blob([t],{type:'text/csv'}),'boxplot_stats.csv')};
-function project(){return {v:3,S:{series:S.series,boxes:S.boxes.map(({st,_cx,...b})=>b),nudge:S.nudge},cfg:getCfg(),raw:$('data').value}}
+function project(){return {v:3,S:{series:S.series,boxes:S.boxes.map(({st,_cx,...b})=>b),nudge:S.nudge,specs:S.specs},cfg:getCfg(),raw:$('data').value}}
 function save(){try{localStorage.setItem('bpstudio4',JSON.stringify(project()))}catch(e){}}
-function restore(p){$('data').value=p.raw||'';setCfg(p.cfg||{});S=p.S;S.nudge=S.nudge||{};buildLists();draw()}
+function restore(p){$('data').value=p.raw||'';setCfg(p.cfg||{});S=p.S;S.nudge=S.nudge||{};S.specs=S.specs||[];buildLists();draw()}
 $('save').onclick=()=>dl(new Blob([JSON.stringify(project(),null,1)],{type:'application/json'}),'boxplot_project.json');
 $('open').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const p=JSON.parse(t);if(p.v!==3)throw 0;restore(p)}catch(x){msg('Not a project file from this version.')}})};
