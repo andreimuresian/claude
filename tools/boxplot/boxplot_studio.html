@@ -252,11 +252,12 @@ function buildSpecs(){
   S.specs.forEach((p,i)=>{const d=document.createElement('div');d.className='spec';
     d.innerHTML=`<div class="r"><input type="checkbox" data-k="on" title="Show"><input type="color" data-k="col"><input type="text" data-k="name" title="Nominal label"><button data-a="up">▲</button><button data-a="dn">▼</button><button data-a="del" title="Remove">✕</button></div>
     <div class="r"><label style="margin:0"><input type="checkbox" data-k="nomOn"> nominal</label><input type="number" step="any" data-k="n" title="Nominal value"></div>
-    <div class="r"><label style="margin:0"><input type="checkbox" data-k="tolOn"> limits</label><select data-k="tt"><option value="pct">± %</option><option value="abs">± abs</option><option value="lim">LSL / USL</option></select>
+    <div class="r"><label style="margin:0"><input type="checkbox" data-k="tolOn"> limits</label><select data-k="tt"><option value="pct">± %</option><option value="abs">± abs</option><option value="lim">LSL / USL</option><option value="min">one-sided: OK above nominal</option><option value="max">one-sided: OK below nominal</option></select>
       <input type="number" step="any" data-k="lo" title="− tolerance or LSL"><input type="number" step="any" data-k="hi" title="+ tolerance or USL"></div>
     <div class="r"><select data-k="style"><option value="band">Band</option><option value="grey">Grey-out</option></select> opacity <input type="number" min="0" max="100" data-k="op"> %<label style="margin:0"><input type="checkbox" data-k="dash"> dashed limits</label></div>`;
     d.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;if(e.type==='checkbox')e.checked=!!p[k];else e.value=p[k];
-      e.oninput=e.onchange=()=>{p[k]=e.type==='checkbox'?e.checked:(e.type==='number'?+e.value:e.value);draw()}});
+      e.oninput=e.onchange=()=>{p[k]=e.type==='checkbox'?e.checked:(e.type==='number'?+e.value:e.value);if(k==='tt')buildSpecs();draw()};
+      if((k==='lo'||k==='hi')&&(p.tt==='min'||p.tt==='max'))e.style.display='none'});
     d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
       if(a==='del')S.specs.splice(i,1);else{const j=a==='up'?i-1:i+1;if(j<0||j>=S.specs.length)return;S.specs.splice(j,0,S.specs.splice(i,1)[0])}buildSpecs();draw()});
     el.appendChild(d)});
@@ -289,8 +290,8 @@ function draw0(){
   const usedS=S.series.filter(s=>B.some(b=>b.s===s.key));
   const F=c.font,fs=c.fs,W=c.W,H=c.H;
   let all=[];B.forEach(b=>all.push(...(c.out||c.wh==='mm'||c.pts?b.st.a:[b.st.lo,b.st.hi])));
-  const SP=(S.specs||[]).filter(p=>p.on&&(p.nomOn||p.tolOn)).map(p=>{const n=+p.n;let lo,hi;if(p.tt==='pct'){lo=n*(1-p.lo/100);hi=n*(1+p.hi/100)}else if(p.tt==='abs'){lo=n-p.lo;hi=n+p.hi}else{lo=+p.lo;hi=+p.hi}
-    if(p.nomOn)all.push(n);if(p.tolOn)all.push(lo,hi);return {...p,n,lo,hi}});
+  const SP=(S.specs||[]).filter(p=>p.on&&(p.nomOn||p.tolOn)).map(p=>{const n=+p.n;let lo,hi;if(p.tt==='pct'){lo=n*(1-p.lo/100);hi=n*(1+p.hi/100)}else if(p.tt==='abs'){lo=n-p.lo;hi=n+p.hi}else if(p.tt==='min'){lo=n;hi=Infinity}else if(p.tt==='max'){lo=-Infinity;hi=n}else{lo=+p.lo;hi=+p.hi}
+    all.push(n);if(p.tolOn)[lo,hi].forEach(v=>{if(isFinite(v))all.push(v)});return {...p,n,lo,hi,oneSided:p.tt==='min'||p.tt==='max'}});
   let ymin=c.ymin,ymax=c.ymax;
   if(c.yauto){const mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn)*.08||1;ymin=mn-pad;ymax=mx+pad;const t=nice(ymin,ymax,0);ymin=Math.floor(ymin/t)*t;ymax=Math.ceil(ymax/t)*t}
   const step=nice(ymin,ymax,c.ystep);
@@ -321,8 +322,8 @@ function draw0(){
       if(p.style==='grey'){o.push(`<rect x="${ml}" y="${yT}" width="${pw}" height="${yh-yT}" fill="#555" fill-opacity="${p.op/100}"/>`,`<rect x="${ml}" y="${yl}" width="${pw}" height="${yB-yl}" fill="#555" fill-opacity="${p.op/100}"/>`)}
       else o.push(`<rect x="${ml}" y="${yh}" width="${pw}" height="${yl-yh}" fill="${p.col}" fill-opacity="${p.op/100}"/>`)});
     SP.forEach(p=>{const sc=p.col;
-      if(p.tolOn){[p.lo,p.hi].forEach(v=>{if(Y(v)>=yT&&Y(v)<=yB)o.push(`<line x1="${ml}" x2="${ml+pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${sc}" stroke-opacity=".8" ${p.dash?'stroke-dasharray="6 4"':''} stroke-width="1.2"/>`)});
-        rl.push({y:Y(p.hi),t:'USL '+fmt(p.hi),c:sc},{y:Y(p.lo),t:'LSL '+fmt(p.lo),c:sc})}
+      if(p.tolOn){[p.lo,p.hi].filter(v=>isFinite(v)&&!(p.oneSided&&v===p.n)).forEach(v=>{if(Y(v)>=yT&&Y(v)<=yB)o.push(`<line x1="${ml}" x2="${ml+pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${sc}" stroke-opacity=".8" ${p.dash?'stroke-dasharray="6 4"':''} stroke-width="1.2"/>`)});
+        if(!p.oneSided)rl.push({y:Y(p.hi),t:'USL '+fmt(p.hi),c:sc},{y:Y(p.lo),t:'LSL '+fmt(p.lo),c:sc})}
       if(p.nomOn){if(Y(p.n)>=yT&&Y(p.n)<=yB)o.push(`<line x1="${ml}" x2="${ml+pw}" y1="${Y(p.n)}" y2="${Y(p.n)}" stroke="${sc}" stroke-width="2"/>`);rl.push({y:Y(p.n),t:(p.name?p.name+' ':'')+fmt(p.n),c:sc,b:1})}});
     if(c.slab){const d=fs*0.95;rl.filter(r=>r.y>=yT-1&&r.y<=yB+1).sort((a,b)=>a.y-b.y).forEach((r,k,arr)=>{if(k&&r.y<arr[k-1].y+d)r.y=arr[k-1].y+d;
       labs.push(`<text x="${ml+pw+6}" y="${r.y}" dominant-baseline="central" font-size="${fs*.8}" ${r.b?'font-weight="bold"':''} fill="${r.c}">${esc(r.t)}</text>`)})}}
