@@ -70,8 +70,9 @@ Every (label 1, label 2) pair becomes <b>one independent box</b>.</div>
 <label><span>Title</span><input type="text" id="title"></label>
 <label><span>Y-axis label</span><input type="text" id="ylab" value="R (Ω)"></label>
 <label><span>X-axis label</span><input type="text" id="xlab"></label>
-<label><span>Add group name to tick labels</span><input type="checkbox" id="lab2"></label>
-<label><span>Tick labels</span><select id="xm"><option value="box">One per box</option><option value="grp">One per group</option><option value="both">Per box + group below</option></select></label>
+<label><span>Colour name in tick labels</span><input type="checkbox" id="lab1" checked></label>
+<label><span>Group name in tick labels</span><input type="checkbox" id="lab2"></label>
+<label><span>Tick labels</span><select id="xm"><option value="none">None</option><option value="box">One per box</option><option value="grp">One per group</option><option value="both">Per box + group below</option></select></label>
 <label><span>Font</span><select id="font"><option>Arial</option><option>Calibri</option><option>Helvetica</option><option>Times New Roman</option><option>Cambria</option></select></label>
 <label><span>Font size</span><input type="number" id="fs" value="14" min="6" max="40"></label>
 <label><span>Title size</span><input type="number" id="tfs" value="18" min="6" max="48"></label>
@@ -165,7 +166,7 @@ IS3					263	254.7	245.8	220.2
 IS3					265.2	253.3	245.2	233.8
 IS3					260.1	248.9	243.7	232.7
 IS3					256.2	247.3	235.6	227.2`;
-const CTRL=['lab2','fst','fcol','fop','fpos','ftc','fbo','snom','nom','stol','tt','tlo','thi','scol','sop','slim','slab','snt','sunit','sdec','xm','colby','title','ylab','xlab','font','fs','tfs','W','H','bw','gg','leg','grid','sep','yauto','ymin','ymax','ystep','ml','dec','mlb','mlc','op','lw','wh','qm','out','mean','nlab','pts','pcm','pcc','pp','pjw','pr','pop','pol'];
+const CTRL=['lab1','lab2','fst','fcol','fop','fpos','ftc','fbo','snom','nom','stol','tt','tlo','thi','scol','sop','slim','slab','snt','sunit','sdec','xm','colby','title','ylab','xlab','font','fs','tfs','W','H','bw','gg','leg','grid','sep','yauto','ymin','ymax','ystep','ml','dec','mlb','mlc','op','lw','wh','qm','out','mean','nlab','pts','pcm','pcc','pp','pjw','pr','pop','pol'];
 function getCfg(){const c={};CTRL.forEach(k=>{const e=$(k);c[k]=e.type=='checkbox'?e.checked:(e.type=='number'?+e.value:e.value)});return c}
 function setCfg(c){CTRL.forEach(k=>{if(c[k]===undefined)return;const e=$(k);if(e.type=='checkbox')e.checked=c[k];else e.value=c[k]})}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -203,7 +204,7 @@ function loadData(){
   }catch(e){msg(String(e))}
 }
 
-function defLab(b){const s=(S.series.find(x=>x.key===b.s)||{label:b.s}).label;return $('lab2').checked?s+'|'+b.g:s}
+function defLab(b){const s=(S.series.find(x=>x.key===b.s)||{label:b.s}).label;return [$('lab1').checked?s:null,$('lab2').checked?b.g:null].filter(x=>x!=null).join('|')}
 // ---------- side lists ----------
 function dragify(d,arr,i,rebuild){
   d.draggable=true;
@@ -285,7 +286,8 @@ function draw0(){
   const spW=sp&&c.slab?fs*(7.5+0.5*(c.sunit||'').length+0.5*c.sdec):0;
   const legW=spW+(c.leg==='right'?Math.max(...usedS.map(s=>s.label.length))*fs*.6+50:0);
   const bL=b=>(b.lab??defLab(b)).split('|'),gL=g=>g.g.split('|');
-  const boxLines=c.xm==='grp'?0:Math.max(1,...B.map(b=>bL(b).length)),grpLines=c.xm==='box'?0:Math.max(1,...G.map(g=>gL(g).length));
+  const nb_=b=>bL(b).filter(x=>x!=='').length;
+  const boxLines=(c.xm==='grp'||c.xm==='none')?0:Math.max(0,...B.map(nb_)),grpLines=(c.xm==='box'||c.xm==='none')?0:Math.max(1,...G.map(g=>gL(g).length));
   const maxLines=boxLines+grpLines+(c.xm==='both'?0.4:0);
   const mt=(c.title?c.tfs+20:12)+(c.leg==='top'?fs+16:0),mb=fs*1.25*maxLines+16+(c.xlab?fs+12:0)+(c.nlab?fs:0),ml=fs*3.2+(c.ylab?fs+10:0),mr=20+legW;
   const pw=W-ml-mr,ph=H-mt-mb;
@@ -329,10 +331,10 @@ function draw0(){
       if(c.ml!=='none'){const dy=S.nudge[b.id]||0,t=r.med.toFixed(c.dec);let x,y,a;
         if(c.ml==='right'){x=xl+bw+4;y=Y(r.med);a='start'}else if(c.ml==='left'){x=xl-4-(c.pts&&c.pp==='beside'?jw+3:0);y=Y(r.med);a='end'}else{x=cx;y=Y(r.hi)-6;a='middle'}
         labs.push(`<text class="ml" data-id="${esc(b.id)}" x="${x}" y="${y+dy}" text-anchor="${a}" ${c.ml==='top'?'':'dominant-baseline="central"'} font-size="${fs*.85}" ${c.mlb?'font-weight="bold"':''} fill="${c.mlc?col:'#111'}" style="cursor:pointer">${t}</text>`)}
-      if(c.xm!=='grp')bL(b).forEach((ln,k)=>labs.push(`<text x="${cx}" y="${mt+ph+fs*1.2+k*fs*1.25}" text-anchor="middle" fill="#111" font-size="${fs*.9}">${esc(ln)}</text>`));
+      if(c.xm==='box'||c.xm==='both')bL(b).forEach((ln,k)=>labs.push(`<text x="${cx}" y="${mt+ph+fs*1.2+k*fs*1.25}" text-anchor="middle" fill="#111" font-size="${fs*.9}">${esc(ln)}</text>`));
       if(c.nlab)labs.push(`<text x="${cx}" y="${mt+ph+fs*1.25*maxLines+fs+6}" text-anchor="middle" font-size="${fs*.75}" fill="#666">n=${r.n}</text>`);
     });
-    if(c.xm!=='box'){const y0=mt+ph+fs*1.2+(boxLines+(c.xm==='both'?0.4:0))*fs*1.25;gL(grp).forEach((ln,k)=>labs.push(`<text x="${gx+gw/2}" y="${y0+k*fs*1.25}" text-anchor="middle" fill="#111" ${c.xm==='both'?'font-weight="bold"':''}>${esc(ln)}</text>`))}
+    if(c.xm==='grp'||c.xm==='both'){const y0=mt+ph+fs*1.2+(boxLines+(c.xm==='both'?0.4:0))*fs*1.25;gL(grp).forEach((ln,k)=>labs.push(`<text x="${gx+gw/2}" y="${y0+k*fs*1.25}" text-anchor="middle" fill="#111" ${c.xm==='both'?'font-weight="bold"':''}>${esc(ln)}</text>`))}
     gx+=gw;
   });
   // flags: runs of adjacent boxes with same non-empty flag
@@ -374,7 +376,7 @@ $('open').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const p=JSON.parse(t);if(p.v!==3)throw 0;restore(p)}catch(x){msg('Not a project file from this version.')}})};
 $('load').onclick=loadData;
 $('colby').onchange=loadData;
-$('lab2').addEventListener('change',buildBoxes);
+$('lab1').addEventListener('change',buildBoxes);$('lab2').addEventListener('change',buildBoxes);
 CTRL.filter(k=>k!=='colby').forEach(k=>{$(k).addEventListener('input',draw);$(k).addEventListener('change',draw)});
 let p=null;try{p=JSON.parse(localStorage.getItem('bpstudio4'))}catch(e){}
 if(p&&p.S&&p.S.boxes&&p.S.boxes.length)restore(p);else{$('data').value=SAMPLE;$('colby').value='a';loadData()}
