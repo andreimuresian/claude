@@ -70,6 +70,7 @@ Every (label 1, label 2) pair becomes <b>one independent box</b>.</div>
 <label><span>Title</span><input type="text" id="title"></label>
 <label><span>Y-axis label</span><input type="text" id="ylab" value="R (Ω)"></label>
 <label><span>X-axis label</span><input type="text" id="xlab"></label>
+<label><span>Add group name to tick labels</span><input type="checkbox" id="lab2"></label>
 <label><span>Tick labels</span><select id="xm"><option value="box">One per box</option><option value="grp">One per group</option><option value="both">Per box + group below</option></select></label>
 <label><span>Font</span><select id="font"><option>Arial</option><option>Calibri</option><option>Helvetica</option><option>Times New Roman</option><option>Cambria</option></select></label>
 <label><span>Font size</span><input type="number" id="fs" value="14" min="6" max="40"></label>
@@ -164,7 +165,7 @@ IS3					263	254.7	245.8	220.2
 IS3					265.2	253.3	245.2	233.8
 IS3					260.1	248.9	243.7	232.7
 IS3					256.2	247.3	235.6	227.2`;
-const CTRL=['fst','fcol','fop','fpos','ftc','fbo','snom','nom','stol','tt','tlo','thi','scol','sop','slim','slab','snt','sunit','sdec','xm','colby','title','ylab','xlab','font','fs','tfs','W','H','bw','gg','leg','grid','sep','yauto','ymin','ymax','ystep','ml','dec','mlb','mlc','op','lw','wh','qm','out','mean','nlab','pts','pcm','pcc','pp','pjw','pr','pop','pol'];
+const CTRL=['lab2','fst','fcol','fop','fpos','ftc','fbo','snom','nom','stol','tt','tlo','thi','scol','sop','slim','slab','snt','sunit','sdec','xm','colby','title','ylab','xlab','font','fs','tfs','W','H','bw','gg','leg','grid','sep','yauto','ymin','ymax','ystep','ml','dec','mlb','mlc','op','lw','wh','qm','out','mean','nlab','pts','pcm','pcc','pp','pjw','pr','pop','pol'];
 function getCfg(){const c={};CTRL.forEach(k=>{const e=$(k);c[k]=e.type=='checkbox'?e.checked:(e.type=='number'?+e.value:e.value)});return c}
 function setCfg(c){CTRL.forEach(k=>{if(c[k]===undefined)return;const e=$(k);if(e.type=='checkbox')e.checked=c[k];else e.value=c[k]})}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -195,13 +196,14 @@ function loadData(){
     const old=Object.fromEntries(S.series.map(s=>[s.key,s]));
     S.series=sKeys.map((k,i)=>old[k]||{key:k,label:k,color:PAL[i%PAL.length],show:true});
     S.boxes=[];
-    gKeys.forEach(g=>sKeys.forEach(s=>{const m=map.get(byA?s+'¦'+g:g+'¦'+s);if(m)S.boxes.push({id:byA?s+'¦'+g:g+'¦'+s,s,g,lab:s+'|'+g,vals:m.vals,show:true})}));
+    gKeys.forEach(g=>sKeys.forEach(s=>{const m=map.get(byA?s+'¦'+g:g+'¦'+s);if(m)S.boxes.push({id:byA?s+'¦'+g:g+'¦'+s,s,g,lab:null,vals:m.vals,show:true})}));
     S.nudge={};
     msg(`Loaded (${fmt} layout): ${S.boxes.length} boxes, ${S.series.length} colours, ${gKeys.length} x-labels.`,true);
     buildLists();draw();
   }catch(e){msg(String(e))}
 }
 
+function defLab(b){const s=(S.series.find(x=>x.key===b.s)||{label:b.s}).label;return $('lab2').checked?s+'|'+b.g:s}
 // ---------- side lists ----------
 function dragify(d,arr,i,rebuild){
   d.draggable=true;
@@ -238,7 +240,7 @@ function buildBoxes(){
       `<select title="Colour / legend entry">${S.series.map(x=>`<option value="${esc(x.key)}" ${x.key===b.s?'selected':''}>${esc(x.label)}</option>`).join('')}</select>`+
       `<input type="text" class="fl" placeholder="flag" title="Flag / highlight name (empty = none)"><input type="text" class="bl" title="Tick label under this box (| = line break)"><input type="text" class="g" list="glabels" title="Group (adjacent boxes with same group are packed together)"><span class="n">n=${b.vals.length}</span><button>▲</button><button>▼</button>`;
     const cb=d.querySelector('input[type=checkbox]'),sel=d.querySelector('select'),tx=d.querySelector('.g'),[up,dn]=d.querySelectorAll('button');
-    const fl=d.querySelector('.fl');fl.value=b.flag||'';fl.oninput=()=>{b.flag=fl.value;draw()};const bl=d.querySelector('.bl');bl.value=b.lab??(b.s+'|'+b.g);bl.oninput=()=>{b.lab=bl.value;draw()};
+    const fl=d.querySelector('.fl');fl.value=b.flag||'';fl.oninput=()=>{b.flag=fl.value;draw()};const bl=d.querySelector('.bl');bl.value=b.lab??defLab(b);bl.placeholder=defLab(b);bl.oninput=()=>{b.lab=bl.value===''?null:bl.value;draw()};
     tx.value=b.g;
     cb.onchange=()=>{b.show=cb.checked;buildBoxes();draw()};
     sel.onchange=()=>{b.s=sel.value;buildBoxes();draw()};
@@ -282,7 +284,7 @@ function draw0(){
   const step=nice(ymin,ymax,c.ystep);
   const spW=sp&&c.slab?fs*(7.5+0.5*(c.sunit||'').length+0.5*c.sdec):0;
   const legW=spW+(c.leg==='right'?Math.max(...usedS.map(s=>s.label.length))*fs*.6+50:0);
-  const bL=b=>(b.lab??'').split('|'),gL=g=>g.g.split('|');
+  const bL=b=>(b.lab??defLab(b)).split('|'),gL=g=>g.g.split('|');
   const boxLines=c.xm==='grp'?0:Math.max(1,...B.map(b=>bL(b).length)),grpLines=c.xm==='box'?0:Math.max(1,...G.map(g=>gL(g).length));
   const maxLines=boxLines+grpLines+(c.xm==='both'?0.4:0);
   const mt=(c.title?c.tfs+20:12)+(c.leg==='top'?fs+16:0),mb=fs*1.25*maxLines+16+(c.xlab?fs+12:0)+(c.nlab?fs:0),ml=fs*3.2+(c.ylab?fs+10:0),mr=20+legW;
@@ -318,9 +320,10 @@ function draw0(){
       o.push(`<rect x="${xl}" y="${Y(r.q3)}" width="${bw}" height="${Math.max(0,Y(r.q1)-Y(r.q3))}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="${c.fbo&&b.flag?lw*2.2:lw}"/>`);
       o.push(`<line x1="${xl}" x2="${xl+bw}" y1="${Y(r.med)}" y2="${Y(r.med)}" stroke="${col}" stroke-width="${lw*2}"/>`);
       const jw=bw*c.pjw/100;
-      if(c.pts){let seed=0;for(const ch of b.id)seed=(seed*31+ch.charCodeAt(0))>>>0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+      if(c.pts){ // deterministic jitter: depends only on each point's rank in the box (golden-ratio sequence), never on names or order of boxes
+        const jit=k=>((k*0.6180339887498949+0.5)%1)-0.5;
         const pc=c.pcm==='box'?col:c.pcm==='black'?'#000':c.pcm==='grey'?'#666':c.pcc,bx=c.pp==='beside'?xl-jw/2-3:cx;
-        r.a.forEach(v=>{const isO=v<r.lo||v>r.hi;if(c.out&&isO)return;o.push(`<circle cx="${bx+(rnd()-.5)*jw}" cy="${Y(v)}" r="${c.pr}" fill="${pc}" fill-opacity="${c.pop/100}" ${c.pol?'stroke="#fff" stroke-width="0.6"':''}/>`)})}
+        r.a.forEach((v,k)=>{const isO=v<r.lo||v>r.hi;if(c.out&&isO)return;o.push(`<circle cx="${bx+jit(k)*jw}" cy="${Y(v)}" r="${c.pr}" fill="${pc}" fill-opacity="${c.pop/100}" ${c.pol?'stroke="#fff" stroke-width="0.6"':''}/>`)})}
       if(c.out)r.out.forEach(v=>o.push(`<circle cx="${cx}" cy="${Y(v)}" r="${Math.max(c.pr,fs*.22)}" fill="#fff" stroke="${col}" stroke-width="${lw}"/>`));
       if(c.mean)o.push(`<text x="${cx}" y="${Y(r.mean)}" text-anchor="middle" dominant-baseline="central" fill="${col}">×</text>`);
       if(c.ml!=='none'){const dy=S.nudge[b.id]||0,t=r.med.toFixed(c.dec);let x,y,a;
@@ -364,14 +367,15 @@ $('csv').onclick=()=>{let t='x_label,colour,n,lower_whisker,Q1,median,Q3,upper_w
   (window._B||[]).forEach(b=>{const r=b.st,s=(S.series.find(x=>x.key===b.s)||{label:b.s}).label;t+=[b.g,s,r.n,r.lo,r.q1.toFixed(3),r.med.toFixed(3),r.q3.toFixed(3),r.hi,r.mean.toFixed(3),r.out.join(' ')].map(v=>`"${v}"`).join(',')+'\n'});
   dl(new Blob([t],{type:'text/csv'}),'boxplot_stats.csv')};
 function project(){return {v:3,S:{series:S.series,boxes:S.boxes.map(({st,_cx,...b})=>b),nudge:S.nudge},cfg:getCfg(),raw:$('data').value}}
-function save(){try{localStorage.setItem('bpstudio3',JSON.stringify(project()))}catch(e){}}
-function restore(p){$('data').value=p.raw||'';setCfg(p.cfg||{});S=p.S;S.boxes.forEach(b=>{if(b.lab==null)b.lab=b.s+'|'+b.g});S.nudge=S.nudge||{};buildLists();draw()}
+function save(){try{localStorage.setItem('bpstudio4',JSON.stringify(project()))}catch(e){}}
+function restore(p){$('data').value=p.raw||'';setCfg(p.cfg||{});S=p.S;S.nudge=S.nudge||{};buildLists();draw()}
 $('save').onclick=()=>dl(new Blob([JSON.stringify(project(),null,1)],{type:'application/json'}),'boxplot_project.json');
 $('open').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const p=JSON.parse(t);if(p.v!==3)throw 0;restore(p)}catch(x){msg('Not a project file from this version.')}})};
 $('load').onclick=loadData;
 $('colby').onchange=loadData;
+$('lab2').addEventListener('change',buildBoxes);
 CTRL.filter(k=>k!=='colby').forEach(k=>{$(k).addEventListener('input',draw);$(k).addEventListener('change',draw)});
-let p=null;try{p=JSON.parse(localStorage.getItem('bpstudio3'))}catch(e){}
+let p=null;try{p=JSON.parse(localStorage.getItem('bpstudio4'))}catch(e){}
 if(p&&p.S&&p.S.boxes&&p.S.boxes.length)restore(p);else{$('data').value=SAMPLE;$('colby').value='a';loadData()}
 </script></body></html>
