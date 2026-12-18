@@ -310,6 +310,28 @@ def _bar(name, xr, keep):
                  (f"Z_WIN+{keep}", f"Z_WIN+L_WIN-{keep}"))
 
 
+def oxide_fill():
+    """Process order: slab + box etched first, THEN the 3.6 um oxide is deposited everywhere
+    (also into the holes), then etched by CLAD_H-CAP_H (inset C_KEEP) and by CAP_H (inset K_KEEP).
+    Vertical (planar) deposition and etch, so inside each window bar the oxide is a terrace:
+      S_KEEP..T_KEEP : CLAD_H on the box top      (slab gone, box kept)
+      T_KEEP..C_KEEP : CLAD_H on the Si            (slab and box gone)
+      C_KEEP..K_KEEP : CAP_H  on the Si            (first oxide etch only)
+      beyond K_KEEP  : bare Si                     (both oxide etches)
+    No suspended oxide. On the gap side the 14.2 um band removes all of it (y < GE+W_FOOT)."""
+    H = []
+    bot = "-SLAB_H-D_BOX"
+    for n, xr, a, b in (("SIO2 FILL1", ("-SLAB_H", "CLAD_H-SLAB_H"), "S_KEEP", "T_KEEP"),
+                        ("SIO2 FILL2", (bot, f"{bot}+CLAD_H"), "T_KEEP", "C_KEEP"),
+                        ("SIO2 FILL3", (bot, f"{bot}+CAP_H"), "C_KEEP", "K_KEEP")):
+        H += [brick(n, "SIO2", xr, ("GE+W_FOOT", f"GE+W_RIM+W_WIN-{a}"),
+                    (f"Z_WIN+{a}", f"Z_WIN+L_WIN-{a}")),
+              brick(n + " IN", "Vacuum", xr, ("GE+W_FOOT-1/1000", f"GE+W_RIM+W_WIN-{b}"),
+                    (f"Z_WIN+{b}", f"Z_WIN+L_WIN-{b}")),
+              subtract(n, n + " IN"), repeat_united(n), mirror_copy_y(n)]
+    return H
+
+
 def mask_layers(v):
     """The lab masks, each applied to its own layer, + and - y, every cell:
       LN slab   : window bar, S_KEEP from the gold (tee base not etched)
@@ -323,11 +345,14 @@ def mask_layers(v):
     if win:
         jobs += [("SLAB ETCH", ("-SLAB_H", "0"), "S_KEEP", "SLAB"),
                  ("BOX ETCH", ("-SLAB_H-D_BOX", "-SLAB_H"), "T_KEEP", "SIO2 BOX"),
-                 ("CLAD ETCH", ("CAP_H", "CLAD_H"), "C_KEEP", "SIO2 CLAD"),
-                 ("CAPL ETCH", ("0", "CAP_H"), "K_KEEP", "SIO2 CAPL")]
+                 # the planar oxide (built on the slab) goes wherever the slab went
+                 ("CLAD ETCH", ("CAP_H", "CLAD_H"), "S_KEEP", "SIO2 CLAD"),
+                 ("CAPL ETCH", ("0", "CAP_H"), "S_KEEP", "SIO2 CAPL")]
     for n, xr, keep, layer in jobs:
         H += [_bar(n, xr, keep), repeat_united(n), mirror_copy_y(n),
               subtract(layer, n), subtract(layer, n + "_1")]
+    if win:
+        H += oxide_fill()
     band = ("WS/2-W_FOOT", "GE+W_FOOT")
     for n, xr, yr, layer in (("CLAD BAND", ("CAP_H", "CLAD_H"), band, "SIO2 CLAD"),
                              ("CAPL BAND A", ("0", "CAP_H"), ("WS/2-W_FOOT", "YC-CAP_W/2"), "SIO2 CAPL"),
@@ -394,6 +419,8 @@ def expected_solids(params):
     if v.get("LIFT_ON", 0) >= 0.5 and v.get("MASK_ON", 0) >= 0.5:
         s = [x for x in s if x not in ("AIR OVER", "SIO2 CAP", "SIO2 CAP_1", "WIN", "WIN_1", "TRENCH", "TRENCH_1")]
         s.append("SIO2 CAPL")
+        if v.get("WIN_ON", 1) >= 0.5:
+            s += [f"SIO2 FILL{k}{m}" for k in (1, 2, 3) for m in ("", "_1")]
     if v.get("WIN_ON", 1) < 0.5:
         s = [x for x in s if x not in ("WIN", "WIN_1", "TRENCH", "TRENCH_1")]
     if v.get("LIFT_ON", 0) >= 0.5 and v.get("MASK_ON", 0) < 0.5:
@@ -448,6 +475,10 @@ def design_checks(v, R):
         ks = [v["S_KEEP"], v["T_KEEP"], v["C_KEEP"], v["K_KEEP"]]
         if min(ks) <= 0 or 2 * max(ks) >= min(v["W_WIN"], v["L_WIN"]):
             p.append("design: mask insets S/T/C/K_KEEP must be > 0 and leave an etch")
+        if not ks[0] < ks[1] < ks[2] < ks[3]:
+            p.append("design: mask insets must grow S_KEEP < T_KEEP < C_KEEP < K_KEEP")
+        if v["GE"] + v["W_FOOT"] >= v["GE"] + v["W_RIM"] + v["W_WIN"] - ks[3]:
+            p.append("design: the gap band (W_FOOT) swallows the whole window bar")
     if v["CAP_H"] >= v["CLAD_H"]:
         p.append("design: cap taller than the cladding (CAP_H >= CLAD_H)")
     if v.get("LIFT_ON", 0) >= 0.5:

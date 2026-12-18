@@ -508,8 +508,8 @@ With Brick
      .Component "component1"
      .Material "Vacuum"
      .Xrange "CAP_H", "CLAD_H"
-     .Yrange "GE+W_RIM+C_KEEP", "GE+W_RIM+W_WIN-C_KEEP"
-     .Zrange "Z_WIN+C_KEEP", "Z_WIN+L_WIN-C_KEEP"
+     .Yrange "GE+W_RIM+S_KEEP", "GE+W_RIM+W_WIN-S_KEEP"
+     .Zrange "Z_WIN+S_KEEP", "Z_WIN+L_WIN-S_KEEP"
      .Create
 End With
 
@@ -560,8 +560,8 @@ With Brick
      .Component "component1"
      .Material "Vacuum"
      .Xrange "0", "CAP_H"
-     .Yrange "GE+W_RIM+K_KEEP", "GE+W_RIM+W_WIN-K_KEEP"
-     .Zrange "Z_WIN+K_KEEP", "Z_WIN+L_WIN-K_KEEP"
+     .Yrange "GE+W_RIM+S_KEEP", "GE+W_RIM+W_WIN-S_KEEP"
+     .Zrange "Z_WIN+S_KEEP", "Z_WIN+L_WIN-S_KEEP"
      .Create
 End With
 
@@ -604,6 +604,189 @@ Solid.Subtract "component1:SIO2 CAPL", "component1:CAPL ETCH"
 
 ' ===== boolean subtract shapes: component1:SIO2 CAPL, component1:CAPL ETCH_1
 Solid.Subtract "component1:SIO2 CAPL", "component1:CAPL ETCH_1"
+
+' ===== define brick: component1:SIO2 FILL1
+With Brick
+     .Reset
+     .Name "SIO2 FILL1"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "-SLAB_H", "CLAD_H-SLAB_H"
+     .Yrange "GE+W_FOOT", "GE+W_RIM+W_WIN-S_KEEP"
+     .Zrange "Z_WIN+S_KEEP", "Z_WIN+L_WIN-S_KEEP"
+     .Create
+End With
+
+' ===== define brick: component1:SIO2 FILL1 IN
+With Brick
+     .Reset
+     .Name "SIO2 FILL1 IN"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "CLAD_H-SLAB_H"
+     .Yrange "GE+W_FOOT-1/1000", "GE+W_RIM+W_WIN-T_KEEP"
+     .Zrange "Z_WIN+T_KEEP", "Z_WIN+L_WIN-T_KEEP"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:SIO2 FILL1, component1:SIO2 FILL1 IN
+Solid.Subtract "component1:SIO2 FILL1", "component1:SIO2 FILL1 IN"
+
+' ===== transform: translate component1:SIO2 FILL1
+With Transform
+     .Reset
+     .Name "component1:SIO2 FILL1"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:SIO2 FILL1
+With Transform
+     .Reset
+     .Name "component1:SIO2 FILL1"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:SIO2 FILL2
+With Brick
+     .Reset
+     .Name "SIO2 FILL2"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "-SLAB_H-D_BOX", "-SLAB_H-D_BOX+CLAD_H"
+     .Yrange "GE+W_FOOT", "GE+W_RIM+W_WIN-T_KEEP"
+     .Zrange "Z_WIN+T_KEEP", "Z_WIN+L_WIN-T_KEEP"
+     .Create
+End With
+
+' ===== define brick: component1:SIO2 FILL2 IN
+With Brick
+     .Reset
+     .Name "SIO2 FILL2 IN"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H-D_BOX", "-SLAB_H-D_BOX+CLAD_H"
+     .Yrange "GE+W_FOOT-1/1000", "GE+W_RIM+W_WIN-C_KEEP"
+     .Zrange "Z_WIN+C_KEEP", "Z_WIN+L_WIN-C_KEEP"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:SIO2 FILL2, component1:SIO2 FILL2 IN
+Solid.Subtract "component1:SIO2 FILL2", "component1:SIO2 FILL2 IN"
+
+' ===== transform: translate component1:SIO2 FILL2
+With Transform
+     .Reset
+     .Name "component1:SIO2 FILL2"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:SIO2 FILL2
+With Transform
+     .Reset
+     .Name "component1:SIO2 FILL2"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:SIO2 FILL3
+With Brick
+     .Reset
+     .Name "SIO2 FILL3"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "-SLAB_H-D_BOX", "-SLAB_H-D_BOX+CAP_H"
+     .Yrange "GE+W_FOOT", "GE+W_RIM+W_WIN-C_KEEP"
+     .Zrange "Z_WIN+C_KEEP", "Z_WIN+L_WIN-C_KEEP"
+     .Create
+End With
+
+' ===== define brick: component1:SIO2 FILL3 IN
+With Brick
+     .Reset
+     .Name "SIO2 FILL3 IN"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H-D_BOX", "-SLAB_H-D_BOX+CAP_H"
+     .Yrange "GE+W_FOOT-1/1000", "GE+W_RIM+W_WIN-K_KEEP"
+     .Zrange "Z_WIN+K_KEEP", "Z_WIN+L_WIN-K_KEEP"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:SIO2 FILL3, component1:SIO2 FILL3 IN
+Solid.Subtract "component1:SIO2 FILL3", "component1:SIO2 FILL3 IN"
+
+' ===== transform: translate component1:SIO2 FILL3
+With Transform
+     .Reset
+     .Name "component1:SIO2 FILL3"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:SIO2 FILL3
+With Transform
+     .Reset
+     .Name "component1:SIO2 FILL3"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
 
 ' ===== define brick: component1:CLAD BAND
 With Brick
