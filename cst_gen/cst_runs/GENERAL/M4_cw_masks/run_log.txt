@@ -1,0 +1,39 @@
+09:20:23  Run 'M4_cw_masks'  design=mzm4  profile=cw  stage=mesh  (DRY RUN - simulated CST)
+09:20:23  Tapeout: GENERAL
+09:20:23  Project: /home/user/claude/cst_gen/cst_runs/GENERAL/M4_cw_masks/M4_cw_masks.cst
+09:20:23  Results: /home/user/claude/GENERAL/M4_cw_masks
+09:20:23  Offline check OK: 97 history blocks, geometry verified.
+09:20:23    Profile 'cw': >= 8 cells across the narrowest gap, 100 cells/wavelength (numerical phase-velocity error <~0.02 %), stop at -35 dB (truncation error ~2 %)
+09:20:23    Cells across critical dimensions (from the refinement boxes):
+09:20:23      signal-ground gap                       : 8.0 cells of 0.525 um
+09:20:23      ground front rim W_RIM                  : not inside a refinement box (CST automatic mesh)
+09:20:23      LN slab SLAB_H                          : 2.1 cells of 0.134 um
+09:20:23      LN rib H_ETCH                           : 2.1 cells of 0.134 um
+09:20:23      metal MTX                               : 14.9 cells of 0.134 um
+09:20:23    Smallest refinement cell: x 0.134 um, y 0.525 um  ->  time step <~ 0.43 fs
+09:20:23    Simulated length: 2.08 mm  (cells and time steps both grow with it: cost ~ length^2)
+09:20:23    Boundaries (line footprint = signal + both gaps = 23.4 um):
+09:20:23      Xmin  electric      : 530 um from the electrodes
+09:20:23      Xmax  open          : 65 um from the electrodes
+09:20:23      Ymin  open          : 156 um from the electrodes
+09:20:23      Ymax  open          : 156 um from the electrodes
+09:20:23      Zmin/Zmax open/open (ports: discrete 1, discrete 2)
+09:20:23  CST project created and saved.
+09:20:23  51 parameters stored and read back correctly.
+09:20:23    history  10/97  define brick: component1:SIO2 CAPL
+09:20:23    history  20/97  boolean subtract shapes: component1:SLAB, component1:SLAB ETCH_1
+09:20:23    history  30/97  boolean subtract shapes: component1:SIO2 CLAD, component1:CLAD ETCH_1
+09:20:23    history  40/97  define brick: component1:CAPL BAND A
+09:20:23    history  50/97  transform: mirror component1:EL WS WALL
+09:20:23    history  60/97  boolean add shapes: component1:EL WG, component1:EL WG WALL
+09:20:23    history  70/97  define brick: component1:PEC BRIDGE LAT
+09:20:23    history  80/97  clear picks
+09:20:23    history  90/97  pick edge
+09:20:23    history  97/97  change solver type
+09:20:23  History built in 0.0 s.
+09:20:23  All 16 expected solids exist in CST.
+09:20:23  Model saved.
+09:20:23  Mesh generated in 0 s: 12,345,678 cells
+09:20:23  >>> READY: inspect the project in CST (geometry, ports, boundaries, mesh view).
+09:20:23      Launch it with the Start button, or:  python run.py --project "/home/user/claude/cst_gen/cst_runs/GENERAL/M4_cw_masks/M4_cw_masks.cst" --length 2
+09:20:23  DONE.

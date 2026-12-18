@@ -33,7 +33,7 @@ PARAMS = {
     "BOX_H":  ("4.7/1000",   "buried SiO2"),
     "SLAB_H": ("0.275/1000", "LN slab (unetched part)"),
     "H_ETCH": ("0.275/1000", "rib height above the slab"),
-    "W_WG":   ("1.0/1000",   "rib top width"),
+    "W_WG":   ("1.4/1000",   "rib top width"),
     "ALPHA":  ("60",         "rib sidewall angle (degrees)"),
     "RIB_DY": ("H_ETCH/tan(ALPHA*pi/180)", "lateral run of one rib sidewall"),
     "CLAD_H": ("3.6/1000",   "SiO2 cladding outside the line footprint"),
@@ -42,12 +42,17 @@ PARAMS = {
     #     LN only over W_FOOT at each gap-facing edge (wall MTX wide + low strip) ----------
     "LIFT_ON": ("1",         "1 = lifted electrodes on the cladding, 0 = flat gold on the slab"),
     "W_FOOT":  ("5/1000",    "gold width on the LN at each gap edge (wall included)"),
+    # --- lab masks (MASK_ON = 1, lifted only): each etch inset from the gold window border ----
+    "MASK_ON": ("1",         "1 = layers etched exactly as the lab masks; 0 = old single trench"),
+    "S_KEEP":  ("0.5/1000",  "LN slab etch inside the window bar, inset from the gold border"),
+    "C_KEEP":  ("1.5/1000",  "cladding (CAP_H..CLAD_H) removal in the window bar, inset"),
+    "K_KEEP":  ("2/1000",    "cap-layer (0..CAP_H) etch in the window bar, inset"),
     # --- switches to reproduce the coworker model (tests) -------------------------
     "RIB_ON":   ("1",        "0 = no LN rib (coworker model has slab only)"),
     "CLAD_OUT": ("1",        "0 = no cladding beyond the ground outer edges (coworker)"),
     "BOT_OPEN": ("0",        "1 = open bottom boundary instead of electric (coworker)"),
     "SYM_Y":    ("0",        "1 = magnetic symmetry plane (Ht = 0) at y = 0: half the cells (coworker)"),
-    "CAP_W":  ("2.0/1000",   "SiO2 cap width (centred on the rib)"),
+    "CAP_W":  ("2.4/1000",   "SiO2 cap width (centred on the rib), as on the mask"),
     "CAP_H":  ("1.4/1000",   "SiO2 cap height (from the slab top)"),
     # --- GSG line ---------------------------------------------------------------
     "WS":     ("15/1000",    "signal width"),
@@ -161,18 +166,30 @@ def build_history(params, sim, profile="normal"):
         brick("SI", "Silicon (lossy)", ("-SI_H-BOX_H-SLAB_H", "-BOX_H-SLAB_H"), yw, ("-L_OFF", "DEV_L+L_OFF")),
         brick("SIO2 BOX", "SIO2", ("-BOX_H-SLAB_H", "-SLAB_H"), yw, zd),
         brick("SLAB", "LN", ("-SLAB_H", "0"), yw, zd),
-        brick("SIO2 CLAD", "SIO2", ("0", "CLAD_H"), ycl, zd),
     ]
+    lift = v.get("LIFT_ON", 0) >= 0.5
+    mask = lift and v.get("MASK_ON", 0) >= 0.5
+    if mask:
+        # oxide in two layers: cap layer 0..CAP_H (the cap is what its etch leaves in the gap)
+        # and cladding CAP_H..CLAD_H; each etched by its own mask below
+        H += [brick("SIO2 CAPL", "SIO2", ("0", "CAP_H"), ycl, zd),
+              brick("SIO2 CLAD", "SIO2", ("CAP_H", "CLAD_H"), ycl, zd)]
+    else:
+        H.append(brick("SIO2 CLAD", "SIO2", ("0", "CLAD_H"), ycl, zd))
     if rib:
         H += [extrude_rib("RIB"), mirror_copy_y("RIB")]                           # -> RIB_1
-    H += [
+    if mask:
+        if rib:
+            H += [insert("SIO2 CAPL", "RIB"), insert("SIO2 CAPL", "RIB_1")]
+        H += mask_layers(v)
+    else:
+      H += [
         brick("SIO2 CAP", "SIO2", ("0", "CAP_H"), ("YC-CAP_W/2", "YC+CAP_W/2"), zd),
         mirror_copy_y("SIO2 CAP"),                                                 # -> SIO2 CAP_1
-    ]
-    if rib:
+      ]
+      if rib:
         H += [insert("SIO2 CAP", "RIB"), insert("SIO2 CAP_1", "RIB_1")]
     # GSG electrodes
-    lift = v.get("LIFT_ON", 0) >= 0.5
     top = "CLAD_H+MTX" if lift else "MTX"               # x of the gold top (port, bridge, cutters)
     if lift:
         # signal: top on the cladding; at each edge a wall (MTX wide) down to the LN and a
@@ -207,10 +224,10 @@ def build_history(params, sim, profile="normal"):
         add("WIN", "OPEN"),
         repeat_united("WIN"),
         mirror_copy_y("WIN"),                                                      # -> WIN_1
-        insert("EL WG", "WIN"), insert("EL WG_1", "WIN_1"),
-      ]
+      ] + ([subtract("EL WG", "WIN"), subtract("EL WG_1", "WIN_1")] if mask else
+           [insert("EL WG", "WIN"), insert("EL WG_1", "WIN_1")])
     # trench under each window (rim opening excluded): slab + box removed, T_KEEP from the gold
-    if v["WIN_ON"] >= 0.5:
+    if v["WIN_ON"] >= 0.5 and not mask:
       H += [
         brick("TRENCH", "Vacuum", ("-SLAB_H-D_BOX", "CLAD_H" if lift else "0"),
               ("GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"), ("Z_WIN+T_KEEP_Z", "Z_WIN+L_WIN-T_KEEP_Z")),
@@ -221,7 +238,9 @@ def build_history(params, sim, profile="normal"):
       ]
       if lift:      # the trench also removes the cladding left under the window
         H += [insert("SIO2 CLAD", "TRENCH"), insert("SIO2 CLAD", "TRENCH_1")]
-    if lift:
+    if mask:
+        pass                                    # air = what the masks removed (no air solids)
+    elif lift:
         # cladding stays under the lifted gold; air only in each gap band, from the signal's
         # oxide edge to the ground's (where the gold steps down to the LN)
         H += [brick("AIR GAP", "Vacuum", ("0", "CLAD_H"), ("WS/2-W_FOOT", "GE+W_FOOT"), zd),
@@ -280,6 +299,44 @@ def build_history(params, sim, profile="normal"):
     return H
 
 
+def subtract(a, b):
+    """A minus B; B is consumed (no leftover cutter that could overlap anything)."""
+    return (f"boolean subtract shapes: {C}:{a}, {C}:{b}", f'Solid.Subtract "{C}:{a}", "{C}:{b}"')
+
+
+def _bar(name, xr, keep):
+    """Window-bar etch of the first cell (+y), inset `keep` from the gold border on all sides."""
+    return brick(name, "Vacuum", xr, (f"GE+W_RIM+{keep}", f"GE+W_RIM+W_WIN-{keep}"),
+                 (f"Z_WIN+{keep}", f"Z_WIN+L_WIN-{keep}"))
+
+
+def mask_layers(v):
+    """The lab masks, each applied to its own layer, + and - y, every cell:
+      LN slab   : window bar, S_KEEP from the gold (tee base not etched)
+      SiO2 box  : window bar, T_KEEP from the gold (D_BOX deep)
+      cladding  : window bar, C_KEEP; and the 14.2 um band across each gap (W_FOOT each side)
+      cap layer : window bar, K_KEEP; and the same band except the CAP_W cap centred in the gap
+    The tee base (rim opening) lies inside the band, so cladding and cap layer go there too."""
+    H = []
+    win = v["WIN_ON"] >= 0.5
+    jobs = []
+    if win:
+        jobs += [("SLAB ETCH", ("-SLAB_H", "0"), "S_KEEP", "SLAB"),
+                 ("BOX ETCH", ("-SLAB_H-D_BOX", "-SLAB_H"), "T_KEEP", "SIO2 BOX"),
+                 ("CLAD ETCH", ("CAP_H", "CLAD_H"), "C_KEEP", "SIO2 CLAD"),
+                 ("CAPL ETCH", ("0", "CAP_H"), "K_KEEP", "SIO2 CAPL")]
+    for n, xr, keep, layer in jobs:
+        H += [_bar(n, xr, keep), repeat_united(n), mirror_copy_y(n),
+              subtract(layer, n), subtract(layer, n + "_1")]
+    band = ("WS/2-W_FOOT", "GE+W_FOOT")
+    for n, xr, yr, layer in (("CLAD BAND", ("CAP_H", "CLAD_H"), band, "SIO2 CLAD"),
+                             ("CAPL BAND A", ("0", "CAP_H"), ("WS/2-W_FOOT", "YC-CAP_W/2"), "SIO2 CAPL"),
+                             ("CAPL BAND B", ("0", "CAP_H"), ("YC+CAP_W/2", "GE+W_FOOT"), "SIO2 CAPL")):
+        H += [brick(n, "Vacuum", xr, yr, ("0", "DEV_L")), mirror_copy_y(n),
+              subtract(layer, n), subtract(layer, n + "_1")]
+    return H
+
+
 def _z_edges(v):
     """z of every window / opening edge (trench edges lie 1 um inside -> same boxes)."""
     zs = []
@@ -334,9 +391,12 @@ def expected_solids(params):
          "EL WS", "EL WG", "EL WG_1", "WIN", "WIN_1", "TRENCH", "TRENCH_1", "MESH GAP", "MESH GAP_1",
          "PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1"]
     v = evaluate_all(params)
+    if v.get("LIFT_ON", 0) >= 0.5 and v.get("MASK_ON", 0) >= 0.5:
+        s = [x for x in s if x not in ("AIR OVER", "SIO2 CAP", "SIO2 CAP_1", "WIN", "WIN_1", "TRENCH", "TRENCH_1")]
+        s.append("SIO2 CAPL")
     if v.get("WIN_ON", 1) < 0.5:
         s = [x for x in s if x not in ("WIN", "WIN_1", "TRENCH", "TRENCH_1")]
-    if v.get("LIFT_ON", 0) >= 0.5:
+    if v.get("LIFT_ON", 0) >= 0.5 and v.get("MASK_ON", 0) < 0.5:
         s = [x for x in s if x != "AIR OVER"] + ["AIR GAP", "AIR GAP_1"]
     if v.get("RIB_ON", 1) < 0.5:
         s = [x for x in s if x not in ("RIB", "RIB_1")]
@@ -384,6 +444,10 @@ def design_checks(v, R):
         p.append("design: D_BOX must be in (0, BOX_H]")
     if 2 * v["T_KEEP"] >= v["W_WIN"] or 2 * v["T_KEEP_Z"] >= v["L_WIN"] or v["T_KEEP_Z"] < 0:
         p.append("design: T_KEEP / T_KEEP_Z leave no trench (or T_KEEP_Z < 0)")
+    if v.get("LIFT_ON", 0) >= 0.5 and v.get("MASK_ON", 0) >= 0.5:
+        ks = [v["S_KEEP"], v["T_KEEP"], v["C_KEEP"], v["K_KEEP"]]
+        if min(ks) <= 0 or 2 * max(ks) >= min(v["W_WIN"], v["L_WIN"]):
+            p.append("design: mask insets S/T/C/K_KEEP must be > 0 and leave an etch")
     if v["CAP_H"] >= v["CLAD_H"]:
         p.append("design: cap taller than the cladding (CAP_H >= CLAD_H)")
     if v.get("LIFT_ON", 0) >= 0.5:

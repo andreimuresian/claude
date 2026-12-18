@@ -447,13 +447,25 @@ With Brick
      .Create
 End With
 
+' ===== define brick: component1:SIO2 CAPL
+With Brick
+     .Reset
+     .Name "SIO2 CAPL"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "0", "CAP_H"
+     .Yrange "-DEV_W/2", "DEV_W/2"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
 ' ===== define brick: component1:SIO2 CLAD
 With Brick
      .Reset
      .Name "SIO2 CLAD"
      .Component "component1"
      .Material "SIO2"
-     .Xrange "0", "CLAD_H"
+     .Xrange "CAP_H", "CLAD_H"
      .Yrange "-DEV_W/2", "DEV_W/2"
      .Zrange "0", "DEV_L"
      .Create
@@ -497,22 +509,53 @@ With Transform
      .Transform "Shape", "Mirror"
 End With
 
-' ===== define brick: component1:SIO2 CAP
+' ===== boolean insert shapes: component1:SIO2 CAPL, component1:RIB
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CAPL", "component1:RIB"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CAPL, component1:RIB_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CAPL", "component1:RIB_1"
+     .Version 1
+End With
+
+' ===== define brick: component1:SLAB ETCH
 With Brick
      .Reset
-     .Name "SIO2 CAP"
+     .Name "SLAB ETCH"
      .Component "component1"
-     .Material "SIO2"
-     .Xrange "0", "CAP_H"
-     .Yrange "YC-CAP_W/2", "YC+CAP_W/2"
-     .Zrange "0", "DEV_L"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "0"
+     .Yrange "GE+W_RIM+S_KEEP", "GE+W_RIM+W_WIN-S_KEEP"
+     .Zrange "Z_WIN+S_KEEP", "Z_WIN+L_WIN-S_KEEP"
      .Create
 End With
 
-' ===== transform: mirror component1:SIO2 CAP
+' ===== transform: translate component1:SLAB ETCH
 With Transform
      .Reset
-     .Name "component1:SIO2 CAP"
+     .Name "component1:SLAB ETCH"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:SLAB ETCH
+With Transform
+     .Reset
+     .Name "component1:SLAB ETCH"
      .Origin "Free"
      .Center "0", "0", "0"
      .PlaneNormal "0", "1", "0"
@@ -526,19 +569,272 @@ With Transform
      .Transform "Shape", "Mirror"
 End With
 
-' ===== boolean insert shapes: component1:SIO2 CAP, component1:RIB
-With Solid
-     .Version 10
-     .Insert "component1:SIO2 CAP", "component1:RIB"
-     .Version 1
+' ===== boolean subtract shapes: component1:SLAB, component1:SLAB ETCH
+Solid.Subtract "component1:SLAB", "component1:SLAB ETCH"
+
+' ===== boolean subtract shapes: component1:SLAB, component1:SLAB ETCH_1
+Solid.Subtract "component1:SLAB", "component1:SLAB ETCH_1"
+
+' ===== define brick: component1:BOX ETCH
+With Brick
+     .Reset
+     .Name "BOX ETCH"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H-D_BOX", "-SLAB_H"
+     .Yrange "GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"
+     .Zrange "Z_WIN+T_KEEP", "Z_WIN+L_WIN-T_KEEP"
+     .Create
 End With
 
-' ===== boolean insert shapes: component1:SIO2 CAP_1, component1:RIB_1
-With Solid
-     .Version 10
-     .Insert "component1:SIO2 CAP_1", "component1:RIB_1"
-     .Version 1
+' ===== transform: translate component1:BOX ETCH
+With Transform
+     .Reset
+     .Name "component1:BOX ETCH"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
 End With
+
+' ===== transform: mirror component1:BOX ETCH
+With Transform
+     .Reset
+     .Name "component1:BOX ETCH"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean subtract shapes: component1:SIO2 BOX, component1:BOX ETCH
+Solid.Subtract "component1:SIO2 BOX", "component1:BOX ETCH"
+
+' ===== boolean subtract shapes: component1:SIO2 BOX, component1:BOX ETCH_1
+Solid.Subtract "component1:SIO2 BOX", "component1:BOX ETCH_1"
+
+' ===== define brick: component1:CLAD ETCH
+With Brick
+     .Reset
+     .Name "CLAD ETCH"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CAP_H", "CLAD_H"
+     .Yrange "GE+W_RIM+C_KEEP", "GE+W_RIM+W_WIN-C_KEEP"
+     .Zrange "Z_WIN+C_KEEP", "Z_WIN+L_WIN-C_KEEP"
+     .Create
+End With
+
+' ===== transform: translate component1:CLAD ETCH
+With Transform
+     .Reset
+     .Name "component1:CLAD ETCH"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:CLAD ETCH
+With Transform
+     .Reset
+     .Name "component1:CLAD ETCH"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean subtract shapes: component1:SIO2 CLAD, component1:CLAD ETCH
+Solid.Subtract "component1:SIO2 CLAD", "component1:CLAD ETCH"
+
+' ===== boolean subtract shapes: component1:SIO2 CLAD, component1:CLAD ETCH_1
+Solid.Subtract "component1:SIO2 CLAD", "component1:CLAD ETCH_1"
+
+' ===== define brick: component1:CAPL ETCH
+With Brick
+     .Reset
+     .Name "CAPL ETCH"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CAP_H"
+     .Yrange "GE+W_RIM+K_KEEP", "GE+W_RIM+W_WIN-K_KEEP"
+     .Zrange "Z_WIN+K_KEEP", "Z_WIN+L_WIN-K_KEEP"
+     .Create
+End With
+
+' ===== transform: translate component1:CAPL ETCH
+With Transform
+     .Reset
+     .Name "component1:CAPL ETCH"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:CAPL ETCH
+With Transform
+     .Reset
+     .Name "component1:CAPL ETCH"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean subtract shapes: component1:SIO2 CAPL, component1:CAPL ETCH
+Solid.Subtract "component1:SIO2 CAPL", "component1:CAPL ETCH"
+
+' ===== boolean subtract shapes: component1:SIO2 CAPL, component1:CAPL ETCH_1
+Solid.Subtract "component1:SIO2 CAPL", "component1:CAPL ETCH_1"
+
+' ===== define brick: component1:CLAD BAND
+With Brick
+     .Reset
+     .Name "CLAD BAND"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "CAP_H", "CLAD_H"
+     .Yrange "WS/2-W_FOOT", "GE+W_FOOT"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:CLAD BAND
+With Transform
+     .Reset
+     .Name "component1:CLAD BAND"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean subtract shapes: component1:SIO2 CLAD, component1:CLAD BAND
+Solid.Subtract "component1:SIO2 CLAD", "component1:CLAD BAND"
+
+' ===== boolean subtract shapes: component1:SIO2 CLAD, component1:CLAD BAND_1
+Solid.Subtract "component1:SIO2 CLAD", "component1:CLAD BAND_1"
+
+' ===== define brick: component1:CAPL BAND A
+With Brick
+     .Reset
+     .Name "CAPL BAND A"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CAP_H"
+     .Yrange "WS/2-W_FOOT", "YC-CAP_W/2"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:CAPL BAND A
+With Transform
+     .Reset
+     .Name "component1:CAPL BAND A"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean subtract shapes: component1:SIO2 CAPL, component1:CAPL BAND A
+Solid.Subtract "component1:SIO2 CAPL", "component1:CAPL BAND A"
+
+' ===== boolean subtract shapes: component1:SIO2 CAPL, component1:CAPL BAND A_1
+Solid.Subtract "component1:SIO2 CAPL", "component1:CAPL BAND A_1"
+
+' ===== define brick: component1:CAPL BAND B
+With Brick
+     .Reset
+     .Name "CAPL BAND B"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CAP_H"
+     .Yrange "YC+CAP_W/2", "GE+W_FOOT"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:CAPL BAND B
+With Transform
+     .Reset
+     .Name "component1:CAPL BAND B"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean subtract shapes: component1:SIO2 CAPL, component1:CAPL BAND B
+Solid.Subtract "component1:SIO2 CAPL", "component1:CAPL BAND B"
+
+' ===== boolean subtract shapes: component1:SIO2 CAPL, component1:CAPL BAND B_1
+Solid.Subtract "component1:SIO2 CAPL", "component1:CAPL BAND B_1"
 
 ' ===== define brick: component1:EL WS
 With Brick
@@ -742,220 +1038,11 @@ With Transform
      .Transform "Shape", "Mirror"
 End With
 
-' ===== boolean insert shapes: component1:EL WG, component1:WIN
-With Solid
-     .Version 10
-     .Insert "component1:EL WG", "component1:WIN"
-     .Version 1
-End With
+' ===== boolean subtract shapes: component1:EL WG, component1:WIN
+Solid.Subtract "component1:EL WG", "component1:WIN"
 
-' ===== boolean insert shapes: component1:EL WG_1, component1:WIN_1
-With Solid
-     .Version 10
-     .Insert "component1:EL WG_1", "component1:WIN_1"
-     .Version 1
-End With
-
-' ===== define brick: component1:TRENCH
-With Brick
-     .Reset
-     .Name "TRENCH"
-     .Component "component1"
-     .Material "Vacuum"
-     .Xrange "-SLAB_H-D_BOX", "CLAD_H"
-     .Yrange "GE+W_RIM+T_KEEP", "GE+W_RIM+W_WIN-T_KEEP"
-     .Zrange "Z_WIN+T_KEEP_Z", "Z_WIN+L_WIN-T_KEEP_Z"
-     .Create
-End With
-
-' ===== transform: translate component1:TRENCH
-With Transform
-     .Reset
-     .Name "component1:TRENCH"
-     .Vector "0", "0", "PITCH"
-     .UsePickedPoints "False"
-     .InvertPickedPoints "False"
-     .MultipleObjects "True"
-     .GroupObjects "True"
-     .Repetitions "N_REP"
-     .MultipleSelection "False"
-     .Destination ""
-     .Material ""
-     .AutoDestination "True"
-     .Transform "Shape", "Translate"
-End With
-
-' ===== transform: mirror component1:TRENCH
-With Transform
-     .Reset
-     .Name "component1:TRENCH"
-     .Origin "Free"
-     .Center "0", "0", "0"
-     .PlaneNormal "0", "1", "0"
-     .MultipleObjects "True"
-     .GroupObjects "False"
-     .Repetitions "1"
-     .MultipleSelection "False"
-     .Destination ""
-     .Material ""
-     .AutoDestination "True"
-     .Transform "Shape", "Mirror"
-End With
-
-' ===== boolean insert shapes: component1:SLAB, component1:TRENCH
-With Solid
-     .Version 10
-     .Insert "component1:SLAB", "component1:TRENCH"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:SLAB, component1:TRENCH_1
-With Solid
-     .Version 10
-     .Insert "component1:SLAB", "component1:TRENCH_1"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:SIO2 BOX, component1:TRENCH
-With Solid
-     .Version 10
-     .Insert "component1:SIO2 BOX", "component1:TRENCH"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:SIO2 BOX, component1:TRENCH_1
-With Solid
-     .Version 10
-     .Insert "component1:SIO2 BOX", "component1:TRENCH_1"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:SIO2 CLAD, component1:TRENCH
-With Solid
-     .Version 10
-     .Insert "component1:SIO2 CLAD", "component1:TRENCH"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:SIO2 CLAD, component1:TRENCH_1
-With Solid
-     .Version 10
-     .Insert "component1:SIO2 CLAD", "component1:TRENCH_1"
-     .Version 1
-End With
-
-' ===== define brick: component1:AIR GAP
-With Brick
-     .Reset
-     .Name "AIR GAP"
-     .Component "component1"
-     .Material "Vacuum"
-     .Xrange "0", "CLAD_H"
-     .Yrange "WS/2-W_FOOT", "GE+W_FOOT"
-     .Zrange "0", "DEV_L"
-     .Create
-End With
-
-' ===== transform: mirror component1:AIR GAP
-With Transform
-     .Reset
-     .Name "component1:AIR GAP"
-     .Origin "Free"
-     .Center "0", "0", "0"
-     .PlaneNormal "0", "1", "0"
-     .MultipleObjects "True"
-     .GroupObjects "False"
-     .Repetitions "1"
-     .MultipleSelection "False"
-     .Destination ""
-     .Material ""
-     .AutoDestination "True"
-     .Transform "Shape", "Mirror"
-End With
-
-' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR GAP
-With Solid
-     .Version 10
-     .Insert "component1:SIO2 CLAD", "component1:AIR GAP"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:SIO2 CLAD, component1:AIR GAP_1
-With Solid
-     .Version 10
-     .Insert "component1:SIO2 CLAD", "component1:AIR GAP_1"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:AIR GAP, component1:RIB
-With Solid
-     .Version 10
-     .Insert "component1:AIR GAP", "component1:RIB"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:AIR GAP, component1:SIO2 CAP
-With Solid
-     .Version 10
-     .Insert "component1:AIR GAP", "component1:SIO2 CAP"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:AIR GAP, component1:EL WG
-With Solid
-     .Version 10
-     .Insert "component1:AIR GAP", "component1:EL WG"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:AIR GAP, component1:TRENCH
-With Solid
-     .Version 10
-     .Insert "component1:AIR GAP", "component1:TRENCH"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:AIR GAP, component1:EL WS
-With Solid
-     .Version 10
-     .Insert "component1:AIR GAP", "component1:EL WS"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:AIR GAP_1, component1:RIB_1
-With Solid
-     .Version 10
-     .Insert "component1:AIR GAP_1", "component1:RIB_1"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:AIR GAP_1, component1:SIO2 CAP_1
-With Solid
-     .Version 10
-     .Insert "component1:AIR GAP_1", "component1:SIO2 CAP_1"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:AIR GAP_1, component1:EL WG_1
-With Solid
-     .Version 10
-     .Insert "component1:AIR GAP_1", "component1:EL WG_1"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:AIR GAP_1, component1:TRENCH_1
-With Solid
-     .Version 10
-     .Insert "component1:AIR GAP_1", "component1:TRENCH_1"
-     .Version 1
-End With
-
-' ===== boolean insert shapes: component1:AIR GAP_1, component1:EL WS
-With Solid
-     .Version 10
-     .Insert "component1:AIR GAP_1", "component1:EL WS"
-     .Version 1
-End With
+' ===== boolean subtract shapes: component1:EL WG_1, component1:WIN_1
+Solid.Subtract "component1:EL WG_1", "component1:WIN_1"
 
 ' ===== define brick: component1:PEC BRIDGE LAT
 With Brick
@@ -1383,7 +1470,7 @@ const P0 = [
 ],
 [
 "W_WG",
-"1.0/1000",
+"1.4/1000",
 "rib top width"
 ],
 [
@@ -1417,6 +1504,26 @@ const P0 = [
 "gold width on the LN at each gap edge (wall included)"
 ],
 [
+"MASK_ON",
+"1",
+"1 = layers etched exactly as the lab masks; 0 = old single trench"
+],
+[
+"S_KEEP",
+"0.5/1000",
+"LN slab etch inside the window bar, inset from the gold border"
+],
+[
+"C_KEEP",
+"1.5/1000",
+"cladding (CAP_H..CLAD_H) removal in the window bar, inset"
+],
+[
+"K_KEEP",
+"2/1000",
+"cap-layer (0..CAP_H) etch in the window bar, inset"
+],
+[
 "RIB_ON",
 "1",
 "0 = no LN rib (coworker model has slab only)"
@@ -1438,8 +1545,8 @@ const P0 = [
 ],
 [
 "CAP_W",
-"2.0/1000",
-"SiO2 cap width (centred on the rib)"
+"2.4/1000",
+"SiO2 cap width (centred on the rib), as on the mask"
 ],
 [
 "CAP_H",

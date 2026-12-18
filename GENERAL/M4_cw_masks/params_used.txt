@@ -1,0 +1,51 @@
+SI_H         = 525/1000                     = 0.525   ! Si substrate
+BOX_H        = 4.7/1000                     = 0.0047   ! buried SiO2
+SLAB_H       = 0.275/1000                   = 0.000275   ! LN slab (unetched part)
+H_ETCH       = 0.275/1000                   = 0.000275   ! rib height above the slab
+W_WG         = 1.4/1000                     = 0.0014   ! rib top width
+ALPHA        = 60                           = 60   ! rib sidewall angle (degrees)
+RIB_DY       = H_ETCH/tan(ALPHA*pi/180)     = 0.000158771   ! lateral run of one rib sidewall
+CLAD_H       = 3.6/1000                     = 0.0036   ! SiO2 cladding outside the line footprint
+MTX          = 2/1000                       = 0.002   ! gold thickness
+LIFT_ON      = 1                            = 1   ! 1 = lifted electrodes on the cladding, 0 = flat gold on the slab
+W_FOOT       = 5/1000                       = 0.005   ! gold width on the LN at each gap edge (wall included)
+MASK_ON      = 1                            = 1   ! 1 = layers etched exactly as the lab masks; 0 = old single trench
+S_KEEP       = 0.5/1000                     = 0.0005   ! LN slab etch inside the window bar, inset from the gold border
+C_KEEP       = 1.5/1000                     = 0.0015   ! cladding (CAP_H..CLAD_H) removal in the window bar, inset
+K_KEEP       = 2/1000                       = 0.002   ! cap-layer (0..CAP_H) etch in the window bar, inset
+RIB_ON       = 1                            = 1   ! 0 = no LN rib (coworker model has slab only)
+CLAD_OUT     = 1                            = 1   ! 0 = no cladding beyond the ground outer edges (coworker)
+BOT_OPEN     = 0                            = 0   ! 1 = open bottom boundary instead of electric (coworker)
+SYM_Y        = 1                            = 1   ! 1 = magnetic symmetry plane (Ht = 0) at y = 0: half the cells (coworker)
+CAP_W        = 2.4/1000                     = 0.0024   ! SiO2 cap width (centred on the rib), as on the mask
+CAP_H        = 1.4/1000                     = 0.0014   ! SiO2 cap height (from the slab top)
+WS           = 15/1000                      = 0.015   ! signal width
+GAP          = 4.2/1000                     = 0.0042   ! signal-ground gap
+YC           = WS/2+GAP/2                   = 0.0096   ! gap centre = rib centre (y)
+W_RIM        = 2/1000                       = 0.002   ! ground front rim
+W_WIN        = 18/1000                      = 0.018   ! window width (y)
+W_BACK       = 12/1000                      = 0.012   ! ground back strip
+WG           = W_RIM+W_WIN+W_BACK           = 0.032   ! total ground width
+GE           = WS/2+GAP                     = 0.0117   ! inner edge of the grounds (y)
+PITCH        = 200/1000                     = 0.2   ! cell period
+Z_WIN        = 40/1000                      = 0.04   ! window start in the cell = port to first window
+L_WIN        = 120/1000                     = 0.12   ! window length
+L_OPEN       = 40/1000                      = 0.04   ! rim opening length (centred on the window)
+EL_L         = 2                            = 2   ! line length = 20 cells
+N_REP        = EL_L/PITCH-1                 = 9   ! copies of the first window (cells = N_REP+1)
+T_KEEP       = 1/1000                       = 0.001   ! trench clearance from the gold edges in y
+T_KEEP_Z     = T_KEEP                       = 0.001   ! trench clearance from the window ends in z (0 = no extra z mesh lines)
+WIN_ON       = 1                            = 1   ! 0 = plain CPW: no windows, no trench (test)
+D_BOX        = BOX_H                        = 0.0047   ! box etch depth below the slab (BOX_H = down to the Si)
+DEV_L        = EL_L                         = 2   ! chip length (dielectrics)
+DEV_W        = 0.4                          = 0.4   ! chip width (y)
+L_OFF        = 40/1000                      = 0.04   ! Si beyond each port (z), as in the baseline
+PORT_H       = 5/1000                       = 0.005   ! port height: signal top -> PEC bridge
+BR_H         = 15/1000                      = 0.015   ! PEC bridge top above the metal
+AIR_X        = 0.05                         = 0.05   ! air above the chip (background space)
+MESH_FINE    = 0                            = 0   ! 1 = extra refinement at gold edges (y) and window edges (z)
+EDGE_W       = 1/1000                       = 0.001   ! width of the box straddling each gap-facing gold edge
+EDGE_N       = 5                            = 5   ! cells across EDGE_W (5 -> 0.2 um)
+ZE_ON        = 1                            = 1   ! 1 = also refine the window edges in z (costly: every z-line spans the model)
+ZE_L         = 8/1000                       = 0.008   ! length of the box centred on each window/opening edge
+ZE_N         = 4                            = 4   ! cells along ZE_L (4 -> 2 um)
