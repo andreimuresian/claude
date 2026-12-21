@@ -171,7 +171,7 @@ def audit_solids(mws, R, log, res_dir):
     except Exception as ex:                           # noqa: BLE001
         log(f"(solid audit skipped: {ex})")
         return
-    rows, bad = [], []
+    rows, bad, novol = [], [], 0
     for nm in names:
         try:
             mat = str(call(solid, "GetMaterialNameForShape", nm))
@@ -184,7 +184,13 @@ def audit_solids(mws, R, log, res_dir):
         if nm in R.S:
             want_m, want_v = R.S[nm]["mat"], check.solid_volume(R, nm)
             dv = (vol - want_v) / want_v * 100 if want_v > 0 else 0.0
-            ok = mat == want_m and (vol != vol or want_v == 0 or abs(dv) < 0.5)
+            if vol != vol:                           # volume query not available
+                novol += 1
+                rows.append(f"{nm:36s} {mat:16s} {'?':>14s} {want_v*1e9:14.1f} {'':9s}  {'ok (material only)' if mat == want_m else '<<< CHECK'}")
+                if mat != want_m:
+                    bad.append(f"{nm}: CST material {mat}, expected {want_m}")
+                continue
+            ok = mat == want_m and (want_v == 0 or abs(dv) < 0.5)
             rows.append(f"{nm:36s} {mat:16s} {vol*1e9:14.1f} {want_v*1e9:14.1f} {dv:+8.3f}%  {'ok' if ok else '<<< CHECK'}")
             if not ok:
                 bad.append(f"{nm}: CST {mat} {vol*1e9:.1f} um3, expected {want_m} {want_v*1e9:.1f} um3")
@@ -202,8 +208,10 @@ def audit_solids(mws, R, log, res_dir):
         log(f"SOLID AUDIT: {len(bad)} mismatch(es) - see {path}")
         for b in bad:
             log("   " + b)
-    else:
+    elif not novol:
         log(f"SOLID AUDIT OK: {len(names)} solids, materials and volumes as designed ({path})")
+    else:
+        log(f"SOLID AUDIT: materials as designed, but CST gave no volumes ({path})")
 
 
 def disable_quickedit():
