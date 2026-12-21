@@ -1,0 +1,950 @@
+' ===== define units
+With Units
+     .SetUnit "Length", "mm"
+     .SetUnit "Frequency", "GHz"
+     .SetUnit "Time", "ns"
+     .SetUnit "Temperature", "degC"
+End With
+
+' ===== new component: component1
+Component.New "component1"
+
+' ===== define material: Silicon (lossy)
+With Material
+     .Reset
+     .Name "Silicon (lossy)"
+     .Folder ""
+     .FrqType "all"
+     .Type "Normal"
+     .SetMaterialUnit "GHz", "mm"
+     .Epsilon "11.9"
+     .Mu "1.0"
+     .Kappa "2.5e-004"
+     .TanD "0.00"
+     .TanDFreq "0.0"
+     .TanDGiven "False"
+     .TanDModel "ConstTanD"
+     .KappaM "0.0"
+     .TanDM "0.0"
+     .TanDMFreq "0.0"
+     .TanDMGiven "False"
+     .TanDMModel "ConstKappa"
+     .DispModelEps "None"
+     .DispModelMu "None"
+     .DispersiveFittingSchemeEps "General 1st"
+     .DispersiveFittingSchemeMu "General 1st"
+     .UseGeneralDispersionEps "False"
+     .UseGeneralDispersionMu "False"
+     .Rho "2330.0"
+     .ThermalType "Normal"
+     .ThermalConductivity "148"
+     .SpecificHeat "700", "J/K/kg"
+     .SetActiveMaterial "all"
+     .MechanicsType "Isotropic"
+     .YoungsModulus "112"
+     .PoissonsRatio "0.28"
+     .ThermalExpansionRate "5.1"
+     .Colour "0.94", "0.82", "0.76"
+     .Wireframe "False"
+     .Transparency "0"
+     .Create
+End With
+
+' ===== define material: SIO2
+With Material
+     .Reset
+     .Name "SIO2"
+     .Folder ""
+     .Rho "0"
+     .ThermalType "Normal"
+     .ThermalConductivity "0"
+     .SpecificHeat "0", "J/K/kg"
+     .DynamicViscosity "0"
+     .UseEmissivity "True"
+     .Emissivity "0"
+     .MetabolicRate "0.0"
+     .VoxelConvection "0.0"
+     .BloodFlow "0"
+     .MechanicsType "Unused"
+     .SolarRadiationAbsorptionType "Opaque"
+     .Absorptance "0.0"
+     .UseSemiTransparencyCalculator "False"
+     .SolarRadTransmittance "0.0"
+     .SolarRadReflectance "0.0"
+     .SolarRadSpecimenThickness "0.0"
+     .SolarRadRefractiveIndex "1.0"
+     .SolarRadAbsorptionCoefficient "0.0"
+     .IntrinsicCarrierDensityModel "none"
+     .FrqType "all"
+     .Type "Normal"
+     .MaterialUnit "Frequency", "GHz"
+     .MaterialUnit "Geometry", "mm"
+     .MaterialUnit "Time", "ns"
+     .MaterialUnit "Temperature", "degC"
+     .Epsilon "3.9"
+     .Mu "1"
+     .Sigma "0"
+     .TanD "0.0"
+     .TanDFreq "0.0"
+     .TanDGiven "False"
+     .TanDModel "ConstTanD"
+     .SetConstTanDStrategyEps "AutomaticOrder"
+     .ConstTanDModelOrderEps "3"
+     .DjordjevicSarkarUpperFreqEps "0"
+     .SetElParametricConductivity "False"
+     .ReferenceCoordSystem "Global"
+     .CoordSystemType "Cartesian"
+     .SigmaM "0"
+     .TanDM "0.0"
+     .TanDMFreq "0.0"
+     .TanDMGiven "False"
+     .TanDMModel "ConstTanD"
+     .SetConstTanDStrategyMu "AutomaticOrder"
+     .ConstTanDModelOrderMu "3"
+     .DjordjevicSarkarUpperFreqMu "0"
+     .SetMagParametricConductivity "False"
+     .DispModelEps  "None"
+     .DispModelMu "None"
+     .DispersiveFittingSchemeEps "Nth Order"
+     .MaximalOrderNthModelFitEps "10"
+     .ErrorLimitNthModelFitEps "0.1"
+     .UseOnlyDataInSimFreqRangeNthModelEps "False"
+     .DispersiveFittingSchemeMu "Nth Order"
+     .MaximalOrderNthModelFitMu "10"
+     .ErrorLimitNthModelFitMu "0.1"
+     .UseOnlyDataInSimFreqRangeNthModelMu "False"
+     .UseGeneralDispersionEps "False"
+     .UseGeneralDispersionMu "False"
+     .NLAnisotropy "False"
+     .NLAStackingFactor "1"
+     .NLADirectionX "1"
+     .NLADirectionY "0"
+     .NLADirectionZ "0"
+     .Colour "0", "1", "1"
+     .Wireframe "False"
+     .Reflection "False"
+     .Allowoutline "True"
+     .Transparentoutline "False"
+     .Transparency "0"
+     .Create
+End With
+
+' ===== define material: LN
+With Material
+     .Reset
+     .Name "LN"
+     .Folder ""
+     .Rho "0"
+     .ThermalType "Normal"
+     .ThermalConductivity "0"
+     .SpecificHeat "0", "J/K/kg"
+     .DynamicViscosity "0"
+     .UseEmissivity "True"
+     .Emissivity "0"
+     .MetabolicRate "0.0"
+     .VoxelConvection "0.0"
+     .BloodFlow "0"
+     .MechanicsType "Unused"
+     .SolarRadiationAbsorptionType "Opaque"
+     .Absorptance "0.0"
+     .UseSemiTransparencyCalculator "False"
+     .SolarRadTransmittance "0.0"
+     .SolarRadReflectance "0.0"
+     .SolarRadSpecimenThickness "0.0"
+     .SolarRadRefractiveIndex "1.0"
+     .SolarRadAbsorptionCoefficient "0.0"
+     .IntrinsicCarrierDensityModel "none"
+     .FrqType "all"
+     .Type "Anisotropic"
+     .MaterialUnit "Frequency", "GHz"
+     .MaterialUnit "Geometry", "mm"
+     .MaterialUnit "Time", "ns"
+     .MaterialUnit "Temperature", "degC"
+     .EpsilonX "43"
+     .EpsilonY "28"
+     .EpsilonZ "43"
+     .MuX "1"
+     .MuY "1"
+     .MuZ "1"
+     .SigmaX "0"
+     .SigmaY "0"
+     .SigmaZ "0"
+     .TanDX "0.0"
+     .TanDY "0.0"
+     .TanDZ "0.0"
+     .TanDFreq "0.0"
+     .TanDGiven "False"
+     .TanDModel "ConstTanD"
+     .SetConstTanDStrategyEps "AutomaticOrder"
+     .ConstTanDModelOrderEpsX "3"
+     .ConstTanDModelOrderEpsY "3"
+     .ConstTanDModelOrderEpsZ "3"
+     .DjordjevicSarkarUpperFreqEps "0"
+     .SetElParametricConductivity "False"
+     .ReferenceCoordSystem "Global"
+     .CoordSystemType "Cartesian"
+     .SigmaMX "0"
+     .SigmaMY "0"
+     .SigmaMZ "0"
+     .TanDMX "0.0"
+     .TanDMY "0.0"
+     .TanDMZ "0.0"
+     .TanDMFreq "0.0"
+     .TanDMGiven "False"
+     .TanDMModel "ConstTanD"
+     .SetConstTanDStrategyMu "AutomaticOrder"
+     .ConstTanDModelOrderMuX "3"
+     .ConstTanDModelOrderMuY "3"
+     .ConstTanDModelOrderMuZ "3"
+     .DjordjevicSarkarUpperFreqMu "0"
+     .SetMagParametricConductivity "False"
+     .DispModelEps "None"
+     .DispModelMu "None"
+     .DispersiveFittingSchemeEps "Nth Order"
+     .MaximalOrderNthModelFitEps "10"
+     .ErrorLimitNthModelFitEps "0.1"
+     .UseOnlyDataInSimFreqRangeNthModelEps "False"
+     .DispersiveFittingSchemeMu "Nth Order"
+     .MaximalOrderNthModelFitMu "10"
+     .ErrorLimitNthModelFitMu "0.1"
+     .UseOnlyDataInSimFreqRangeNthModelMu "False"
+     .UseGeneralDispersionEps "False"
+     .UseGeneralDispersionMu "False"
+     .NLAnisotropy "False"
+     .NLAStackingFactor "1"
+     .NLADirectionX "1"
+     .NLADirectionY "0"
+     .NLADirectionZ "0"
+     .Colour "0", "0", "1"
+     .Wireframe "False"
+     .Reflection "False"
+     .Allowoutline "True"
+     .Transparentoutline "False"
+     .Transparency "0"
+     .Create
+End With
+
+' ===== define material: Gold
+With Material
+     .Reset
+     .Name "Gold"
+     .Folder ""
+     .FrqType "static"
+     .Type "Normal"
+     .SetMaterialUnit "Hz", "mm"
+     .Epsilon "1"
+     .Mu "1.0"
+     .Kappa "4.561e+007"
+     .TanD "0.0"
+     .TanDFreq "0.0"
+     .TanDGiven "False"
+     .TanDModel "ConstTanD"
+     .KappaM "0"
+     .TanDM "0.0"
+     .TanDMFreq "0.0"
+     .TanDMGiven "False"
+     .TanDMModel "ConstTanD"
+     .DispModelEps "None"
+     .DispModelMu "None"
+     .DispersiveFittingSchemeEps "General 1st"
+     .DispersiveFittingSchemeMu "General 1st"
+     .UseGeneralDispersionEps "False"
+     .UseGeneralDispersionMu "False"
+     .FrqType "all"
+     .Type "Lossy metal"
+     .MaterialUnit "Frequency", "GHz"
+     .MaterialUnit "Geometry", "mm"
+     .MaterialUnit "Time", "s"
+     .MaterialUnit "Temperature", "Kelvin"
+     .Mu "1.0"
+     .Sigma "4.561e+007"
+     .Rho "19320.0"
+     .ThermalType "Normal"
+     .ThermalConductivity "314.0"
+     .SpecificHeat "130", "J/K/kg"
+     .MetabolicRate "0"
+     .BloodFlow "0"
+     .VoxelConvection "0"
+     .MechanicsType "Isotropic"
+     .YoungsModulus "78"
+     .PoissonsRatio "0.42"
+     .ThermalExpansionRate "14"
+     .ReferenceCoordSystem "Global"
+     .CoordSystemType "Cartesian"
+     .NLAnisotropy "False"
+     .NLAStackingFactor "1"
+     .NLADirectionX "1"
+     .NLADirectionY "0"
+     .NLADirectionZ "0"
+     .Colour "1", "1", "0"
+     .Wireframe "False"
+     .Reflection "False"
+     .Allowoutline "True"
+     .Transparentoutline "False"
+     .Transparency "0"
+     .Create
+End With
+
+' ===== define brick: component1:SI
+With Brick
+     .Reset
+     .Name "SI"
+     .Component "component1"
+     .Material "Silicon (lossy)"
+     .Xrange "-SI_H-BOX_H-SLAB_H", "-BOX_H-SLAB_H"
+     .Yrange "-DEV_W/2", "DEV_W/2"
+     .Zrange "-L_OFF", "DEV_L+L_OFF"
+     .Create
+End With
+
+' ===== define brick: component1:SIO2 BOX
+With Brick
+     .Reset
+     .Name "SIO2 BOX"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "-BOX_H-SLAB_H", "-SLAB_H"
+     .Yrange "-DEV_W/2", "DEV_W/2"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== define brick: component1:SLAB
+With Brick
+     .Reset
+     .Name "SLAB"
+     .Component "component1"
+     .Material "LN"
+     .Xrange "-SLAB_H", "0"
+     .Yrange "-DEV_W/2", "DEV_W/2"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== define brick: component1:SIO2 CLAD
+With Brick
+     .Reset
+     .Name "SIO2 CLAD"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "0", "CLAD_H"
+     .Yrange "-DEV_W/2", "DEV_W/2"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== define brick: component1:OX OPEN
+With Brick
+     .Reset
+     .Name "OX OPEN"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "CLAD_H"
+     .Yrange "-GE-WG-M_OX", "GE+WG+M_OX"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:SIO2 CLAD, component1:OX OPEN
+Solid.Subtract "component1:SIO2 CLAD", "component1:OX OPEN"
+
+' ===== define extrude: component1:RIB
+With Extrude
+     .Reset
+     .Name "RIB"
+     .Component "component1"
+     .Material "LN"
+     .Mode "Pointlist"
+     .Height "DEV_L"
+     .Twist "0.0"
+     .Taper "0.0"
+     .Origin "0.0", "0.0", "0.0"
+     .Uvector "1.0", "0.0", "0.0"
+     .Vvector "0.0", "1.0", "0.0"
+     .Point "0", "YC-W_WG/2-RIB_DY"
+     .LineTo "0", "YC+W_WG/2+RIB_DY"
+     .LineTo "H_ETCH", "YC+W_WG/2"
+     .LineTo "H_ETCH", "YC-W_WG/2"
+     .LineTo "0", "YC-W_WG/2-RIB_DY"
+     .Create
+End With
+
+' ===== transform: mirror component1:RIB
+With Transform
+     .Reset
+     .Name "component1:RIB"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:SIO2 CAP
+With Brick
+     .Reset
+     .Name "SIO2 CAP"
+     .Component "component1"
+     .Material "SIO2"
+     .Xrange "0", "CAP_H"
+     .Yrange "YC-CAP_W/2", "YC+CAP_W/2"
+     .Zrange "0", "DEV_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:SIO2 CAP
+With Transform
+     .Reset
+     .Name "component1:SIO2 CAP"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CAP, component1:RIB
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CAP", "component1:RIB"
+     .Version 1
+End With
+
+' ===== boolean insert shapes: component1:SIO2 CAP_1, component1:RIB_1
+With Solid
+     .Version 10
+     .Insert "component1:SIO2 CAP_1", "component1:RIB_1"
+     .Version 1
+End With
+
+' ===== define brick: component1:EL WS
+With Brick
+     .Reset
+     .Name "EL WS"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "MTX"
+     .Yrange "-WS/2", "WS/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== define brick: component1:EL WG
+With Brick
+     .Reset
+     .Name "EL WG"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "0", "MTX"
+     .Yrange "GE", "GE+WG"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:EL WG
+With Transform
+     .Reset
+     .Name "component1:EL WG"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:TEE
+With Brick
+     .Reset
+     .Name "TEE"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "MTX"
+     .Yrange "GE+T_RIM", "GE+T_RIM+T_D1"
+     .Zrange "Z_END", "Z_END+T_L1"
+     .Create
+End With
+
+' ===== define brick: component1:TEE B
+With Brick
+     .Reset
+     .Name "TEE B"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "MTX"
+     .Yrange "GE+T_RIM+T_D1", "GE+T_RIM+T_D1+T_D2"
+     .Zrange "Z_END+(T_L1-T_L2)/2", "Z_END+(T_L1+T_L2)/2"
+     .Create
+End With
+
+' ===== define brick: component1:TEE C
+With Brick
+     .Reset
+     .Name "TEE C"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "0", "MTX"
+     .Yrange "GE", "GE+T_RIM"
+     .Zrange "Z_END+(T_L1-T_OPEN)/2", "Z_END+(T_L1+T_OPEN)/2"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:TEE, component1:TEE B
+Solid.Add "component1:TEE", "component1:TEE B"
+
+' ===== boolean add shapes: component1:TEE, component1:TEE C
+Solid.Add "component1:TEE", "component1:TEE C"
+
+' ===== transform: translate component1:TEE
+With Transform
+     .Reset
+     .Name "component1:TEE"
+     .Vector "0", "0", "PITCH"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "True"
+     .Repetitions "N_REP"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== transform: mirror component1:TEE
+With Transform
+     .Reset
+     .Name "component1:TEE"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== boolean subtract shapes: component1:EL WG, component1:TEE
+Solid.Subtract "component1:EL WG", "component1:TEE"
+
+' ===== boolean subtract shapes: component1:EL WG_1, component1:TEE_1
+Solid.Subtract "component1:EL WG_1", "component1:TEE_1"
+
+' ===== define brick: component1:PEC BRIDGE LAT
+With Brick
+     .Reset
+     .Name "PEC BRIDGE LAT"
+     .Component "component1"
+     .Material "PEC"
+     .Xrange "MTX", "MTX+BR_H"
+     .Yrange "GE", "GE+WG"
+     .Zrange "0", "0"
+     .Create
+End With
+
+' ===== transform: mirror component1:PEC BRIDGE LAT
+With Transform
+     .Reset
+     .Name "component1:PEC BRIDGE LAT"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== define brick: component1:PEC BRIDGE CENTRAL
+With Brick
+     .Reset
+     .Name "PEC BRIDGE CENTRAL"
+     .Component "component1"
+     .Material "PEC"
+     .Xrange "MTX+PORT_H", "MTX+BR_H"
+     .Yrange "-GE", "GE"
+     .Zrange "0", "0"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:PEC BRIDGE CENTRAL, component1:PEC BRIDGE LAT
+Solid.Add "component1:PEC BRIDGE CENTRAL", "component1:PEC BRIDGE LAT"
+
+' ===== boolean add shapes: component1:PEC BRIDGE CENTRAL, component1:PEC BRIDGE LAT_1
+Solid.Add "component1:PEC BRIDGE CENTRAL", "component1:PEC BRIDGE LAT_1"
+
+' ===== transform: translate component1:PEC BRIDGE CENTRAL
+With Transform
+     .Reset
+     .Name "component1:PEC BRIDGE CENTRAL"
+     .Vector "0", "0", "EL_L"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material "" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== define frequency range
+Solver.FrequencyRange "0", "130"
+
+' ===== define brick: component1:PORT RECT
+With Brick
+     .Reset
+     .Name "PORT RECT"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "MTX", "MTX+PORT_H"
+     .Yrange "-WS/2", "WS/2"
+     .Zrange "0", "0"
+     .Create
+End With
+
+' ===== transform: translate component1:PORT RECT
+With Transform
+     .Reset
+     .Name "component1:PORT RECT"
+     .Vector "0", "0", "EL_L"
+     .UsePickedPoints "False"
+     .InvertPickedPoints "False"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material "" 
+     .AutoDestination "True"
+     .Transform "Shape", "Translate"
+End With
+
+' ===== define boundaries
+With Boundary
+     .Xmin "electric"
+     .Xmax "open"
+     .Ymin "open"
+     .Ymax "open"
+     .Zmin "open"
+     .Zmax "open"
+     .Xsymmetry "none"
+     .Ysymmetry "none"
+     .Zsymmetry "none"
+     .ApplyInAllDirections "False"
+End With
+
+' ===== clear picks
+Pick.ClearAllPicks
+
+' ===== set mesh properties (Hexahedral FIT)
+With Mesh
+     .MeshType "PBA"
+     .SetCreator "High Frequency"
+End With
+With MeshSettings
+     .SetMeshType "Hex"
+     .Set "Version", 1%
+     'MAX CELL - WAVELENGTH REFINEMENT
+     .Set "StepsPerWaveNear", "20"
+     .Set "StepsPerWaveFar", "20"
+     .Set "WavelengthRefinementSameAsNear", "1"
+     'MAX CELL - GEOMETRY REFINEMENT
+     .Set "StepsPerBoxNear", "20"
+     .Set "StepsPerBoxFar", "20"
+     .Set "MaxStepNear", "0"
+     .Set "MaxStepFar", "0"
+     .Set "ModelBoxDescrNear", "maxedge"
+     .Set "ModelBoxDescrFar", "maxedge"
+     .Set "UseMaxStepAbsolute", "0"
+     .Set "GeometryRefinementSameAsNear", "1"
+     'MIN CELL
+     .Set "UseRatioLimitGeometry", "1"
+     .Set "RatioLimitGeometry", "60"
+     .Set "MinStepGeometryX", "0"
+     .Set "MinStepGeometryY", "0"
+     .Set "MinStepGeometryZ", "0"
+     .Set "UseSameMinStepGeometryXYZ", "1"
+End With
+With MeshSettings
+     .Set "PlaneMergeVersion", "2"
+End With
+With MeshSettings
+     .SetMeshType "Hex"
+     .Set "FaceRefinementType", "NONE"
+     .Set "FaceRefinementRatio", "2"
+     .Set "FaceRefinementStep", "0"
+     .Set "FaceRefinementNSteps", "2"
+     .Set "EllipseRefinementType", "NONE"
+     .Set "EllipseRefinementRatio", "2"
+     .Set "EllipseRefinementStep", "0"
+     .Set "EllipseRefinementNSteps", "2"
+     .Set "FaceRefinementBufferLines", "3"
+     .Set "EdgeRefinementType", "RATIO"
+     .Set "EdgeRefinementRatio", "2"
+     .Set "EdgeRefinementStep", "0"
+     .Set "EdgeRefinementBufferLines", "3"
+     .Set "RefineEdgeMaterialGlobal", "0"
+     .Set "RefineAxialEdgeGlobal", "0"
+     .Set "BufferLinesNear", "3"
+     .Set "UseDielectrics", "1"
+     .Set "EquilibrateOn", "1"
+     .Set "Equilibrate", "1.5"
+     .Set "IgnoreThinPanelMaterial", "0"
+End With
+With MeshSettings
+     .SetMeshType "Hex"
+     .Set "SnapToAxialEdges", "0"
+     .Set "SnapToPlanes", "1"
+     .Set "SnapToSpheres", "1"
+     .Set "SnapToEllipses", "0"
+     .Set "SnapToCylinders", "1"
+     .Set "SnapToCylinderCenters", "1"
+     .Set "SnapToEllipseCenters", "1"
+     .Set "SnapToTori", "1"
+     .Set "SnapXYZ" , "1", "1", "1"
+End With
+With Mesh
+     .ConnectivityCheck "True"
+     .UsePecEdgeModel "True"
+     .PointAccEnhancement "0"
+     .TSTVersion "0"
+     .PBAVersion "2025053025"
+     .SetCADProcessingMethod "MultiThread22", "-1"
+     .SetGPUForMatrixCalculationDisabled "False"
+End With
+
+' ===== define background
+With Background
+     .ResetBackground
+     .XminSpace "0.0"
+     .XmaxSpace "0.05"
+     .YminSpace "0.0"
+     .YmaxSpace "0.0"
+     .ZminSpace "0.0"
+     .ZmaxSpace "0.0"
+     .ApplyInAllDirections "False"
+End With
+
+' ===== define brick: component1:MESH GAP
+With Brick
+     .Reset
+     .Name "MESH GAP"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "-SLAB_H", "MTX"
+     .Yrange "YC-GAP/2", "YC+GAP/2"
+     .Zrange "0", "EL_L"
+     .Create
+End With
+
+' ===== transform: mirror component1:MESH GAP
+With Transform
+     .Reset
+     .Name "component1:MESH GAP"
+     .Origin "Free"
+     .Center "0", "0", "0"
+     .PlaneNormal "0", "1", "0"
+     .MultipleObjects "True"
+     .GroupObjects "False"
+     .Repetitions "1"
+     .MultipleSelection "False"
+     .Destination ""
+     .Material ""
+     .AutoDestination "True"
+     .Transform "Shape", "Mirror"
+End With
+
+' ===== create group: meshgroup1
+Group.Add "meshgroup1", "mesh"
+
+' ===== set local mesh properties for: meshgroup1
+With MeshSettings
+     With .ItemMeshSettings ("group$meshgroup1")
+          .SetMeshType "Hex"
+          .Set "ConsiderGlobalEdgeRefinement", 1
+          .Set "ConsiderGlobalFaceRefinement", 1
+          .Set "ConsiderGlobalMaterialRefinement", 1
+          .Set "ConsiderGlobalRefinement", 1
+          .Set "ConsiderGlobalSnapping", 1
+          .Set "EdgeRefinementApplyBufferInDir", 1, 1, 1
+          .Set "EdgeRefinementBufferLines", 3
+          .Set "EdgeRefinementRatio", "2"
+          .Set "EdgeRefinementRefineInDir", 1, 1, 1
+          .Set "EdgeRefinementStep", "0"
+          .Set "EdgeRefinementType", "NONE"
+          .Set "EllipseRefinementNSteps", 2
+          .Set "EllipseRefinementRatio", 2
+          .Set "EllipseRefinementStep", 0
+          .Set "EllipseRefinementType", "NONE"
+          .Set "FaceRefinementBufferLines", 3
+          .Set "FaceRefinementNSteps", 2
+          .Set "FaceRefinementRatio", 2
+          .Set "FaceRefinementStep", 0
+          .Set "FaceRefinementType", "NONE"
+          .Set "SnappingIntervals", 0, 0, 0
+          .Set "SnappingPriority", 0
+          .Set "SnapToAxialEdges", 0
+          .Set "SnapToCylinderCenters", 1
+          .Set "SnapToCylinders", 1
+          .Set "SnapToEllipseCenters", 1
+          .Set "SnapToEllipses", 0
+          .Set "SnapToObjectBoundaries", 0
+          .Set "SnapToPlanes", 1
+          .Set "SnapToSpheres", 1
+          .Set "SnapToTori", 1
+          .Set "SnapToVertices", 0
+          .Set "SnapXYZ", "1", "1", "1"
+          .Set "UseMaterialRefinement", 1
+          .Set "UseSnappingPriority", 0
+          .Set "VolumeRefinementExtentNumSteps", 3, 3, 3
+          .Set "VolumeRefinementExtentStep", 0, 0, 0
+          .Set "VolumeRefinementExtentType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementExtentValueUseSameXYZ", 1
+          .Set "VolumeRefinementNumSteps", "17", "8", "1"
+          .Set "VolumeRefinementRatio", "2", "2", "2"
+          .Set "VolumeRefinementScopeType", "ALL"
+          .Set "VolumeRefinementStep", "0", "0", "0"
+          .Set "VolumeRefinementType", "STEPS_PER_DIM"
+          .Set "VolumeRefinementValueUseSameXYZ", 0
+     End With
+End With
+
+' ===== add items to group: "meshgroup1"
+Group.AddItem "solid$component1:MESH GAP", "meshgroup1"
+Group.AddItem "solid$component1:MESH GAP_1", "meshgroup1"
+
+' ===== add items to group: "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH GAP", "Excluded from Simulation"
+Group.AddItem "solid$component1:MESH GAP_1", "Excluded from Simulation"
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT", "3", "3"
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT", "1", "1"
+
+' ===== define discrete face port: 1
+With DiscreteFacePort
+     .Reset
+     .PortNumber "1"
+     .Type "SParameter"
+     .Label ""
+     .Folder ""
+     .Impedance "50.0"
+     .VoltageAmplitude "1.0"
+     .CurrentAmplitude "1.0"
+     .Monitor "True"
+     .CenterEdge "True"
+     .SetP1 "True", "0.002", "0", "0"
+     .SetP2 "True", "0.007", "0", "0"
+     .LocalCoordinates "False"
+     .InvertDirection "False"
+     .UseProjection "False"
+     .ReverseProjection "False"
+     .FaceType "Linear"
+     .Create
+End With
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT_1", "3", "3"
+
+' ===== pick edge
+Pick.PickEdgeFromId "component1:PORT RECT_1", "1", "1"
+
+' ===== define discrete face port: 2
+With DiscreteFacePort
+     .Reset
+     .PortNumber "2"
+     .Type "SParameter"
+     .Label ""
+     .Folder ""
+     .Impedance "50.0"
+     .VoltageAmplitude "1.0"
+     .CurrentAmplitude "1.0"
+     .Monitor "True"
+     .CenterEdge "True"
+     .SetP1 "True", "0.002", "0", "2.42"
+     .SetP2 "True", "0.007", "0", "2.42"
+     .LocalCoordinates "False"
+     .InvertDirection "False"
+     .UseProjection "False"
+     .ReverseProjection "False"
+     .FaceType "Linear"
+     .Create
+End With
+
+' ===== define time domain solver parameters
+Mesh.SetCreator "High Frequency"
+
+With Solver
+     .Method "Hexahedral"
+     .CalculationType "TD-S"
+     .StimulationPort "All"
+     .StimulationMode "All"
+     .SteadyStateLimit "-30"
+     .MeshAdaption "False"
+     .AutoNormImpedance "False"
+     .NormingImpedance "50"
+     .CalculateModesOnly "False"
+     .SParaSymmetry "False"
+     .StoreTDResultsInCache  "False"
+     .RunDiscretizerOnly "False"
+     .FullDeembedding "False"
+     .SuperimposePLWExcitation "False"
+     .UseSensitivityAnalysis "False"
+End With
+
+' ===== define time domain solver acceleration
+With Solver
+     .UseParallelization "True"
+     .MaximumNumberOfThreads "1024"
+     .MaximumNumberOfCPUDevices "2"
+     .RemoteCalculation "False"
+     .UseDistributedComputing "False"
+     .MaxNumberOfDistributedComputingPorts "64"
+     .DistributeMatrixCalculation "True"
+     .MPIParallelization "False"
+     .AutomaticMPI "False"
+     .ConsiderOnly0D1DResultsForMPI "False"
+     .HardwareAcceleration "True"
+     .MaximumNumberOfGPUs "1"
+End With
+UseDistributedComputingForParameters "False"
+MaxNumberOfDistributedComputingParameters "2"
+UseDistributedComputingMemorySetting "False"
+MinDistributedComputingMemoryLimit "0"
+UseDistributedComputingSharedDirectory "False"
+OnlyConsider0D1DResultsForDC "False"
+
+' ===== change solver type
+ChangeSolverType "HF Time Domain"
+

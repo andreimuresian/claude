@@ -226,5 +226,42 @@ if DESIGN == "mzm4f":
         " else {const w=toW(val.CLAD_H+val.MTX,-val.BEND_R,val.EL_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+320,c.z-200)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
+if DESIGN == "mzm5":
+    sub("const t=mode==='top'?val.MTX/2:val.Z_WIN+val.L_WIN/2;", "const t=mode==='top'?val.MTX/2:val.Z_END+val.T_L1/2;")
+    sub("const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.W_RIM+0.003]", "const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.T_RIM+0.003]")
+    cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
+<ul>
+<li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 4.7 µm → LN slab 275 nm (top at x = 0) → LN rib 275 nm, 1.0 µm top, 60° walls, centred in each gap.</li>
+<li><b>Electrodes:</b> gold 2 µm directly on the LN slab. Signal 34.7 µm, gaps 4.45 µm, grounds 49.55 µm.</li>
+<li><b>Oxide (OXV + OXR):</b> the 3.6 µm cladding is removed over the whole line and a 2.225 µm margin outside each ground; only a 2.0 × 1.4 µm SiO₂ cap stays, centred in each gap over the rib. No slab or box etch anywhere.</li>
+<li><b>Tees:</b> in each ground, a 3 µm rim along the gap, opened over 20 µm; behind it an 86 × 4 µm step, then a 66 × 9 µm step; bare LN slab inside. Pitch 180 µm, first and last slot edge 87 µm from the line ends; 13 tees → 2.42 mm (the measured 8 mm line has 44).</li>
+<li><b>Ports:</b> lumped (discrete face port, signal top → PEC bridge 5 µm above) at z = 0 and EL_L.</li>
+<li><b>Solver:</b> TD, GPU on, PEC at x min, open elsewhere, 50 µm air above.</li>
+""")
+    sub("<title>MZM straight GSG line (4 mm) — geometry check</title>",
+        "<title>Flat GSG test line with stepped tees — geometry check</title>")
+    cut("<header>", "</header>", """<header>
+<h1>Flat GSG test line, 2.42 mm — 13 stepped tee apertures per ground (180 µm pitch)</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm5</b>: gold directly on the LN slab, oxide opened over the line + 2.225 µm margins (OXV + OXR), SiO₂ caps over the ribs in the gaps. Silicon and SiO₂ are hidden by default.</p>
+""")
+    cut("function checks(){", "function table(){", r"""function checks(){
+ const out=[], v=val;
+ if(M.errs.length) for(const e of M.errs) out.push(['w','Replay error — '+e]);
+ else out.push(['g',`History replayed with no errors: ${M.S.size} solids; ${Math.round(v.N_TEE)} tees per ground, line ${f2(v.EL_L)} µm.`]);
+ const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'); const bb=real.map(sbb); const ov=[];
+ for(let i=0;i<real.length;i++)for(let j=i+1;j<real.length;j++){
+  if(real[i].holes.has(real[j].name)||real[j].holes.has(real[i].name))continue;
+  if([0,1,2].some(k=>Math.min(bb[i][2*k+1],bb[j][2*k+1])-Math.max(bb[i][2*k],bb[j][2*k])<=0))continue;
+  let w=0;for(const a of pieces(real[i]))for(const b of pieces(real[j])){const d=[0,1,2].map(k=>Math.min(a[2*k+1],b[2*k+1])-Math.max(a[2*k],b[2*k]));if(d.every(x=>x>0))w+=d[0]*d[1]*d[2]}
+  if(w>1e-15)ov.push(short(real[i].name)+' ∩ '+short(real[j].name));
+ }
+ out.push(ov.length?['w','Overlapping solids: '+ov.join('; ')]:['g','No overlaps between solids (touching faces are fine).']);
+ out.push(['g',`Signal ${f2(v.WS)}, gaps ${f2(v.GAP)}, grounds ${f2(v.WG)} µm; gold ${f2(v.MTX)} µm on the LN slab.`]);
+ out.push(['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm centred in each gap over the ${f2(v.W_WG)} µm rib; cladding ${f2(v.CLAD_H)} µm only beyond |y| = ${f2(v.GE+v.WG+v.M_OX)} µm.`]);
+ out.push(['g',`Tee: rim ${f2(v.T_RIM)} (opening ${f2(v.T_OPEN)}), step ${f2(v.T_L1)} × ${f2(v.T_D1)}, step ${f2(v.T_L2)} × ${f2(v.T_D2)} µm; pitch ${f2(v.PITCH)}, ${f2(v.Z_END)} µm from each end.`]);
+ $('checks').innerHTML=out.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
+}
+
+""")
 open(os.path.join(HERE, f"{DESIGN}.html"), "w", encoding="utf-8").write(src)
 print(f"wrote cst_viewer/{DESIGN}.html")

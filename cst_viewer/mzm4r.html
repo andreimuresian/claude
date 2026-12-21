@@ -1870,7 +1870,7 @@ const P0 = [
 ],
 [
 "W_WG",
-"1.0/1000",
+"1.4/1000",
 "rib top width"
 ],
 [
@@ -1904,6 +1904,26 @@ const P0 = [
 "gold width on the LN at each gap edge (wall included)"
 ],
 [
+"MASK_ON",
+"1",
+"1 = layers etched exactly as the lab masks; 0 = old single trench"
+],
+[
+"S_KEEP",
+"0.5/1000",
+"LN slab etch inside the window bar, inset from the gold border"
+],
+[
+"C_KEEP",
+"1.5/1000",
+"cladding (CAP_H..CLAD_H) removal in the window bar, inset"
+],
+[
+"K_KEEP",
+"2/1000",
+"cap-layer (0..CAP_H) etch in the window bar, inset"
+],
+[
 "RIB_ON",
 "1",
 "0 = no LN rib (coworker model has slab only)"
@@ -1925,8 +1945,8 @@ const P0 = [
 ],
 [
 "CAP_W",
-"2.0/1000",
-"SiO2 cap width (centred on the rib)"
+"2.4/1000",
+"SiO2 cap width (centred on the rib), as on the mask"
 ],
 [
 "CAP_H",
