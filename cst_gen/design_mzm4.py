@@ -90,6 +90,7 @@ PARAMS = {
     "ZE_ON":  ("1",          "1 = also refine the window edges in z (costly: every z-line spans the model)"),
     "ZE_L":   ("8/1000",     "length of the box centred on each window/opening edge"),
     "ZE_N":   ("4",          "cells along ZE_L (4 -> 2 um)"),
+    "RIM_N":  ("0",          "with MESH_FINE: cells across each ground rim W_RIM (0 = no rim box)"),
 }
 
 SIM = {
@@ -404,11 +405,22 @@ def fine_mesh(v):
         ST.local_mesh("meshgroup3", [1, 1, int(v["ZE_N"])]),
         ('add items to group: "meshgroup3"', "\n".join(f'Group.AddItem "solid${C}:{n}", "meshgroup3"' for n in zn)),
     ]
+    rims = _rim_names(v)
+    if rims:
+        H += [brick("MESH RIM", "Vacuum", ("0", "MTX"), ("GE", "GE+W_RIM"), ("0", "EL_L")),
+              mirror_copy_y("MESH RIM"),                                           # -> MESH RIM_1
+              ("create group: meshgroup7", 'Group.Add "meshgroup7", "mesh"'),
+              ST.local_mesh("meshgroup7", [1, int(v["RIM_N"]), 1]),
+              ('add items to group: "meshgroup7"', "\n".join(f'Group.AddItem "solid${C}:{n}", "meshgroup7"' for n in rims))]
     H += [
         ('add items to group: "Excluded from Simulation"',
-         "\n".join(f'Group.AddItem "solid${C}:{n}", "Excluded from Simulation"' for n in en + zn)),
+         "\n".join(f'Group.AddItem "solid${C}:{n}", "Excluded from Simulation"' for n in en + zn + rims)),
     ]
     return H
+
+
+def _rim_names(v):
+    return ["MESH RIM", "MESH RIM_1"] if v.get("RIM_N", 0) >= 1 and v.get("WIN_ON", 1) >= 0.5 else []
 
 
 def expected_solids(params):
@@ -429,7 +441,7 @@ def expected_solids(params):
         s = [x for x in s if x not in ("RIB", "RIB_1")]
     if v.get("MESH_FINE", 0) >= 0.5:
         e, z = _fine_names(v)
-        s += e + z
+        s += e + z + _rim_names(v)
     return [f"{C}:{x}" for x in s]
 
 

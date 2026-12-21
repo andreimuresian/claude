@@ -34,6 +34,8 @@ PROFILES = {
     "accurate": {"n_gap": 12, "n_layer": 3, "cpw": 30, "stop_db": -40, "ratio": 60},
     # coworker's mesh rule: 100 cells/wavelength up to 60 GHz, ratio 100, -35 dB
     "cw":       {"n_gap": 8,  "n_layer": 2, "cpw": 100, "stop_db": -35, "ratio": 100, "fmax": 60.0},
+    # convergence check of cw: twice the cells across the gap and the thin LN layers
+    "cwx":      {"n_gap": 16, "n_layer": 4, "cpw": 100, "stop_db": -35, "ratio": 100, "fmax": 60.0},
 }
 
 
