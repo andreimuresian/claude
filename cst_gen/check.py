@@ -58,6 +58,22 @@ def pieces(s):
     return s["boxes"] + [prism_box(q) for q in s["prisms"]]
 
 
+def _prism_vol(q):
+    p = q["poly"]
+    a = 0.5 * abs(sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))))
+    return a * abs(q["z1"] - q["z0"])
+
+
+def solid_volume(R, name):
+    """Volume (mm^3) of a replayed solid: boxes + prisms, minus prisms inserted into it."""
+    s = R.S[name]
+    v = sum(_vol(b) for b in s["boxes"]) + sum(_prism_vol(q) for q in s["prisms"])
+    for h in s["holes"]:
+        if h in R.S:
+            v -= sum(_prism_vol(q) for q in R.S[h]["prisms"])
+    return v
+
+
 def bbox(boxes):
     r = [float("inf"), float("-inf")] * 3
     for b in boxes:

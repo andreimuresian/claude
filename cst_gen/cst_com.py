@@ -48,6 +48,15 @@ class _Obj:
             self._o.log.append(f"{self._n}.{meth}{a}")
             if self._n == "Solid" and meth == "DoesExist":
                 return a[0] in self._o.replay.S
+            if self._n == "Solid" and meth == "GetNumberOfShapes":
+                return len(self._o.replay.S)
+            if self._n == "Solid" and meth == "GetNameOfShapeFromIndex":
+                return list(self._o.replay.S)[a[0]]
+            if self._n == "Solid" and meth == "GetMaterialNameForShape":
+                return self._o.replay.S[a[0]]["mat"]
+            if self._n == "Solid" and meth == "GetVolume":
+                from check import solid_volume
+                return solid_volume(self._o.replay, a[0])
             if self._n == "Solver" and meth == "Start":
                 return 1
             if self._n == "Solver" and meth == "GetTotalSimulationTime":

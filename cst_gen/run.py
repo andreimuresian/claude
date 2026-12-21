@@ -160,6 +160,52 @@ def solve_and_export(mws, log, res_dir, name, length_mm, sim, solve=True):
         log(f"(line-parameter extraction skipped: {ex})")
 
 
+def audit_solids(mws, R, log, res_dir):
+    """Material and volume of every solid as CST built it, against the offline replay.
+    A boolean that went wrong shows up as a volume or material mismatch, or a stray solid.
+    Only reports; never stops the run."""
+    try:
+        solid = sub(mws, "Solid")
+        n = int(call(solid, "GetNumberOfShapes"))
+        names = [str(call(solid, "GetNameOfShapeFromIndex", i)) for i in range(n)]
+    except Exception as ex:                           # noqa: BLE001
+        log(f"(solid audit skipped: {ex})")
+        return
+    rows, bad = [], []
+    for nm in names:
+        try:
+            mat = str(call(solid, "GetMaterialNameForShape", nm))
+        except Exception:                             # noqa: BLE001
+            mat = "?"
+        try:
+            vol = float(call(solid, "GetVolume", nm))
+        except Exception:                             # noqa: BLE001
+            vol = float("nan")
+        if nm in R.S:
+            want_m, want_v = R.S[nm]["mat"], check.solid_volume(R, nm)
+            dv = (vol - want_v) / want_v * 100 if want_v > 0 else 0.0
+            ok = mat == want_m and (vol != vol or want_v == 0 or abs(dv) < 0.5)
+            rows.append(f"{nm:36s} {mat:16s} {vol*1e9:14.1f} {want_v*1e9:14.1f} {dv:+8.3f}%  {'ok' if ok else '<<< CHECK'}")
+            if not ok:
+                bad.append(f"{nm}: CST {mat} {vol*1e9:.1f} um3, expected {want_m} {want_v*1e9:.1f} um3")
+        else:
+            rows.append(f"{nm:36s} {mat:16s} {vol*1e9:14.1f} {'-':>14s} {'':9s}  <<< NOT EXPECTED")
+            bad.append(f"{nm}: present in CST but not in the design")
+    for nm in R.S:
+        if nm not in names:
+            bad.append(f"{nm}: in the design but not in CST")
+    path = os.path.join(res_dir, "solid_audit.txt")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(f"{'solid':36s} {'material':16s} {'CST um3':>14s} {'expected um3':>14s} {'diff':>9s}\n")
+        f.write("\n".join(rows) + "\n")
+    if bad:
+        log(f"SOLID AUDIT: {len(bad)} mismatch(es) - see {path}")
+        for b in bad:
+            log("   " + b)
+    else:
+        log(f"SOLID AUDIT OK: {len(names)} solids, materials and volumes as designed ({path})")
+
+
 def disable_quickedit():
     """Windows console 'QuickEdit': a click in the window pauses this script at its next
     print until a key is pressed. Switch it off for this window (no effect elsewhere)."""
@@ -329,6 +375,7 @@ def main():
         fail(log, f"solids missing in CST: {missing}", mws, prj_path)
     if missing is not None:
         log(f"All {len(expected)} expected solids exist in CST.")
+    audit_solids(mws, R, log, res_dir)
     call(mws, "Save")
     log("Model saved.")
 
