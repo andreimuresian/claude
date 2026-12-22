@@ -73,3 +73,12 @@ One folder per tapeout (`--tapeout TO2025A`, default `TAPEOUT` in `params.py`):
    failing VBA and saves `<name>_FAILED.cst`.
 4. CST is asked whether every expected solid exists.
 5. An existing project name is refused (CST would block on an overwrite dialog).
+
+## Batch sweeps (`batch.py`)
+
+`python batch.py plan` writes `sweeps/bond_lhs.csv` (bond-wire study, design mzm6b, profile
+cw130): 8 corners, the centre, 20 maximin-LHS points and 5 hold-out points over
+G_PAD 50-300 um, H_LOOP 50-150 um, D_W 10-25 um (log). `python batch.py run` then builds,
+meshes and solves every point unattended, one project per point (BW01, BW02, ...), skipping
+points already solved; `--only corner,centre` runs the 9 screening points first; `--dry-run`
+checks every point offline. Log: `claude\GENERAL\BW_batch_log.txt`.

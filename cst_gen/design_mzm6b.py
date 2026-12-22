@@ -50,9 +50,9 @@ PARAMS.update({
     "WR":      ("D_W/2",      "wire radius"),
     "H_LOOP":  ("75/1000",    "wire top above the pad top"),
     "F_PEAK":  ("0.35",       "apex position along the heel-to-heel span (0.5 = symmetric)"),
-    "FOOT_L":  ("40/1000",    "wedge foot length (z)"),
-    "FOOT_W":  ("25/1000",    "wedge foot width (y)"),
-    "FOOT_T":  ("6/1000",     "wedge foot thickness"),
+    "FOOT_L":  ("2.35*D_W",   "wedge foot length (z): flattened wire, scales with D_W (40 um at 17 um)"),
+    "FOOT_W":  ("1.5*D_W",    "wedge foot width (y), 1.5 x D_W (25.5 um at 17 um)"),
+    "FOOT_T":  ("0.35*D_W",   "wedge foot thickness, 0.35 x D_W (6 um at 17 um)"),
     "YB":      ("PAD_WS/2+PAD_GAP+PAD_WG/2", "ground bonds at the ground pad centres (y)"),
     "ZP1":     ("EL_L+TAP_L+PAD_L/2", "chip 1 output pad centre (z)"),
     "ZP2":     ("DZ-TAP_L-PAD_L/2",   "chip 2 input pad centre (z)"),
@@ -296,7 +296,7 @@ def design_checks(v, R):
         p.append("design: F_PEAK too close to a foot (the loop would fold)")
     for k, a in ((1, v["WZP"] - v["WZ1"]), (2, v["WZ2"] - v["WZP"])):
         rr = v[f"WR{k}"]
-        if v["WX0"] + v["WHC"] - rr < v["WX0"] and a / rr < 0.66:      # lands flatter than ~41 deg
+        if v["BW_TORUS"] >= 0.5 and v["WX0"] + v["WHC"] - rr < v["WX0"] and a / rr < 0.66:   # torus arcs only
             p.append(f"design: wire {k} lands flatter than 41 deg (contact runs off the foot heel)")
 
     if v["WHC"] <= 2 * v["WR"]:
