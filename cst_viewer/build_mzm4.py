@@ -95,7 +95,20 @@ sub(""" const run=(f,where)=>""",
 
 # ---- rings (Cylinder, axis x) as inscribed staircases; Solid.Subtract --------
 sub("""   else if(blk.obj==='Extrude' && meth==='Create') run(()=>{""",
-    """   else if(blk.obj==='Cylinder' && meth==='Create') run(()=>{
+    """   else if(blk.obj==='Torus' && meth==='Create') run(()=>{
+    if(p.Axis[0]!=='y') throw new Error('only axis-y tori are drawn');
+    const o=O(), xc=ev(p.Xcenter[0])+o[0], yc=ev(p.Ycenter[0])+o[1], zc=ev(p.Zcenter[0])+o[2];
+    const ro=ev(p.OuterRadius[0]), ri=ev(p.InnerRadius[0]), R=(ro+ri)/2, r=(ro-ri)/2, name=p.Component[0]+':'+p.Name[0];
+    if(S.has(name)) throw new Error('solid '+name+' already exists');
+    const s=mk(name,p.Material[0]), h=r/4, n=Math.ceil((R+r)/h);
+    for(let i=-n;i<n;i++)for(let k=-n;k<n;k++){const x0=i*h,x1=(i+1)*h,z0=k*h,z1=(k+1)*h;
+     const dmax=Math.max(Math.hypot(x0,z0),Math.hypot(x0,z1),Math.hypot(x1,z0),Math.hypot(x1,z1));
+     const nx=(x0<=0&&0<=x1)?0:Math.min(Math.abs(x0),Math.abs(x1)), nz=(z0<=0&&0<=z1)?0:Math.min(Math.abs(z0),Math.abs(z1)), dmin=Math.hypot(nx,nz);
+     const worst=(dmin<=R&&R<=dmax)?Math.max(R-dmin,dmax-R):Math.max(Math.abs(dmin-R),Math.abs(dmax-R));
+     if(worst<r){const w=Math.sqrt(r*r-worst*worst); s.boxes.push([xc+x0,xc+x1,yc-w,yc+w,zc+z0,zc+z1])}}
+    S.set(name,s); log.push('torus '+name+' (drawn as '+s.boxes.length+' boxes)');
+   },at);
+   else if(blk.obj==='Cylinder' && meth==='Create') run(()=>{
     if(p.Axis[0]!=='x') throw new Error('only axis-x cylinders are drawn');
     const o=O(), X=p.Xrange.map(ev).map(x=>x+o[0]), yc=ev(p.Ycenter[0])+o[1], zc=ev(p.Zcenter[0])+o[2];
     const ro=ev(p.OuterRadius[0]), ri=ev((p.InnerRadius||['0'])[0]), name=p.Component[0]+':'+p.Name[0];
@@ -316,14 +329,14 @@ if DESIGN == "mzm6b":
         "<title>Two chips joined by wedge wire bonds — geometry check</title>")
     cut("<header>", "</header>", """<header>
 <h1>Two 6IS0001-D1 chips (gold on 8.3 µm SiO₂) joined by three gold wedge wire bonds</h1>
-<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm6b</b>. Each chip: line with stepped tees (6 tees, 1.16 mm) + 80 µm GSG pads; facing pad edges 100 µm apart (60 µm air gap between the chips). Bonds G-G, S-S, G-G from pad centre to pad centre: wedge feet 40 × 25 × 6 µm, inverted-U loop 75 µm high, apex at 35 % of the span (wedge-wedge asymmetry). Ports on the outer pads. Curved shapes are drawn as fine staircases (CST builds the true outline).</p>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm6b</b>. Each chip: line with stepped tees (6 tees, 1.16 mm) + 80 µm GSG pads; facing pad edges 100 µm apart (60 µm air gap between the chips). Bonds G-G, S-S, G-G (round Ø 17 µm gold) from pad centre to pad centre: wedge feet 40 × 25 × 6 µm, loop of two circular arcs 75 µm high, apex at 35 % of the span (wedge-wedge asymmetry). Ports on the outer pads. Curved shapes are drawn as fine staircases (CST builds the true outline).</p>
 """)
     cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
 <ul>
 <li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 8.3 µm (top at x = 0) → gold 2 µm; two separate chips on the bottom PEC (metal carrier).</li>
 <li><b>Chips:</b> each = mzm6p with 6 tees (line 1.16 mm), pads 80 µm (signal 80, grounds 200, gaps 50 µm), 50 µm tapers; chip ends 20 µm beyond its pads.</li>
 <li><b>Spacing:</b> facing pad edges 100 µm apart → 60 µm air gap between the chips.</li>
-<li><b>Bonds:</b> gold, Ø 17 µm, drawn as the equal-inductance square (14.8 µm); wedge feet 40 × 25 × 6 µm centred on the pads; loop = two quarter-ellipses, vertical at each heel, top 75 µm above the pads, apex at F_PEAK = 0.35 of the heel-to-heel span (0.5 = symmetric).</li>
+<li><b>Bonds:</b> round gold wire Ø 17 µm; wedge feet 40 × 25 × 6 µm centred on the pads; loop = two circular arcs of round wire (cut tori) meeting at the apex with a horizontal tangent, top 75 µm above the pads, apex at F_PEAK = 0.35 of the span (0.5 = symmetric): near-vertical rise from chip 1, ~60° landing on chip 2.</li>
 <li><b>Ports:</b> lumped at the outer pads (chip 1 input, chip 2 output): signal pad → PEC bridge 5 µm above, joining the ground pads.</li>
 <li><b>Solver:</b> TD up to 130 GHz, GPU on, PEC at x min, open elsewhere, 50 µm air above the wire tops.</li>
 """)
@@ -334,7 +347,7 @@ if DESIGN == "mzm6b":
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
     sub(" out.push(['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm centred in each gap over the ${f2(v.W_WG)} µm rib; cladding ${f2(v.CLAD_H)} µm only beyond |y| = ${f2(v.GE+v.WG+v.M_OX)} µm.`]);",
-        " out.push(['g',`Bonds: wire ${f2(v.A_W)} µm square (≡ Ø ${f2(v.D_W)} µm), top ${f2(v.H_LOOP)} µm above the pads, leg to leg ${f2(v.WZ2-v.WZ1)} µm, apex at ${(v.F_PEAK*100).toFixed(0)} % of the span; chip gap ${f2(v.G_PAD-2*v.CHIP_E)} µm.`]);")
+        " out.push(['g',`Bonds: round wire Ø ${f2(v.D_W)} µm (arcs R ${f2(v.WR1)} and ${f2(v.WR2)} µm), top ${f2(v.H_LOOP)} µm above the pads, leg to leg ${f2(v.WZ2-v.WZ1)} µm, apex at ${(v.F_PEAK*100).toFixed(0)} % of the span; chip gap ${f2(v.G_PAD-2*v.CHIP_E)} µm.`]);")
     sub("gold ${f2(v.MTX)} µm on the LN slab.", "gold ${f2(v.MTX)} µm.")
     sub('id="hEx" min="1" max="100" value="20"> <b id="hExV">20</b>', 'id="hEx" min="1" max="100" value="1"> <b id="hExV">1</b>')
     sub('id="lEx" min="1" max="100" value="30">', 'id="lEx" min="1" max="100" value="100">')

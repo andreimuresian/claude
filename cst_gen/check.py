@@ -64,10 +64,57 @@ def _prism_vol(q):
     return a * abs(q["z1"] - q["z0"])
 
 
+def _torus_boxes(xc, yc, zc, R, r, h=0.002):
+    """Inscribed staircase of a torus with axis y: columns h x h in (x, z), each as wide in y
+    as the tube is at the column's worst point."""
+    import math
+    out = []
+    n = int(math.ceil((R + r) / h))
+    for i in range(-n, n):
+        for k in range(-n, n):
+            x0, x1, z0, z1 = i * h, (i + 1) * h, k * h, (k + 1) * h
+            cx = [x0, x1]; cz = [z0, z1]
+            dmax = max(math.hypot(a, b) for a in cx for b in cz)
+            nx = 0.0 if x0 <= 0 <= x1 else min(abs(x0), abs(x1))
+            nz = 0.0 if z0 <= 0 <= z1 else min(abs(z0), abs(z1))
+            dmin = math.hypot(nx, nz)
+            worst = max(abs(dmin - R), abs(dmax - R))
+            if dmin <= R <= dmax:
+                worst = max(R - dmin, dmax - R)
+            if worst < r:
+                w = math.sqrt(r * r - worst * worst)
+                out.append([xc + x0, xc + x1, yc - w, yc + w, zc + z0, zc + z1])
+    return out
+
+
+def _torus_exact(t):
+    """Exact volume (numerical, polar grid) of a torus with axis y minus its cut boxes."""
+    if "exact" in t:
+        return t["exact"]
+    import numpy as np
+    xc, yc, zc, R, r = t["c"][0], t["c"][1], t["c"][2], t["R"], t["r"]
+    nr, nt = 300, 7200
+    rho = R - r + (np.arange(nr) + 0.5) * (2 * r / nr)
+    th = (np.arange(nt) + 0.5) * (2 * np.pi / nt)
+    P, T = np.meshgrid(rho, th, indexing="ij")
+    X, Z = xc + P * np.cos(T), zc + P * np.sin(T)
+    W = np.sqrt(np.maximum(r * r - (P - R) ** 2, 0.0))
+    keep = np.ones_like(W, dtype=bool)
+    for b in t["cuts"]:
+        inside = (X > b[0]) & (X < b[1]) & (Z > b[4]) & (Z < b[5])
+        full = b[2] <= yc - r and b[3] >= yc + r
+        if not full and np.any(inside & (W > 0) & (b[2] < yc + W) & (b[3] > yc - W)):
+            raise ValueError("checker: only cuts spanning the whole torus tube in y are supported")
+        keep &= ~inside
+    t["exact"] = float(np.sum(2 * W * P * keep) * (2 * r / nr) * (2 * np.pi / nt))
+    return t["exact"]
+
+
 def solid_volume(R, name):
     """Volume (mm^3) of a replayed solid: boxes + prisms, minus prisms inserted into it."""
     s = R.S[name]
     v = sum(_vol(b) for b in s["boxes"]) + sum(_prism_vol(q) for q in s["prisms"]) + s.get("vcorr", 0.0)
+    v += sum(_torus_exact(t) - sum(_vol(b) for b in t["boxes"]) for t in s.get("tori", []))
     for h in s["holes"]:
         if h in R.S:
             v -= sum(_prism_vol(q) for q in R.S[h]["prisms"])
@@ -168,6 +215,8 @@ class Replay:
             self._extrude(p)
         elif obj == "Cylinder" and meth == "Create":
             self._cylinder(p)
+        elif obj == "Torus" and meth == "Create":
+            self._torus(p)
         elif obj == "Port" and meth == "Create":
             self.ports.append({"n": p["PortNumber"][0], "wg": True,
                                "X": [self.e(x) for x in p["Xrange"]], "Y": [self.e(x) for x in p["Yrange"]],
@@ -287,6 +336,26 @@ class Replay:
         s["vcorr"] = area * (nb - na) - sum(_vol(b) for b in boxes)
         self.S[name] = s
 
+    def _torus(self, p):
+        """Torus with axis y (OuterRadius / InnerRadius = outer / inner edge of the ring)."""
+        if p["Axis"][0] != "y":
+            raise ValueError("checker supports tori with axis y only")
+        o = self.o()
+        c = [self.e(p[k][0]) + o[i] for i, k in enumerate(("Xcenter", "Ycenter", "Zcenter"))]
+        ro, ri = self.e(p["OuterRadius"][0]), self.e(p["InnerRadius"][0])
+        if not ro > ri > 0:
+            raise ValueError("torus: need OuterRadius > InnerRadius > 0")
+        name = f'{p["Component"][0]}:{p["Name"][0]}'
+        if name in self.S:
+            raise ValueError(f"solid {name} already exists")
+        if p["Material"][0] not in self.mats:
+            raise ValueError(f'material {p["Material"][0]} not defined')
+        R, r = (ro + ri) / 2, (ro - ri) / 2
+        bx = _torus_boxes(c[0], c[1], c[2], R, r)
+        s = _solid(p["Material"][0], boxes=list(bx))
+        s["tori"] = [{"c": c, "R": R, "r": r, "cuts": [], "boxes": [list(b) for b in bx]}]
+        self.S[name] = s
+
     def _cylinder(self, p):
         """Ring with axis x, drawn as an inscribed staircase of boxes (never larger than
         the true ring, so a reported overlap is real; slices touch, so a ring is one body)."""
@@ -353,6 +422,8 @@ class Replay:
             reps = 1
         else:
             raise ValueError(f"transform {kind} not supported by the checker")
+        if s.get("tori") and (group or not copy):
+            raise ValueError("checker: only plain copies of solids with tori are supported")
         if copy and group:                     # copies united with the original
             b0, p0 = list(s["boxes"]), list(s["prisms"])
             for k in range(1, reps + 1):
@@ -363,6 +434,7 @@ class Replay:
             for k in range(1, reps + 1):
                 c = _solid(s["mat"], [f(b, k) for b in s["boxes"]], [g(q, k) for q in s["prisms"]])
                 c["vcorr"] = s.get("vcorr", 0.0)
+                c["tori"] = [dict(t, moved=True, cuts=list(t["cuts"]), boxes=list(t["boxes"])) for t in s.get("tori", [])]
                 self.S[self.next_name(name)] = c
         else:
             s["boxes"] = [f(b, 1) for b in s["boxes"]]
@@ -376,6 +448,14 @@ class Replay:
                 continue
             boxes = [piece for x in boxes for piece in _sub(x, bb)]
         A["boxes"] = boxes
+        for t in A.get("tori", []):
+            if t.get("moved"):
+                raise ValueError("checker: cutting a moved torus copy is not supported")
+            for bb in B["boxes"]:
+                if _vol(bb) > 0:
+                    t["cuts"].append(bb)
+                    t["boxes"] = [piece for x in t["boxes"] for piece in _sub(x, bb)]
+            t.pop("exact", None)
         A["holes"].add(b)          # prisms of b are cut too (not tracked as geometry)
 
     def _statement(self, cmd, a):
@@ -384,6 +464,7 @@ class Replay:
             A["boxes"] += B["boxes"]
             A["prisms"] += B["prisms"]
             A["vcorr"] = A.get("vcorr", 0.0) + B.get("vcorr", 0.0)
+            A["tori"] = A.get("tori", []) + B.get("tori", [])
             del self.S[a[1]]
         elif cmd == "Solid.ChangeMaterial":
             s = self.get(a[0])

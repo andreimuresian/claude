@@ -8,14 +8,14 @@ signal-signal (y = 0) and ground-ground (y = +-YB, centre of the ground pads).
   chips:  each ends CHIP_E beyond its pads -> air gap G_PAD - 2*CHIP_E between the chips;
           both sit on the bottom PEC (Xmin electric = metal carrier).
 
-Bond wire (per bond): wedge feet FOOT_L x FOOT_W x FOOT_T centred on each facing pad;
-loop = inverted U leaving each foot heel vertically, two quarter-ellipses meeting at the apex
-(wire top H_LOOP above the pad top) placed at F_PEAK of the heel-to-heel span:
+Bond wire (per bond): round gold wire of diameter D_W; wedge feet FOOT_L x FOOT_W x FOOT_T
+centred on each facing pad. Loop = two circular arcs of round wire (tori, axis y, cut in half
+at the apex and at the foot top) meeting at the apex with a horizontal tangent; the wire top
+is H_LOOP above the pad top, the apex at F_PEAK of the landing-to-landing span:
 F_PEAK = 0.5 symmetric; < 0.5 apex nearer the first bond (chip 1), as in a real wedge-wedge
-loop (steep rise after the first bond, long slope down to the second).
-Cross-section: square of side A_W with the same inductance as a round wire of diameter D_W
-(equal geometric mean distance: A_W = 0.871 D_W; drawn square because the hexahedral mesh
-staircases a circle anyway).
+loop: steep rise after the first bond, longer and flatter descent onto the second.
+Each arc passes through the apex and its landing point: radius R = (a^2 + h^2) / (2 h)
+(a = horizontal run, h = centreline apex height above the foot top).
 
 Edit PARAMS below (or use --set NAME=EXPR). Lengths in mm.
 """
@@ -40,8 +40,7 @@ PARAMS.update({
     "DZ":      ("EL_L+2*(TAP_L+PAD_L)+G_PAD", "chip 2 = chip 1 shifted by DZ"),
     "Z_M2":    ("(EL_L+DZ)/2", "centre of the assembly (port 2 = mirror of port 1)"),
     "D_W":     ("17/1000",    "bond wire diameter (gold)"),
-    "A_W":     ("0.871*D_W",  "side of the square wire with the same inductance"),
-    "WR":      ("A_W/2",      "half wire side"),
+    "WR":      ("D_W/2",      "wire radius"),
     "H_LOOP":  ("75/1000",    "wire top above the pad top"),
     "F_PEAK":  ("0.35",       "apex position along the heel-to-heel span (0.5 = symmetric)"),
     "FOOT_L":  ("40/1000",    "wedge foot length (z)"),
@@ -50,17 +49,16 @@ PARAMS.update({
     "YB":      ("PAD_WS/2+PAD_GAP+PAD_WG/2", "ground bonds at the ground pad centres (y)"),
     "ZP1":     ("EL_L+TAP_L+PAD_L/2", "chip 1 output pad centre (z)"),
     "ZP2":     ("DZ-TAP_L-PAD_L/2",   "chip 2 input pad centre (z)"),
-    "WZ1":     ("ZP1+FOOT_L/2-WR",    "wire leg 1 centre (at the foot heel)"),
-    "WZ2":     ("ZP2-FOOT_L/2+WR",    "wire leg 2 centre"),
+    "WZ1":     ("ZP1+FOOT_L/2-1.5*WR", "wire landing 1 (centreline, at the foot heel)"),
+    "WZ2":     ("ZP2-FOOT_L/2+1.5*WR", "wire landing 2"),
     "WZP":     ("WZ1+F_PEAK*(WZ2-WZ1)", "apex (z)"),
     "WX0":     ("MTX+FOOT_T",         "wire bottom = foot top"),
     "WHC":     ("H_LOOP-FOOT_T-WR",   "centreline apex height above the foot top"),
+    "WR1":     ("((WZP-WZ1)*(WZP-WZ1)+WHC*WHC)/(2*WHC)", "arc radius, chip-1 side"),
+    "WR2":     ("((WZ2-WZP)*(WZ2-WZP)+WHC*WHC)/(2*WHC)", "arc radius, chip-2 side"),
     "MESH_BW": ("4",          "cells across the wire in the bond mesh boxes"),
 })
 SIM = dict(_6.SIM)
-
-N_ARC = 16          # points per quarter ellipse
-
 
 def translate_copy(solid, vec=("0", "0", "DZ")):
     return (f"transform: translate {C}:{solid}", f'''With Transform
@@ -98,55 +96,46 @@ def mirror_z2(solid):
 End With''')
 
 
-def wire_profile():
-    """Closed (z, x) outline of the inverted-U wire, as CST expressions."""
-    def arc(a, h, t0, t1, side):
-        pts = []
-        for k in range(N_ARC + 1):
-            t = t0 + (t1 - t0) * k / N_ARC
-            c, s = math.cos(t), math.sin(t)
-            pts.append((f"WZP{side}({a})*{abs(c):.9f}" if abs(c) > 1e-12 else "WZP",
-                        f"WX0+({h})*{s:.9f}"))
-        return pts
-    A1, A2 = "WZP-WZ1", "WZ2-WZP"
-    out = arc(f"{A1}+WR", "WHC+WR", math.pi, math.pi / 2, "-")            # outer, left: foot 1 -> apex
-    out += arc(f"{A2}+WR", "WHC+WR", math.pi / 2, 0, "+")[1:]            # outer, right: apex -> foot 2
-    inn = arc(f"{A2}-WR", "WHC-WR", 0, math.pi / 2, "+")                  # inner, right: foot 2 -> apex
-    inn += arc(f"{A1}-WR", "WHC-WR", math.pi / 2, math.pi, "-")[1:]       # inner, left: apex -> foot 1
-    return out + inn
-
-
-def extrude_zx(name, mat, pts, y0, height):
-    """(z, x) profile extruded along +y from y = y0 by `height` (U = z, V = x, U x V = y)."""
-    body = "\n".join([f'     .Point "{pts[0][0]}", "{pts[0][1]}"'] +
-                     [f'     .LineTo "{u}", "{w}"' for u, w in pts[1:] + [pts[0]]])
-    return (f"define extrude: {C}:{name}", f'''With Extrude
+def torus(name, mat, xc, yc, zc, rmaj, rmin):
+    """Torus with axis y: ring of round wire (radius rmin) of centreline radius rmaj."""
+    return (f"define torus: {C}:{name}", f'''With Torus
      .Reset
      .Name "{name}"
      .Component "{C}"
      .Material "{mat}"
-     .Mode "Pointlist"
-     .Height "{height}"
-     .Twist "0.0"
-     .Taper "0.0"
-     .Origin "0.0", "{y0}", "0.0"
-     .Uvector "0.0", "0.0", "1.0"
-     .Vvector "1.0", "0.0", "0.0"
-{body}
+     .OuterRadius "{rmaj}+{rmin}"
+     .InnerRadius "{rmaj}-{rmin}"
+     .Axis "y"
+     .Xcenter "{xc}"
+     .Ycenter "{yc}"
+     .Zcenter "{zc}"
+     .Segments "0"
      .Create
 End With''')
 
 
 def bond(name, yc):
-    """Wire + its two wedge feet, united into solid `name`."""
+    """Round wire (two torus arcs, cut at the apex and at the foot top) + its two wedge feet,
+    united into solid `name`."""
     ft = ("MTX", "MTX+FOOT_T")
     fy = (f"{yc}-FOOT_W/2", f"{yc}+FOOT_W/2")
-    return [
-        extrude_zx(name, "Gold", wire_profile(), f"{yc}-WR", "A_W"),
-        brick(f"{name} FOOT1", "Gold", ft, fy, ("ZP1-FOOT_L/2", "ZP1+FOOT_L/2")),
-        brick(f"{name} FOOT2", "Gold", ft, fy, ("ZP2-FOOT_L/2", "ZP2+FOOT_L/2")),
-        add(name, f"{name} FOOT1"), add(name, f"{name} FOOT2"),
-    ]
+    cy = (f"{yc}-2*WR", f"{yc}+2*WR")                     # cutters span the whole tube in y
+    H = []
+    for k, rr, keep in ((1, "WR1", "left"), (2, "WR2", "right")):
+        t, xc = (name if k == 1 else f"{name} ARC2"), f"WX0+WHC-{rr}"
+        lo, hi = f"{xc}-{rr}-2*WR", f"{xc}+{rr}+2*WR"
+        zlo, zhi = f"WZP-{rr}-2*WR", f"WZP+{rr}+2*WR"
+        half = ("WZP", zhi) if keep == "left" else (zlo, "WZP")
+        H += [torus(t, "Gold", xc, yc, "WZP", rr, "WR"),
+              brick(f"{t} CUT A", "Vacuum", (lo, hi), cy, half),             # other half
+              subtract(t, f"{t} CUT A"),
+              brick(f"{t} CUT B", "Vacuum", (f"{lo}-WR", "WX0"), cy, (zlo, zhi)),  # below the foot top
+              subtract(t, f"{t} CUT B")]
+    H += [add(name, f"{name} ARC2"),
+          brick(f"{name} FOOT1", "Gold", ft, fy, ("ZP1-FOOT_L/2", "ZP1+FOOT_L/2")),
+          brick(f"{name} FOOT2", "Gold", ft, fy, ("ZP2-FOOT_L/2", "ZP2+FOOT_L/2")),
+          add(name, f"{name} FOOT1"), add(name, f"{name} FOOT2")]
+    return H
 
 
 def build_history(params, sim, profile="normal"):
@@ -196,7 +185,7 @@ def build_history(params, sim, profile="normal"):
     # ---- local mesh: line gaps (both chips), bond wires ---------------------------------------
     gaps = ["MESH GAP", "MESH GAP_1", "MESH GAP B", "MESH GAP B_1"]
     bw = ["MESH BOND S", "MESH BOND G", "MESH BOND G_1"]
-    zb = ("WZ1-WR", "WZ2+WR")
+    zb = ("WZP-WR1-WR", "WZP+WR2+WR")
     xb = ("MTX", "MTX+H_LOOP")
     H += [
         brick("MESH GAP", "Vacuum", ("0", "MTX"), ("YC-GAP/2", "YC+GAP/2"), zr),
@@ -225,10 +214,10 @@ def build_history(params, sim, profile="normal"):
 
 
 def _bond_steps(v):
-    """Bond mesh boxes: cells of A_W/MESH_BW in every direction."""
-    h = v["A_W"] / v["MESH_BW"]
+    """Bond mesh boxes: cells of D_W/MESH_BW in every direction."""
+    h = v["D_W"] / v["MESH_BW"]
     nx = math.ceil(v["H_LOOP"] / h - 1e-9)
-    nz = math.ceil((v["WZ2"] - v["WZ1"] + 2 * v["WR"]) / h - 1e-9)
+    nz = math.ceil((v["WR1"] + v["WR2"] + 2 * v["WR"]) / h - 1e-9)
     return [int(nx), int(v["MESH_BW"]), int(nz)]
 
 
@@ -253,8 +242,13 @@ def design_checks(v, R):
         p.append("design: wedge foot larger than the pad")
     if v["WZP"] - v["WZ1"] <= 2 * v["WR"] or v["WZ2"] - v["WZP"] <= 2 * v["WR"]:
         p.append("design: F_PEAK too close to a foot (the loop would fold)")
+    for k, a in ((1, v["WZP"] - v["WZ1"]), (2, v["WZ2"] - v["WZP"])):
+        rr = v[f"WR{k}"]
+        if v["WX0"] + v["WHC"] - rr < v["WX0"] and a / rr < 0.66:      # lands flatter than ~41 deg
+            p.append(f"design: wire {k} lands flatter than 41 deg (contact runs off the foot heel)")
+
     if v["WHC"] <= 2 * v["WR"]:
         p.append("design: H_LOOP too low for the wire and foot")
-    if v["FOOT_W"] < v["A_W"]:
+    if v["FOOT_W"] < v["D_W"]:
         p.append("design: wedge foot narrower than the wire")
     return p

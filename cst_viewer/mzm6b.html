@@ -57,7 +57,7 @@ details summary{cursor:pointer;min-height:32px}
 <body>
 <header>
 <h1>Two 6IS0001-D1 chips (gold on 8.3 µm SiO₂) joined by three gold wedge wire bonds</h1>
-<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm6b</b>. Each chip: line with stepped tees (6 tees, 1.16 mm) + 80 µm GSG pads; facing pad edges 100 µm apart (60 µm air gap between the chips). Bonds G-G, S-S, G-G from pad centre to pad centre: wedge feet 40 × 25 × 6 µm, inverted-U loop 75 µm high, apex at 35 % of the span (wedge-wedge asymmetry). Ports on the outer pads. Curved shapes are drawn as fine staircases (CST builds the true outline).</p>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm6b</b>. Each chip: line with stepped tees (6 tees, 1.16 mm) + 80 µm GSG pads; facing pad edges 100 µm apart (60 µm air gap between the chips). Bonds G-G, S-S, G-G (round Ø 17 µm gold) from pad centre to pad centre: wedge feet 40 × 25 × 6 µm, loop of two circular arcs 75 µm high, apex at 35 % of the span (wedge-wedge asymmetry). Ports on the outer pads. Curved shapes are drawn as fine staircases (CST builds the true outline).</p>
 </header>
 <main>
 <div class="top">
@@ -111,7 +111,7 @@ details summary{cursor:pointer;min-height:32px}
 <li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 8.3 µm (top at x = 0) → gold 2 µm; two separate chips on the bottom PEC (metal carrier).</li>
 <li><b>Chips:</b> each = mzm6p with 6 tees (line 1.16 mm), pads 80 µm (signal 80, grounds 200, gaps 50 µm), 50 µm tapers; chip ends 20 µm beyond its pads.</li>
 <li><b>Spacing:</b> facing pad edges 100 µm apart → 60 µm air gap between the chips.</li>
-<li><b>Bonds:</b> gold, Ø 17 µm, drawn as the equal-inductance square (14.8 µm); wedge feet 40 × 25 × 6 µm centred on the pads; loop = two quarter-ellipses, vertical at each heel, top 75 µm above the pads, apex at F_PEAK = 0.35 of the heel-to-heel span (0.5 = symmetric).</li>
+<li><b>Bonds:</b> round gold wire Ø 17 µm; wedge feet 40 × 25 × 6 µm centred on the pads; loop = two circular arcs of round wire (cut tori) meeting at the apex with a horizontal tangent, top 75 µm above the pads, apex at F_PEAK = 0.35 of the span (0.5 = symmetric): near-vertical rise from chip 1, ~60° landing on chip 2.</li>
 <li><b>Ports:</b> lumped at the outer pads (chip 1 input, chip 2 output): signal pad → PEC bridge 5 µm above, joining the ground pads.</li>
 <li><b>Solver:</b> TD up to 130 GHz, GPU on, PEC at x min, open elsewhere, 50 µm air above the wire tops.</li>
 </ul></ul>
@@ -636,88 +636,100 @@ With Transform
      .Transform "Shape", "Translate"
 End With
 
-' ===== define extrude: component1:BOND S
-With Extrude
+' ===== define torus: component1:BOND S
+With Torus
      .Reset
      .Name "BOND S"
      .Component "component1"
      .Material "Gold"
-     .Mode "Pointlist"
-     .Height "A_W"
-     .Twist "0.0"
-     .Taper "0.0"
-     .Origin "0.0", "0-WR", "0.0"
-     .Uvector "0.0", "0.0", "1.0"
-     .Vvector "1.0", "0.0", "0.0"
-     .Point "WZP-(WZP-WZ1+WR)*1.000000000", "WX0+(WHC+WR)*0.000000000"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.995184727", "WX0+(WHC+WR)*0.098017140"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.980785280", "WX0+(WHC+WR)*0.195090322"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.956940336", "WX0+(WHC+WR)*0.290284677"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.923879533", "WX0+(WHC+WR)*0.382683432"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.881921264", "WX0+(WHC+WR)*0.471396737"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.831469612", "WX0+(WHC+WR)*0.555570233"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.773010453", "WX0+(WHC+WR)*0.634393284"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.707106781", "WX0+(WHC+WR)*0.707106781"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.634393284", "WX0+(WHC+WR)*0.773010453"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.555570233", "WX0+(WHC+WR)*0.831469612"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.471396737", "WX0+(WHC+WR)*0.881921264"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.382683432", "WX0+(WHC+WR)*0.923879533"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.290284677", "WX0+(WHC+WR)*0.956940336"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.195090322", "WX0+(WHC+WR)*0.980785280"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.098017140", "WX0+(WHC+WR)*0.995184727"
-     .LineTo "WZP", "WX0+(WHC+WR)*1.000000000"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.098017140", "WX0+(WHC+WR)*0.995184727"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.195090322", "WX0+(WHC+WR)*0.980785280"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.290284677", "WX0+(WHC+WR)*0.956940336"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.382683432", "WX0+(WHC+WR)*0.923879533"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.471396737", "WX0+(WHC+WR)*0.881921264"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.555570233", "WX0+(WHC+WR)*0.831469612"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.634393284", "WX0+(WHC+WR)*0.773010453"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.707106781", "WX0+(WHC+WR)*0.707106781"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.773010453", "WX0+(WHC+WR)*0.634393284"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.831469612", "WX0+(WHC+WR)*0.555570233"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.881921264", "WX0+(WHC+WR)*0.471396737"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.923879533", "WX0+(WHC+WR)*0.382683432"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.956940336", "WX0+(WHC+WR)*0.290284677"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.980785280", "WX0+(WHC+WR)*0.195090322"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.995184727", "WX0+(WHC+WR)*0.098017140"
-     .LineTo "WZP+(WZ2-WZP+WR)*1.000000000", "WX0+(WHC+WR)*0.000000000"
-     .LineTo "WZP+(WZ2-WZP-WR)*1.000000000", "WX0+(WHC-WR)*0.000000000"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.995184727", "WX0+(WHC-WR)*0.098017140"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.980785280", "WX0+(WHC-WR)*0.195090322"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.956940336", "WX0+(WHC-WR)*0.290284677"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.923879533", "WX0+(WHC-WR)*0.382683432"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.881921264", "WX0+(WHC-WR)*0.471396737"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.831469612", "WX0+(WHC-WR)*0.555570233"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.773010453", "WX0+(WHC-WR)*0.634393284"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.707106781", "WX0+(WHC-WR)*0.707106781"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.634393284", "WX0+(WHC-WR)*0.773010453"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.555570233", "WX0+(WHC-WR)*0.831469612"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.471396737", "WX0+(WHC-WR)*0.881921264"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.382683432", "WX0+(WHC-WR)*0.923879533"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.290284677", "WX0+(WHC-WR)*0.956940336"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.195090322", "WX0+(WHC-WR)*0.980785280"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.098017140", "WX0+(WHC-WR)*0.995184727"
-     .LineTo "WZP", "WX0+(WHC-WR)*1.000000000"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.098017140", "WX0+(WHC-WR)*0.995184727"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.195090322", "WX0+(WHC-WR)*0.980785280"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.290284677", "WX0+(WHC-WR)*0.956940336"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.382683432", "WX0+(WHC-WR)*0.923879533"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.471396737", "WX0+(WHC-WR)*0.881921264"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.555570233", "WX0+(WHC-WR)*0.831469612"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.634393284", "WX0+(WHC-WR)*0.773010453"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.707106781", "WX0+(WHC-WR)*0.707106781"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.773010453", "WX0+(WHC-WR)*0.634393284"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.831469612", "WX0+(WHC-WR)*0.555570233"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.881921264", "WX0+(WHC-WR)*0.471396737"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.923879533", "WX0+(WHC-WR)*0.382683432"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.956940336", "WX0+(WHC-WR)*0.290284677"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.980785280", "WX0+(WHC-WR)*0.195090322"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.995184727", "WX0+(WHC-WR)*0.098017140"
-     .LineTo "WZP-(WZP-WZ1-WR)*1.000000000", "WX0+(WHC-WR)*0.000000000"
-     .LineTo "WZP-(WZP-WZ1+WR)*1.000000000", "WX0+(WHC+WR)*0.000000000"
+     .OuterRadius "WR1+WR"
+     .InnerRadius "WR1-WR"
+     .Axis "y"
+     .Xcenter "WX0+WHC-WR1"
+     .Ycenter "0"
+     .Zcenter "WZP"
+     .Segments "0"
      .Create
 End With
+
+' ===== define brick: component1:BOND S CUT A
+With Brick
+     .Reset
+     .Name "BOND S CUT A"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "WX0+WHC-WR1-WR1-2*WR", "WX0+WHC-WR1+WR1+2*WR"
+     .Yrange "0-2*WR", "0+2*WR"
+     .Zrange "WZP", "WZP+WR1+2*WR"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:BOND S, component1:BOND S CUT A
+Solid.Subtract "component1:BOND S", "component1:BOND S CUT A"
+
+' ===== define brick: component1:BOND S CUT B
+With Brick
+     .Reset
+     .Name "BOND S CUT B"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "WX0+WHC-WR1-WR1-2*WR-WR", "WX0"
+     .Yrange "0-2*WR", "0+2*WR"
+     .Zrange "WZP-WR1-2*WR", "WZP+WR1+2*WR"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:BOND S, component1:BOND S CUT B
+Solid.Subtract "component1:BOND S", "component1:BOND S CUT B"
+
+' ===== define torus: component1:BOND S ARC2
+With Torus
+     .Reset
+     .Name "BOND S ARC2"
+     .Component "component1"
+     .Material "Gold"
+     .OuterRadius "WR2+WR"
+     .InnerRadius "WR2-WR"
+     .Axis "y"
+     .Xcenter "WX0+WHC-WR2"
+     .Ycenter "0"
+     .Zcenter "WZP"
+     .Segments "0"
+     .Create
+End With
+
+' ===== define brick: component1:BOND S ARC2 CUT A
+With Brick
+     .Reset
+     .Name "BOND S ARC2 CUT A"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "WX0+WHC-WR2-WR2-2*WR", "WX0+WHC-WR2+WR2+2*WR"
+     .Yrange "0-2*WR", "0+2*WR"
+     .Zrange "WZP-WR2-2*WR", "WZP"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:BOND S ARC2, component1:BOND S ARC2 CUT A
+Solid.Subtract "component1:BOND S ARC2", "component1:BOND S ARC2 CUT A"
+
+' ===== define brick: component1:BOND S ARC2 CUT B
+With Brick
+     .Reset
+     .Name "BOND S ARC2 CUT B"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "WX0+WHC-WR2-WR2-2*WR-WR", "WX0"
+     .Yrange "0-2*WR", "0+2*WR"
+     .Zrange "WZP-WR2-2*WR", "WZP+WR2+2*WR"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:BOND S ARC2, component1:BOND S ARC2 CUT B
+Solid.Subtract "component1:BOND S ARC2", "component1:BOND S ARC2 CUT B"
+
+' ===== boolean add shapes: component1:BOND S, component1:BOND S ARC2
+Solid.Add "component1:BOND S", "component1:BOND S ARC2"
 
 ' ===== define brick: component1:BOND S FOOT1
 With Brick
@@ -749,88 +761,100 @@ Solid.Add "component1:BOND S", "component1:BOND S FOOT1"
 ' ===== boolean add shapes: component1:BOND S, component1:BOND S FOOT2
 Solid.Add "component1:BOND S", "component1:BOND S FOOT2"
 
-' ===== define extrude: component1:BOND G
-With Extrude
+' ===== define torus: component1:BOND G
+With Torus
      .Reset
      .Name "BOND G"
      .Component "component1"
      .Material "Gold"
-     .Mode "Pointlist"
-     .Height "A_W"
-     .Twist "0.0"
-     .Taper "0.0"
-     .Origin "0.0", "YB-WR", "0.0"
-     .Uvector "0.0", "0.0", "1.0"
-     .Vvector "1.0", "0.0", "0.0"
-     .Point "WZP-(WZP-WZ1+WR)*1.000000000", "WX0+(WHC+WR)*0.000000000"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.995184727", "WX0+(WHC+WR)*0.098017140"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.980785280", "WX0+(WHC+WR)*0.195090322"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.956940336", "WX0+(WHC+WR)*0.290284677"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.923879533", "WX0+(WHC+WR)*0.382683432"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.881921264", "WX0+(WHC+WR)*0.471396737"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.831469612", "WX0+(WHC+WR)*0.555570233"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.773010453", "WX0+(WHC+WR)*0.634393284"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.707106781", "WX0+(WHC+WR)*0.707106781"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.634393284", "WX0+(WHC+WR)*0.773010453"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.555570233", "WX0+(WHC+WR)*0.831469612"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.471396737", "WX0+(WHC+WR)*0.881921264"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.382683432", "WX0+(WHC+WR)*0.923879533"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.290284677", "WX0+(WHC+WR)*0.956940336"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.195090322", "WX0+(WHC+WR)*0.980785280"
-     .LineTo "WZP-(WZP-WZ1+WR)*0.098017140", "WX0+(WHC+WR)*0.995184727"
-     .LineTo "WZP", "WX0+(WHC+WR)*1.000000000"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.098017140", "WX0+(WHC+WR)*0.995184727"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.195090322", "WX0+(WHC+WR)*0.980785280"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.290284677", "WX0+(WHC+WR)*0.956940336"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.382683432", "WX0+(WHC+WR)*0.923879533"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.471396737", "WX0+(WHC+WR)*0.881921264"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.555570233", "WX0+(WHC+WR)*0.831469612"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.634393284", "WX0+(WHC+WR)*0.773010453"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.707106781", "WX0+(WHC+WR)*0.707106781"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.773010453", "WX0+(WHC+WR)*0.634393284"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.831469612", "WX0+(WHC+WR)*0.555570233"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.881921264", "WX0+(WHC+WR)*0.471396737"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.923879533", "WX0+(WHC+WR)*0.382683432"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.956940336", "WX0+(WHC+WR)*0.290284677"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.980785280", "WX0+(WHC+WR)*0.195090322"
-     .LineTo "WZP+(WZ2-WZP+WR)*0.995184727", "WX0+(WHC+WR)*0.098017140"
-     .LineTo "WZP+(WZ2-WZP+WR)*1.000000000", "WX0+(WHC+WR)*0.000000000"
-     .LineTo "WZP+(WZ2-WZP-WR)*1.000000000", "WX0+(WHC-WR)*0.000000000"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.995184727", "WX0+(WHC-WR)*0.098017140"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.980785280", "WX0+(WHC-WR)*0.195090322"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.956940336", "WX0+(WHC-WR)*0.290284677"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.923879533", "WX0+(WHC-WR)*0.382683432"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.881921264", "WX0+(WHC-WR)*0.471396737"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.831469612", "WX0+(WHC-WR)*0.555570233"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.773010453", "WX0+(WHC-WR)*0.634393284"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.707106781", "WX0+(WHC-WR)*0.707106781"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.634393284", "WX0+(WHC-WR)*0.773010453"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.555570233", "WX0+(WHC-WR)*0.831469612"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.471396737", "WX0+(WHC-WR)*0.881921264"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.382683432", "WX0+(WHC-WR)*0.923879533"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.290284677", "WX0+(WHC-WR)*0.956940336"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.195090322", "WX0+(WHC-WR)*0.980785280"
-     .LineTo "WZP+(WZ2-WZP-WR)*0.098017140", "WX0+(WHC-WR)*0.995184727"
-     .LineTo "WZP", "WX0+(WHC-WR)*1.000000000"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.098017140", "WX0+(WHC-WR)*0.995184727"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.195090322", "WX0+(WHC-WR)*0.980785280"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.290284677", "WX0+(WHC-WR)*0.956940336"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.382683432", "WX0+(WHC-WR)*0.923879533"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.471396737", "WX0+(WHC-WR)*0.881921264"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.555570233", "WX0+(WHC-WR)*0.831469612"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.634393284", "WX0+(WHC-WR)*0.773010453"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.707106781", "WX0+(WHC-WR)*0.707106781"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.773010453", "WX0+(WHC-WR)*0.634393284"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.831469612", "WX0+(WHC-WR)*0.555570233"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.881921264", "WX0+(WHC-WR)*0.471396737"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.923879533", "WX0+(WHC-WR)*0.382683432"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.956940336", "WX0+(WHC-WR)*0.290284677"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.980785280", "WX0+(WHC-WR)*0.195090322"
-     .LineTo "WZP-(WZP-WZ1-WR)*0.995184727", "WX0+(WHC-WR)*0.098017140"
-     .LineTo "WZP-(WZP-WZ1-WR)*1.000000000", "WX0+(WHC-WR)*0.000000000"
-     .LineTo "WZP-(WZP-WZ1+WR)*1.000000000", "WX0+(WHC+WR)*0.000000000"
+     .OuterRadius "WR1+WR"
+     .InnerRadius "WR1-WR"
+     .Axis "y"
+     .Xcenter "WX0+WHC-WR1"
+     .Ycenter "YB"
+     .Zcenter "WZP"
+     .Segments "0"
      .Create
 End With
+
+' ===== define brick: component1:BOND G CUT A
+With Brick
+     .Reset
+     .Name "BOND G CUT A"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "WX0+WHC-WR1-WR1-2*WR", "WX0+WHC-WR1+WR1+2*WR"
+     .Yrange "YB-2*WR", "YB+2*WR"
+     .Zrange "WZP", "WZP+WR1+2*WR"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:BOND G, component1:BOND G CUT A
+Solid.Subtract "component1:BOND G", "component1:BOND G CUT A"
+
+' ===== define brick: component1:BOND G CUT B
+With Brick
+     .Reset
+     .Name "BOND G CUT B"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "WX0+WHC-WR1-WR1-2*WR-WR", "WX0"
+     .Yrange "YB-2*WR", "YB+2*WR"
+     .Zrange "WZP-WR1-2*WR", "WZP+WR1+2*WR"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:BOND G, component1:BOND G CUT B
+Solid.Subtract "component1:BOND G", "component1:BOND G CUT B"
+
+' ===== define torus: component1:BOND G ARC2
+With Torus
+     .Reset
+     .Name "BOND G ARC2"
+     .Component "component1"
+     .Material "Gold"
+     .OuterRadius "WR2+WR"
+     .InnerRadius "WR2-WR"
+     .Axis "y"
+     .Xcenter "WX0+WHC-WR2"
+     .Ycenter "YB"
+     .Zcenter "WZP"
+     .Segments "0"
+     .Create
+End With
+
+' ===== define brick: component1:BOND G ARC2 CUT A
+With Brick
+     .Reset
+     .Name "BOND G ARC2 CUT A"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "WX0+WHC-WR2-WR2-2*WR", "WX0+WHC-WR2+WR2+2*WR"
+     .Yrange "YB-2*WR", "YB+2*WR"
+     .Zrange "WZP-WR2-2*WR", "WZP"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:BOND G ARC2, component1:BOND G ARC2 CUT A
+Solid.Subtract "component1:BOND G ARC2", "component1:BOND G ARC2 CUT A"
+
+' ===== define brick: component1:BOND G ARC2 CUT B
+With Brick
+     .Reset
+     .Name "BOND G ARC2 CUT B"
+     .Component "component1"
+     .Material "Vacuum"
+     .Xrange "WX0+WHC-WR2-WR2-2*WR-WR", "WX0"
+     .Yrange "YB-2*WR", "YB+2*WR"
+     .Zrange "WZP-WR2-2*WR", "WZP+WR2+2*WR"
+     .Create
+End With
+
+' ===== boolean subtract shapes: component1:BOND G ARC2, component1:BOND G ARC2 CUT B
+Solid.Subtract "component1:BOND G ARC2", "component1:BOND G ARC2 CUT B"
+
+' ===== boolean add shapes: component1:BOND G, component1:BOND G ARC2
+Solid.Add "component1:BOND G", "component1:BOND G ARC2"
 
 ' ===== define brick: component1:BOND G FOOT1
 With Brick
@@ -1147,7 +1171,7 @@ With Brick
      .Material "Vacuum"
      .Xrange "MTX", "MTX+H_LOOP"
      .Yrange "-WR", "WR"
-     .Zrange "WZ1-WR", "WZ2+WR"
+     .Zrange "WZP-WR1-WR", "WZP+WR2+WR"
      .Create
 End With
 
@@ -1159,7 +1183,7 @@ With Brick
      .Material "Vacuum"
      .Xrange "MTX", "MTX+H_LOOP"
      .Yrange "YB-WR", "YB+WR"
-     .Zrange "WZ1-WR", "WZ2+WR"
+     .Zrange "WZP-WR1-WR", "WZP+WR2+WR"
      .Create
 End With
 
@@ -1287,7 +1311,7 @@ With MeshSettings
           .Set "VolumeRefinementExtentStep", 0, 0, 0
           .Set "VolumeRefinementExtentType", "STEPS_PER_DIM"
           .Set "VolumeRefinementExtentValueUseSameXYZ", 1
-          .Set "VolumeRefinementNumSteps", "21", "4", "46"
+          .Set "VolumeRefinementNumSteps", "18", "4", "48"
           .Set "VolumeRefinementRatio", "2", "2", "2"
           .Set "VolumeRefinementScopeType", "ALL"
           .Set "VolumeRefinementStep", "0", "0", "0"
@@ -1711,14 +1735,9 @@ const P0 = [
 "bond wire diameter (gold)"
 ],
 [
-"A_W",
-"0.871*D_W",
-"side of the square wire with the same inductance"
-],
-[
 "WR",
-"A_W/2",
-"half wire side"
+"D_W/2",
+"wire radius"
 ],
 [
 "H_LOOP",
@@ -1762,13 +1781,13 @@ const P0 = [
 ],
 [
 "WZ1",
-"ZP1+FOOT_L/2-WR",
-"wire leg 1 centre (at the foot heel)"
+"ZP1+FOOT_L/2-1.5*WR",
+"wire landing 1 (centreline, at the foot heel)"
 ],
 [
 "WZ2",
-"ZP2-FOOT_L/2+WR",
-"wire leg 2 centre"
+"ZP2-FOOT_L/2+1.5*WR",
+"wire landing 2"
 ],
 [
 "WZP",
@@ -1784,6 +1803,16 @@ const P0 = [
 "WHC",
 "H_LOOP-FOOT_T-WR",
 "centreline apex height above the foot top"
+],
+[
+"WR1",
+"((WZP-WZ1)*(WZP-WZ1)+WHC*WHC)/(2*WHC)",
+"arc radius, chip-1 side"
+],
+[
+"WR2",
+"((WZ2-WZP)*(WZ2-WZP)+WHC*WHC)/(2*WHC)",
+"arc radius, chip-2 side"
 ],
 [
 "MESH_BW",
@@ -1866,6 +1895,19 @@ function replay(text){
     const name=p.Component[0]+':'+p.Name[0];
     if(S.has(name)) throw new Error('brick '+name+' already exists');
     const s=mk(name,p.Material[0]); s.boxes.push(b); S.set(name,s); log.push('brick '+name);
+   },at);
+   else if(blk.obj==='Torus' && meth==='Create') run(()=>{
+    if(p.Axis[0]!=='y') throw new Error('only axis-y tori are drawn');
+    const o=O(), xc=ev(p.Xcenter[0])+o[0], yc=ev(p.Ycenter[0])+o[1], zc=ev(p.Zcenter[0])+o[2];
+    const ro=ev(p.OuterRadius[0]), ri=ev(p.InnerRadius[0]), R=(ro+ri)/2, r=(ro-ri)/2, name=p.Component[0]+':'+p.Name[0];
+    if(S.has(name)) throw new Error('solid '+name+' already exists');
+    const s=mk(name,p.Material[0]), h=r/4, n=Math.ceil((R+r)/h);
+    for(let i=-n;i<n;i++)for(let k=-n;k<n;k++){const x0=i*h,x1=(i+1)*h,z0=k*h,z1=(k+1)*h;
+     const dmax=Math.max(Math.hypot(x0,z0),Math.hypot(x0,z1),Math.hypot(x1,z0),Math.hypot(x1,z1));
+     const nx=(x0<=0&&0<=x1)?0:Math.min(Math.abs(x0),Math.abs(x1)), nz=(z0<=0&&0<=z1)?0:Math.min(Math.abs(z0),Math.abs(z1)), dmin=Math.hypot(nx,nz);
+     const worst=(dmin<=R&&R<=dmax)?Math.max(R-dmin,dmax-R):Math.max(Math.abs(dmin-R),Math.abs(dmax-R));
+     if(worst<r){const w=Math.sqrt(r*r-worst*worst); s.boxes.push([xc+x0,xc+x1,yc-w,yc+w,zc+z0,zc+z1])}}
+    S.set(name,s); log.push('torus '+name+' (drawn as '+s.boxes.length+' boxes)');
    },at);
    else if(blk.obj==='Cylinder' && meth==='Create') run(()=>{
     if(p.Axis[0]!=='x') throw new Error('only axis-x cylinders are drawn');
@@ -1992,7 +2034,7 @@ function checks(){
  }
  out.push(ov.length?['w','Overlapping solids: '+ov.join('; ')]:['g','No overlaps between solids (touching faces are fine).']);
  out.push(['g',`Signal ${f2(v.WS)}, gaps ${f2(v.GAP)}, grounds ${f2(v.WG)} µm; gold ${f2(v.MTX)} µm.`]);
- out.push(['g',`Bonds: wire ${f2(v.A_W)} µm square (≡ Ø ${f2(v.D_W)} µm), top ${f2(v.H_LOOP)} µm above the pads, leg to leg ${f2(v.WZ2-v.WZ1)} µm, apex at ${(v.F_PEAK*100).toFixed(0)} % of the span; chip gap ${f2(v.G_PAD-2*v.CHIP_E)} µm.`]);
+ out.push(['g',`Bonds: round wire Ø ${f2(v.D_W)} µm (arcs R ${f2(v.WR1)} and ${f2(v.WR2)} µm), top ${f2(v.H_LOOP)} µm above the pads, leg to leg ${f2(v.WZ2-v.WZ1)} µm, apex at ${(v.F_PEAK*100).toFixed(0)} % of the span; chip gap ${f2(v.G_PAD-2*v.CHIP_E)} µm.`]);
  out.push(['g',`Tee: rim ${f2(v.T_RIM)} (opening ${f2(v.T_OPEN)}), step ${f2(v.T_L1)} × ${f2(v.T_D1)}, step ${f2(v.T_L2)} × ${f2(v.T_D2)} µm; pitch ${f2(v.PITCH)}, ${f2(v.Z_END)} µm from each end.`]);
  $('checks').innerHTML=out.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
 }
