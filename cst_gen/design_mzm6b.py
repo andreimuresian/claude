@@ -5,8 +5,9 @@ signal-signal (y = 0) and ground-ground (y = +-YB, centre of the ground pads).
 
   chip 1: line z = 0 .. EL_L, pads to EL_L + TAP_L + PAD_L        (port 1 on its input pads)
   chip 2: chip 1 shifted by DZ; facing pad edges G_PAD apart       (port 2 on its output pads)
-  chips:  each ends CHIP_E beyond its pads -> air gap G_PAD - 2*CHIP_E between the chips;
-          both sit on the bottom PEC (Xmin electric = metal carrier).
+  substrate: ONE_SUB = 1 (default) one continuous Si + SiO2 under both lines (no gap);
+          ONE_SUB = 0: two chips, each ending CHIP_E beyond its pads (air gap G_PAD - 2*CHIP_E).
+          Bottom PEC (Xmin electric) = metal carrier.
 
 Bond wire (per bond): round gold wire of diameter D_W; wedge feet FOOT_L x FOOT_W x FOOT_T
 centred on each facing pad. Loop = two circular arcs of round wire (tori, axis y, cut in half
@@ -37,6 +38,7 @@ PARAMS = dict(_6.PARAMS)
 PARAMS.update({
     "N_TEE":   ("6",          "tees per ground and chip (6 -> 1.16 mm line per chip)"),
     "G_PAD":   ("100/1000",   "facing pad edges, chip 1 -> chip 2 (z)"),
+    "ONE_SUB": ("1",          "1 = both lines on one continuous substrate; 0 = two chips with an air gap"),
     "DZ":      ("EL_L+2*(TAP_L+PAD_L)+G_PAD", "chip 2 = chip 1 shifted by DZ"),
     "Z_M2":    ("(EL_L+DZ)/2", "centre of the assembly (port 2 = mirror of port 1)"),
     "D_W":     ("17/1000",    "bond wire diameter (gold)"),
@@ -148,9 +150,11 @@ def build_history(params, sim, profile="normal"):
     H = [model.UNITS, ("new component: component1", f'Component.New "{C}"'),
          model.MAT_SILICON, model.MAT_SIO2, model.MAT_GOLD]
     # ---- chip 1 (as mzm6p: gold directly on the box) -----------------------------------
+    one = v["ONE_SUB"] >= 0.5
+    zs = ("Z_CH", "DZ+EL_L-Z_CH") if one else zc                  # one substrate spans both lines
     H += [
-        brick("SI", "Silicon (lossy)", ("-SI_H-BOX_H", "-BOX_H"), yw, zc),
-        brick("SIO2 BOX", "SIO2", ("-BOX_H", "0"), yw, zc),
+        brick("SI", "Silicon (lossy)", ("-SI_H-BOX_H", "-BOX_H"), yw, zs),
+        brick("SIO2 BOX", "SIO2", ("-BOX_H", "0"), yw, zs),
         brick("EL WS", "Gold", mt, ("-WS/2", "WS/2"), zr),
         brick("EL WG", "Gold", mt, ("GE", "GE+WG"), zr),
     ] + _p.pads(False) + [mirror_copy_y("EL WG")]
@@ -159,7 +163,7 @@ def build_history(params, sim, profile="normal"):
                                    subtract("EL WG", "TEE"), subtract("EL WG_1", "TEE_1")]
     H += [add("EL WS", "EL WG"), add("EL WS", "EL WG_1")]          # all chip-1 gold in one solid
     # ---- chip 2 = chip 1 shifted by DZ ------------------------------------------------------
-    H += [translate_copy("SI"), translate_copy("SIO2 BOX"), translate_copy("EL WS")]   # -> *_1
+    H += ([] if one else [translate_copy("SI"), translate_copy("SIO2 BOX")]) + [translate_copy("EL WS")]   # -> *_1
     # ---- bond wires ------------------------------------------------------------------------
     H += bond("BOND S", "0") + bond("BOND G", "YB") + [mirror_copy_y("BOND G")]       # -> BOND G_1
     # ---- ports: chip 1 input pads, chip 2 output pads ---------------------------------------
@@ -222,7 +226,8 @@ def _bond_steps(v):
 
 
 def expected_solids(params):
-    s = ["SI", "SIO2 BOX", "EL WS", "SI_1", "SIO2 BOX_1", "EL WS_1",
+    one = evaluate_all(params)["ONE_SUB"] >= 0.5
+    s = ["SI", "SIO2 BOX", "EL WS"] + ([] if one else ["SI_1", "SIO2 BOX_1"]) + ["EL WS_1",
          "BOND S", "BOND G", "BOND G_1",
          "PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1",
          "MESH GAP", "MESH GAP_1", "MESH GAP B", "MESH GAP B_1",
@@ -236,7 +241,7 @@ line_footprint = _p.line_footprint
 
 def design_checks(v, R):
     p = _6.design_checks(v, R)
-    if v["G_PAD"] <= 2 * v["CHIP_E"]:
+    if v["ONE_SUB"] < 0.5 and v["G_PAD"] <= 2 * v["CHIP_E"]:
         p.append("design: G_PAD <= 2*CHIP_E (chips overlap)")
     if v["FOOT_L"] > v["PAD_L"] or v["FOOT_W"] > v["PAD_WS"] or v["FOOT_W"] > v["PAD_WG"]:
         p.append("design: wedge foot larger than the pad")

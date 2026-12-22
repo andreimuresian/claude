@@ -198,7 +198,7 @@ With Brick
      .Material "Silicon (lossy)"
      .Xrange "-SI_H-BOX_H", "-BOX_H"
      .Yrange "-DEV_W/2", "DEV_W/2"
-     .Zrange "Z_CH", "EL_L-Z_CH"
+     .Zrange "Z_CH", "DZ+EL_L-Z_CH"
      .Create
 End With
 
@@ -210,7 +210,7 @@ With Brick
      .Material "SIO2"
      .Xrange "-BOX_H", "0"
      .Yrange "-DEV_W/2", "DEV_W/2"
-     .Zrange "Z_CH", "EL_L-Z_CH"
+     .Zrange "Z_CH", "DZ+EL_L-Z_CH"
      .Create
 End With
 
@@ -460,40 +460,6 @@ Solid.Add "component1:EL WS", "component1:EL WG"
 
 ' ===== boolean add shapes: component1:EL WS, component1:EL WG_1
 Solid.Add "component1:EL WS", "component1:EL WG_1"
-
-' ===== transform: translate component1:SI
-With Transform
-     .Reset
-     .Name "component1:SI"
-     .Vector "0", "0", "DZ"
-     .UsePickedPoints "False"
-     .InvertPickedPoints "False"
-     .MultipleObjects "True"
-     .GroupObjects "False"
-     .Repetitions "1"
-     .MultipleSelection "False"
-     .Destination ""
-     .Material ""
-     .AutoDestination "True"
-     .Transform "Shape", "Translate"
-End With
-
-' ===== transform: translate component1:SIO2 BOX
-With Transform
-     .Reset
-     .Name "component1:SIO2 BOX"
-     .Vector "0", "0", "DZ"
-     .UsePickedPoints "False"
-     .InvertPickedPoints "False"
-     .MultipleObjects "True"
-     .GroupObjects "False"
-     .Repetitions "1"
-     .MultipleSelection "False"
-     .Destination ""
-     .Material ""
-     .AutoDestination "True"
-     .Transform "Shape", "Translate"
-End With
 
 ' ===== transform: translate component1:EL WS
 With Transform

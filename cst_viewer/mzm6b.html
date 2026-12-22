@@ -56,8 +56,8 @@ details summary{cursor:pointer;min-height:32px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <body>
 <header>
-<h1>Two 6IS0001-D1 chips (gold on 8.3 µm SiO₂) joined by three gold wedge wire bonds</h1>
-<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm6b</b>. Each chip: line with stepped tees (6 tees, 1.16 mm) + 80 µm GSG pads; facing pad edges 100 µm apart (60 µm air gap between the chips). Bonds G-G, S-S, G-G (round Ø 17 µm gold) from pad centre to pad centre: wedge feet 40 × 25 × 6 µm, loop of two circular arcs 75 µm high, apex at 35 % of the span (wedge-wedge asymmetry). Ports on the outer pads. Curved shapes are drawn as fine staircases (CST builds the true outline).</p>
+<h1>Two 6IS0001-D1 lines on one substrate (gold on 8.3 µm SiO₂) joined by three gold wedge wire bonds</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm6b</b>. Each chip: line with stepped tees (6 tees, 1.16 mm) + 80 µm GSG pads; facing pad edges 100 µm apart, on one continuous Si + SiO₂ substrate. Bonds G-G, S-S, G-G (round Ø 17 µm gold) from pad centre to pad centre: wedge feet 40 × 25 × 6 µm, loop of two circular arcs 75 µm high, apex at 35 % of the span (wedge-wedge asymmetry). Ports on the outer pads. Curved shapes are drawn as fine staircases (CST builds the true outline).</p>
 </header>
 <main>
 <div class="top">
@@ -108,9 +108,9 @@ details summary{cursor:pointer;min-height:32px}
  <div>
   <h2>How I read the spec</h2>
 <ul>
-<li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 8.3 µm (top at x = 0) → gold 2 µm; two separate chips on the bottom PEC (metal carrier).</li>
+<li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 8.3 µm (top at x = 0) → gold 2 µm; one continuous substrate under both lines, on the bottom PEC (metal carrier).</li>
 <li><b>Chips:</b> each = mzm6p with 6 tees (line 1.16 mm), pads 80 µm (signal 80, grounds 200, gaps 50 µm), 50 µm tapers; chip ends 20 µm beyond its pads.</li>
-<li><b>Spacing:</b> facing pad edges 100 µm apart → 60 µm air gap between the chips.</li>
+<li><b>Spacing:</b> facing pad edges 100 µm apart, oxide continuous between them (ONE_SUB = 0 gives two chips with a 60 µm air gap).</li>
 <li><b>Bonds:</b> round gold wire Ø 17 µm; wedge feet 40 × 25 × 6 µm centred on the pads; loop = two circular arcs of round wire (cut tori) meeting at the apex with a horizontal tangent, top 75 µm above the pads, apex at F_PEAK = 0.35 of the span (0.5 = symmetric): near-vertical rise from chip 1, ~60° landing on chip 2.</li>
 <li><b>Ports:</b> lumped at the outer pads (chip 1 input, chip 2 output): signal pad → PEC bridge 5 µm above, joining the ground pads.</li>
 <li><b>Solver:</b> TD up to 130 GHz, GPU on, PEC at x min, open elsewhere, 50 µm air above the wire tops.</li>
@@ -322,7 +322,7 @@ With Brick
      .Material "Silicon (lossy)"
      .Xrange "-SI_H-BOX_H", "-BOX_H"
      .Yrange "-DEV_W/2", "DEV_W/2"
-     .Zrange "Z_CH", "EL_L-Z_CH"
+     .Zrange "Z_CH", "DZ+EL_L-Z_CH"
      .Create
 End With
 
@@ -334,7 +334,7 @@ With Brick
      .Material "SIO2"
      .Xrange "-BOX_H", "0"
      .Yrange "-DEV_W/2", "DEV_W/2"
-     .Zrange "Z_CH", "EL_L-Z_CH"
+     .Zrange "Z_CH", "DZ+EL_L-Z_CH"
      .Create
 End With
 
@@ -584,40 +584,6 @@ Solid.Add "component1:EL WS", "component1:EL WG"
 
 ' ===== boolean add shapes: component1:EL WS, component1:EL WG_1
 Solid.Add "component1:EL WS", "component1:EL WG_1"
-
-' ===== transform: translate component1:SI
-With Transform
-     .Reset
-     .Name "component1:SI"
-     .Vector "0", "0", "DZ"
-     .UsePickedPoints "False"
-     .InvertPickedPoints "False"
-     .MultipleObjects "True"
-     .GroupObjects "False"
-     .Repetitions "1"
-     .MultipleSelection "False"
-     .Destination ""
-     .Material ""
-     .AutoDestination "True"
-     .Transform "Shape", "Translate"
-End With
-
-' ===== transform: translate component1:SIO2 BOX
-With Transform
-     .Reset
-     .Name "component1:SIO2 BOX"
-     .Vector "0", "0", "DZ"
-     .UsePickedPoints "False"
-     .InvertPickedPoints "False"
-     .MultipleObjects "True"
-     .GroupObjects "False"
-     .Repetitions "1"
-     .MultipleSelection "False"
-     .Destination ""
-     .Material ""
-     .AutoDestination "True"
-     .Transform "Shape", "Translate"
-End With
 
 ' ===== transform: translate component1:EL WS
 With Transform
@@ -1720,6 +1686,11 @@ const P0 = [
 "facing pad edges, chip 1 -> chip 2 (z)"
 ],
 [
+"ONE_SUB",
+"1",
+"1 = both lines on one continuous substrate; 0 = two chips with an air gap"
+],
+[
 "DZ",
 "EL_L+2*(TAP_L+PAD_L)+G_PAD",
 "chip 2 = chip 1 shifted by DZ"
@@ -2034,7 +2005,7 @@ function checks(){
  }
  out.push(ov.length?['w','Overlapping solids: '+ov.join('; ')]:['g','No overlaps between solids (touching faces are fine).']);
  out.push(['g',`Signal ${f2(v.WS)}, gaps ${f2(v.GAP)}, grounds ${f2(v.WG)} µm; gold ${f2(v.MTX)} µm.`]);
- out.push(['g',`Bonds: round wire Ø ${f2(v.D_W)} µm (arcs R ${f2(v.WR1)} and ${f2(v.WR2)} µm), top ${f2(v.H_LOOP)} µm above the pads, leg to leg ${f2(v.WZ2-v.WZ1)} µm, apex at ${(v.F_PEAK*100).toFixed(0)} % of the span; chip gap ${f2(v.G_PAD-2*v.CHIP_E)} µm.`]);
+ out.push(['g',`Bonds: round wire Ø ${f2(v.D_W)} µm (arcs R ${f2(v.WR1)} and ${f2(v.WR2)} µm), top ${f2(v.H_LOOP)} µm above the pads, leg to leg ${f2(v.WZ2-v.WZ1)} µm, apex at ${(v.F_PEAK*100).toFixed(0)} % of the span; pads ${f2(v.G_PAD)} µm apart, ${v.ONE_SUB>=0.5?'one substrate':'chip gap '+f2(v.G_PAD-2*v.CHIP_E)+' µm'}.`]);
  out.push(['g',`Tee: rim ${f2(v.T_RIM)} (opening ${f2(v.T_OPEN)}), step ${f2(v.T_L1)} × ${f2(v.T_D1)}, step ${f2(v.T_L2)} × ${f2(v.T_D2)} µm; pitch ${f2(v.PITCH)}, ${f2(v.Z_END)} µm from each end.`]);
  $('checks').innerHTML=out.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
 }
