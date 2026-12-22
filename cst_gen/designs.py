@@ -1,7 +1,7 @@
 """Registry of the designs the generator can build."""
 import importlib
 
-NAMES = ["trail", "yue2024", "mzm4", "mzm4c", "mzm4r", "mzm4f", "mzm4s", "mzm5", "mzm5p"]
+NAMES = ["trail", "yue2024", "mzm4", "mzm4c", "mzm4r", "mzm4f", "mzm4s", "mzm5", "mzm5p", "mzm6p"]
 
 
 def get(name):

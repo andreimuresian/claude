@@ -226,7 +226,7 @@ if DESIGN == "mzm4f":
         " else {const w=toW(val.CLAD_H+val.MTX,-val.BEND_R,val.EL_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+320,c.z-200)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
-if DESIGN in ("mzm5", "mzm5p"):
+if DESIGN in ("mzm5", "mzm5p", "mzm6p"):
     sub("const t=mode==='top'?val.MTX/2:val.Z_WIN+val.L_WIN/2;", "const t=mode==='top'?val.MTX/2:val.Z_END+val.T_L1/2;")
     sub("const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.W_RIM+0.003]", "const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.T_RIM+0.003]")
     cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
@@ -289,6 +289,30 @@ if DESIGN == "mzm5p":
 """)
     sub("<li><b>Ports:</b> lumped (discrete face port, signal top → PEC bridge 5 µm above) at z = 0 and EL_L.</li>",
         "<li><b>Pads:</b> 80 µm long; signal 80 µm, grounds 200 µm, 50 µm apart; 50 µm linear tapers to the line. Pads and tapers sit on the unetched 3.6 µm cladding; OXV/OXR open only the line, so at z = 0 and EL_L a 2 µm gold wall coats the oxide edge and steps down to the line on the LN. Rib and cap along the line only.</li>\n<li><b>Ports:</b> lumped at the pads' outer edge (z = −130 µm and EL_L + 130 µm): signal pad top → PEC bridge 5 µm above, joining both ground pads (like a GSG probe).</li>")
+    sub('<button id="cIso">3D view</button>', '<button id="cIso">Input pads (3D)</button><button id="cAll">Whole line</button>')
+    sub("else {const w=toW(val.MTX,val.YC,3*val.PITCH);c.set(w[0],w[1],w[2]);cam.position.set(c.x+110,c.y+130,c.z+150)}",
+        "else if(kind==='all'){cam.position.set(c.x+d*0.35,c.y+d*0.45,c.z+d*0.55)}\n"
+        " else {const w=toW(val.MTX,0,-val.TAP_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+330,c.z-260)}")
+    sub("$('cIso').addEventListener('click',()=>frame('iso'));",
+        "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
+if DESIGN == "mzm6p":
+    sub(" out.push(['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm centred in each gap over the ${f2(v.W_WG)} µm rib; cladding ${f2(v.CLAD_H)} µm only beyond |y| = ${f2(v.GE+v.WG+v.M_OX)} µm.`]);",
+        " out.push(['g',`Gold directly on the ${f2(v.BOX_H)} µm SiO₂ box; no LN, rib, cap or cladding.`]);")
+    sub("gold ${f2(v.MTX)} µm on the LN slab.", "gold ${f2(v.MTX)} µm.")
+    sub("<title>Flat GSG test line with stepped tees — geometry check</title>",
+        "<title>6IS0001-D1 geometry on SiO2 (no LN) with GSG pads — geometry check</title>")
+    cut("<header>", "</header>", """<header>
+<h1>6IS0001-D1 line + GSG pads in the new technology: gold directly on an 8.3 µm SiO₂ box</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm6p</b>: same gold layout as mzm5p (line with stepped tees, 80 µm pads, 50 µm tapers), on Si + 8.3 µm SiO₂ only — no LN slab, ribs, caps or cladding; pads in plane with the line. Ports at the pads' outer edge.</p>
+""")
+    cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
+<ul>
+<li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 8.3 µm (top at x = 0) → gold 2 µm. Nothing else: no LN, ribs, caps or cladding.</li>
+<li><b>Line:</b> signal 34.7 µm, gaps 4.45 µm, grounds 49.55 µm; 13 stepped tees per ground (rim 3 µm opened over 20 µm, steps 86 × 4 and 66 × 9 µm), pitch 180 µm, 87 µm from each line end; 2.42 mm.</li>
+<li><b>Pads:</b> 80 µm long; signal 80 µm, grounds 200 µm, 50 µm apart; 50 µm linear tapers to the line, all in one plane.</li>
+<li><b>Ports:</b> lumped at the pads' outer edge: signal pad top → PEC bridge 5 µm above, joining both ground pads (like a GSG probe).</li>
+<li><b>Solver:</b> TD, GPU on, PEC at x min, open elsewhere, 50 µm air above.</li>
+""")
     sub('<button id="cIso">3D view</button>', '<button id="cIso">Input pads (3D)</button><button id="cAll">Whole line</button>')
     sub("else {const w=toW(val.MTX,val.YC,3*val.PITCH);c.set(w[0],w[1],w[2]);cam.position.set(c.x+110,c.y+130,c.z+150)}",
         "else if(kind==='all'){cam.position.set(c.x+d*0.35,c.y+d*0.45,c.z+d*0.55)}\n"

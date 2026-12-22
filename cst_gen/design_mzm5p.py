@@ -36,6 +36,7 @@ PARAMS.update({
     "TAP_L":   ("50/1000",   "taper length, pad -> line"),
     "CHIP_E":  ("20/1000",   "chip beyond the pads' outer edge (z)"),
     "P_OFF":   ("0",         "port plane inside the pads' outer edge (0 = at the edge)"),
+    "LN_ON":   ("1",         "1 = TFLN stack (slab, rib, cap, cladding); 0 = gold directly on the SiO2 box"),
     "PAD_LIFT": ("1",        "1 = pads + tapers on the 3.6 um cladding (layout); 0 = on the slab, oxide opened"),
     "Z_IN":    ("-(TAP_L+PAD_L)", "pads' outer edge, input side (z)"),
     "Z_CH":    ("Z_IN-CHIP_E", "chip start (z)"),
@@ -125,24 +126,31 @@ def build_history(params, sim, profile="normal"):
     yo = "PAD_WS/2+PAD_GAP+PAD_WG+M_OX"
     H = [model.UNITS, ("new component: component1", f'Component.New "{C}"'),
          model.MAT_SILICON, model.MAT_SIO2, model.MAT_LN, model.MAT_GOLD]
+    ln = v["LN_ON"] >= 0.5
     H += [
         brick("SI", "Silicon (lossy)", ("-SI_H-BOX_H-SLAB_H", "-BOX_H-SLAB_H"), yw, ("Z_CH-L_OFF", "EL_L-Z_CH+L_OFF")),
         brick("SIO2 BOX", "SIO2", ("-BOX_H-SLAB_H", "-SLAB_H"), yw, zc),
+    ]
+    if ln:
+        H += [
         brick("SLAB", "LN", ("-SLAB_H", "0"), yw, zc),
         brick("SIO2 CLAD", "SIO2", ("0", "CLAD_H"), yw, zc),
         brick("OX OPEN", "Vacuum", ("0", "CLAD_H"), ("-GE-WG-M_OX", "GE+WG+M_OX"), zr),
         subtract("SIO2 CLAD", "OX OPEN"),
-    ]
-    lift = v["PAD_LIFT"] >= 0.5
-    if not lift:
+        ]
+    lift = ln and v["PAD_LIFT"] >= 0.5
+    if ln and not lift:
         H += [brick("OX PAD", "Vacuum", ("0", "CLAD_H"), (f"-({yo})", yo), ("Z_IN-M_OX", "0")),
               _mirror_z("OX PAD"),                                                  # -> OX PAD_1
               subtract("SIO2 CLAD", "OX PAD"), subtract("SIO2 CLAD", "OX PAD_1")]
-    H += [
+    if ln:
+        H += [
         extrude_rib("RIB"), mirror_copy_y("RIB"),                                  # line only: 0..EL_L
         brick("SIO2 CAP", "SIO2", ("0", "CAP_H"), ("YC-CAP_W/2", "YC+CAP_W/2"), zr),
         mirror_copy_y("SIO2 CAP"),
         insert("SIO2 CAP", "RIB"), insert("SIO2 CAP_1", "RIB_1"),
+        ]
+    H += [
         brick("EL WS", "Gold", mt, ("-WS/2", "WS/2"), zr),
         brick("EL WG", "Gold", mt, ("GE", "GE+WG"), zr),
     ] + pads(lift) + [
@@ -177,7 +185,7 @@ def build_history(params, sim, profile="normal"):
         brick("MESH GAP", "Vacuum", ("-SLAB_H", "MTX"), ("YC-GAP/2", "YC+GAP/2"), zr),
         mirror_copy_y("MESH GAP"),
         ("create group: meshgroup1", 'Group.Add "meshgroup1", "mesh"'),
-        ST.local_mesh("meshgroup1", mesh_steps(v, prof)),
+        ST.local_mesh("meshgroup1", mesh_steps(v, prof) if ln else _steps_no_ln(v, prof)),
         ('add items to group: "meshgroup1"',
          f'Group.AddItem "solid${C}:MESH GAP", "meshgroup1"\nGroup.AddItem "solid${C}:MESH GAP_1", "meshgroup1"'),
         ('add items to group: "Excluded from Simulation"',
@@ -196,11 +204,29 @@ def build_history(params, sim, profile="normal"):
     return H
 
 
+def _steps_no_ln(v, prof):
+    """Gap box cells without LN layers: y = GAP/n_gap, x cells of the same size across the gold."""
+    import math
+    hy = v["GAP"] / prof["n_gap"]
+    return [max(2, int(math.ceil(v["MTX"] / hy - 1e-9))), int(prof["n_gap"]), 1]
+
+
 def expected_solids(params):
-    return _b.expected_solids(params)
+    s = _b.expected_solids(params)
+    if evaluate_all(params)["LN_ON"] < 0.5:
+        drop = {f"{C}:{x}" for x in ("SLAB", "SIO2 CLAD", "RIB", "RIB_1", "SIO2 CAP", "SIO2 CAP_1")}
+        s = [x for x in s if x not in drop]
+    return s
 
 
-critical_gaps = _b.critical_gaps
+def critical_gaps(v):
+    if v["LN_ON"] >= 0.5:
+        return _b.critical_gaps(v)
+    yc = v["YC"]
+    return [("signal-ground gap", 1, yc - v["GAP"] / 2, yc + v["GAP"] / 2),
+            ("ground rim T_RIM", 1, v["GE"], v["GE"] + v["T_RIM"]),
+            ("metal MTX", 0, 0.0, v["MTX"])]
+
 line_footprint = _b.line_footprint
 
 
