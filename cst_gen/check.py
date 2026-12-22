@@ -213,9 +213,11 @@ class Replay:
         U = [self.e(x) for x in p["Uvector"]]
         V = [self.e(x) for x in p["Vvector"]]
         if U == [0.0, 1.0, 0.0] and V == [0.0, 0.0, 1.0]:
-            return self._extrude_yz(p)
+            return self._extrude_plane(p, 1, 2, 0)
+        if U == [0.0, 0.0, 1.0] and V == [1.0, 0.0, 0.0]:
+            return self._extrude_plane(p, 2, 0, 1)
         if U != [1.0, 0.0, 0.0] or V != [0.0, 1.0, 0.0]:
-            raise ValueError("checker supports extrusions with U = x, V = y (or U = y, V = z) only")
+            raise ValueError("checker supports extrusions with (U, V) = (x, y), (y, z) or (z, x) only")
         o, o0 = self.o(), [self.e(x) for x in p["Origin"]]
         poly = [[self.e(u) + o0[0] + o[0], self.e(v) + o0[1] + o[1]] for u, v in p.get("_pts", [])]
         if len(poly) > 1 and max(abs(poly[0][i] - poly[-1][i]) for i in (0, 1)) < 1e-12:
@@ -233,12 +235,14 @@ class Replay:
             raise ValueError(f'material {p["Material"][0]} not defined')
         self.S[name] = _solid(p["Material"][0], prisms=[{"poly": poly, "z0": min(z0, z0 + h), "z1": max(z0, z0 + h)}])
 
-    def _extrude_yz(self, p):
-        """Convex (y, z) profile extruded along +x (pads, tapers): an inscribed staircase of
-        boxes in z slices (never larger than the true shape, so a reported overlap is real);
-        the exact volume is kept in vcorr for the solid audit."""
+    def _extrude_plane(self, p, iu, iv, inn):
+        """Profile in the (U, V) plane (axes iu, iv) extruded along +normal (axis inn = U x V):
+        pads/tapers (U = y, V = z) and bond wires (U = z, V = x). Drawn as an inscribed
+        staircase of boxes in V slices (cut at every vertex, so each slice is exact up to the
+        linear edges; never larger than the true shape, so a reported overlap is real; any
+        number of intervals per slice); the exact volume is kept in vcorr for the solid audit."""
         o, o0 = self.o(), [self.e(x) for x in p["Origin"]]
-        poly = [[self.e(u) + o0[1] + o[1], self.e(v) + o0[2] + o[2]] for u, v in p.get("_pts", [])]
+        poly = [[self.e(u) + o0[iu] + o[iu], self.e(v) + o0[iv] + o[iv]] for u, v in p.get("_pts", [])]
         if len(poly) > 1 and max(abs(poly[0][i] - poly[-1][i]) for i in (0, 1)) < 1e-12:
             poly.pop()
         if len(poly) < 3:
@@ -246,35 +250,41 @@ class Replay:
         area = abs(sum(poly[i][0] * poly[i - 1][1] - poly[i - 1][0] * poly[i][1] for i in range(len(poly)))) / 2
         if area < 1e-15:
             raise ValueError("extrusion profile has zero area")
-        h, x0 = self.e(p["Height"][0]), o0[0] + o[0]
-        xa, xb = min(x0, x0 + h), max(x0, x0 + h)
+        h, n0 = self.e(p["Height"][0]), o0[inn] + o[inn]
+        na, nb = min(n0, n0 + h), max(n0, n0 + h)
 
-        def yspan(z):
-            ys = []
+        def spans(v):          # sorted u-intervals of the profile at height v (even-odd rule)
+            us = []
             for i in range(len(poly)):
-                (y1, z1), (y2, z2) = poly[i - 1], poly[i]
-                if min(z1, z2) - 1e-15 <= z <= max(z1, z2) + 1e-15:
-                    if abs(z2 - z1) < 1e-15:
-                        ys += [y1, y2]
-                    else:
-                        ys.append(y1 + (y2 - y1) * (z - z1) / (z2 - z1))
-            return (min(ys), max(ys)) if ys else None
-        zs = sorted({q[1] for q in poly})
-        cuts = sorted(set(zs) | {zs[0] + (zs[-1] - zs[0]) * k / 200 for k in range(201)})
+                (u1, v1), (u2, v2) = poly[i - 1], poly[i]
+                if (v1 <= v < v2) or (v2 <= v < v1):
+                    us.append(u1 + (u2 - u1) * (v - v1) / (v2 - v1))
+            us.sort()
+            return [(us[k], us[k + 1]) for k in range(0, len(us) - 1, 2)]
+        vs = sorted({q[1] for q in poly})
+        cuts = sorted(set(vs) | {vs[0] + (vs[-1] - vs[0]) * k / 400 for k in range(401)})
         boxes = []
-        for za, zb in zip(cuts[:-1], cuts[1:]):
-            if zb - za < 1e-15:
+        for va, vb in zip(cuts[:-1], cuts[1:]):
+            if vb - va < 1e-15:
                 continue
-            a, b = yspan(za + 1e-12 * (zb - za)), yspan(zb - 1e-12 * (zb - za))
-            if a and b and min(a[1], b[1]) > max(a[0], b[0]):
-                boxes.append([xa, xb, max(a[0], b[0]), min(a[1], b[1]), za, zb])
+            A, B = spans(va + 1e-9 * (vb - va)), spans(vb - 1e-9 * (vb - va))
+            if len(A) != len(B):
+                continue
+            for (a0, a1), (b0, b1) in zip(A, B):
+                lo, hi = max(a0, b0), min(a1, b1)
+                if hi > lo:
+                    r = [0.0] * 6
+                    r[2 * iu], r[2 * iu + 1] = lo, hi
+                    r[2 * iv], r[2 * iv + 1] = va, vb
+                    r[2 * inn], r[2 * inn + 1] = na, nb
+                    boxes.append(r)
         name = f'{p["Component"][0]}:{p["Name"][0]}'
         if name in self.S:
             raise ValueError(f"solid {name} already exists")
         if p["Material"][0] not in self.mats:
             raise ValueError(f'material {p["Material"][0]} not defined')
         s = _solid(p["Material"][0], boxes=boxes)
-        s["vcorr"] = area * (xb - xa) - sum(_vol(b) for b in boxes)
+        s["vcorr"] = area * (nb - na) - sum(_vol(b) for b in boxes)
         self.S[name] = s
 
     def _cylinder(self, p):

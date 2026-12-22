@@ -226,7 +226,7 @@ if DESIGN == "mzm4f":
         " else {const w=toW(val.CLAD_H+val.MTX,-val.BEND_R,val.EL_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+320,c.z-200)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
-if DESIGN in ("mzm5", "mzm5p", "mzm6p"):
+if DESIGN in ("mzm5", "mzm5p", "mzm6p", "mzm6b"):
     sub("const t=mode==='top'?val.MTX/2:val.Z_WIN+val.L_WIN/2;", "const t=mode==='top'?val.MTX/2:val.Z_END+val.T_L1/2;")
     sub("const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.W_RIM+0.003]", "const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.T_RIM+0.003]")
     cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
@@ -279,6 +279,22 @@ sub("""    if(!(U[0]===1&&U[1]===0&&U[2]===0&&V[0]===0&&V[1]===1&&V[2]===0)) thr
       if(A&&B&&Math.min(A[1],B[1])>Math.max(A[0],B[0])) s.boxes.push([xa,xb,Math.max(A[0],B[0]),Math.min(A[1],B[1]),za,zb]);}
      S.set(nm,s); log.push('extrude '+nm+' (y-z profile, drawn as '+s.boxes.length+' boxes)'); return;
     }
+    if(U[0]===0&&U[1]===0&&U[2]===1&&V[0]===1&&V[1]===0&&V[2]===0){
+     let pl=(p.pts||[]).map(q=>[ev(q[0])+o0[2]+o[2],ev(q[1])+o0[0]+o[0]]);
+     const f0=pl[0],l0=pl[pl.length-1]; if(pl.length>1&&Math.abs(f0[0]-l0[0])<1e-12&&Math.abs(f0[1]-l0[1])<1e-12) pl.pop();
+     const hh=ev(p.Height[0]), y0=o0[1]+o[1], ya=Math.min(y0,y0+hh), yb=Math.max(y0,y0+hh);
+     const spans=x=>{const zs=[];for(let i=0;i<pl.length;i++){const [z1,x1]=pl[(i+pl.length-1)%pl.length],[z2,x2]=pl[i];
+      if((x1<=x&&x<x2)||(x2<=x&&x<x1)) zs.push(z1+(z2-z1)*(x-x1)/(x2-x1))} zs.sort((a,b)=>a-b);
+      const r=[];for(let k=0;k+1<zs.length;k+=2)r.push([zs[k],zs[k+1]]);return r};
+     const xv=[...new Set(pl.map(q=>q[1]))].sort((a,b)=>a-b), lo=xv[0], hi=xv[xv.length-1];
+     const cuts=[...new Set(xv.concat([...Array(201).keys()].map(k=>lo+(hi-lo)*k/200)))].sort((a,b)=>a-b);
+     const nm=p.Component[0]+':'+p.Name[0]; if(S.has(nm)) throw new Error('solid '+nm+' already exists');
+     const s=mk(nm,p.Material[0]);
+     for(let k=0;k+1<cuts.length;k++){const xa=cuts[k],xb=cuts[k+1]; if(xb-xa<1e-15)continue;
+      const A=spans(xa+1e-9*(xb-xa)),B=spans(xb-1e-9*(xb-xa)); if(A.length!==B.length)continue;
+      for(let j=0;j<A.length;j++){const l=Math.max(A[j][0],B[j][0]),h=Math.min(A[j][1],B[j][1]); if(h>l) s.boxes.push([xa,xb,ya,yb,l,h])}}
+     S.set(nm,s); log.push('extrude '+nm+' (z-x profile, drawn as '+s.boxes.length+' boxes)'); return;
+    }
     if(!(U[0]===1&&U[1]===0&&U[2]===0&&V[0]===0&&V[1]===1&&V[2]===0)) throw new Error('viewer supports U = x, V = y (or U = y, V = z) only');""")
 if DESIGN == "mzm5p":
     sub("<title>Flat GSG test line with stepped tees — geometry check</title>",
@@ -295,6 +311,33 @@ if DESIGN == "mzm5p":
         " else {const w=toW(val.MTX,0,-val.TAP_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+330,c.z-260)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
+if DESIGN == "mzm6b":
+    sub("<title>Flat GSG test line with stepped tees — geometry check</title>",
+        "<title>Two chips joined by wedge wire bonds — geometry check</title>")
+    cut("<header>", "</header>", """<header>
+<h1>Two 6IS0001-D1 chips (gold on 8.3 µm SiO₂) joined by three gold wedge wire bonds</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm6b</b>. Each chip: line with stepped tees (6 tees, 1.16 mm) + 80 µm GSG pads; facing pad edges 100 µm apart (60 µm air gap between the chips). Bonds G-G, S-S, G-G from pad centre to pad centre: wedge feet 40 × 25 × 6 µm, inverted-U loop 75 µm high, apex at 35 % of the span (wedge-wedge asymmetry). Ports on the outer pads. Curved shapes are drawn as fine staircases (CST builds the true outline).</p>
+""")
+    cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
+<ul>
+<li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 8.3 µm (top at x = 0) → gold 2 µm; two separate chips on the bottom PEC (metal carrier).</li>
+<li><b>Chips:</b> each = mzm6p with 6 tees (line 1.16 mm), pads 80 µm (signal 80, grounds 200, gaps 50 µm), 50 µm tapers; chip ends 20 µm beyond its pads.</li>
+<li><b>Spacing:</b> facing pad edges 100 µm apart → 60 µm air gap between the chips.</li>
+<li><b>Bonds:</b> gold, Ø 17 µm, drawn as the equal-inductance square (14.8 µm); wedge feet 40 × 25 × 6 µm centred on the pads; loop = two quarter-ellipses, vertical at each heel, top 75 µm above the pads, apex at F_PEAK = 0.35 of the heel-to-heel span (0.5 = symmetric).</li>
+<li><b>Ports:</b> lumped at the outer pads (chip 1 input, chip 2 output): signal pad → PEC bridge 5 µm above, joining the ground pads.</li>
+<li><b>Solver:</b> TD up to 130 GHz, GPU on, PEC at x min, open elsewhere, 50 µm air above the wire tops.</li>
+""")
+    sub("<button id=\"cIso\">3D view</button>", "<button id=\"cIso\">Bonds (3D)</button><button id=\"cAll\">Whole assembly</button>")
+    sub("else {const w=toW(val.MTX,val.YC,3*val.PITCH);c.set(w[0],w[1],w[2]);cam.position.set(c.x+110,c.y+130,c.z+150)}",
+        "else if(kind==='all'){cam.position.set(c.x+d*0.35,c.y+d*0.45,c.z+d*0.55)}\n"
+        " else {const w=toW(val.MTX+0.03,0,(val.ZP1+val.ZP2)/2);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+180,c.z-330)}")
+    sub("$('cIso').addEventListener('click',()=>frame('iso'));",
+        "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
+    sub(" out.push(['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm centred in each gap over the ${f2(v.W_WG)} µm rib; cladding ${f2(v.CLAD_H)} µm only beyond |y| = ${f2(v.GE+v.WG+v.M_OX)} µm.`]);",
+        " out.push(['g',`Bonds: wire ${f2(v.A_W)} µm square (≡ Ø ${f2(v.D_W)} µm), top ${f2(v.H_LOOP)} µm above the pads, leg to leg ${f2(v.WZ2-v.WZ1)} µm, apex at ${(v.F_PEAK*100).toFixed(0)} % of the span; chip gap ${f2(v.G_PAD-2*v.CHIP_E)} µm.`]);")
+    sub("gold ${f2(v.MTX)} µm on the LN slab.", "gold ${f2(v.MTX)} µm.")
+    sub('id="hEx" min="1" max="100" value="20"> <b id="hExV">20</b>', 'id="hEx" min="1" max="100" value="1"> <b id="hExV">1</b>')
+    sub('id="lEx" min="1" max="100" value="30">', 'id="lEx" min="1" max="100" value="100">')
 if DESIGN == "mzm6p":
     sub(" out.push(['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm centred in each gap over the ${f2(v.W_WG)} µm rib; cladding ${f2(v.CLAD_H)} µm only beyond |y| = ${f2(v.GE+v.WG+v.M_OX)} µm.`]);",
         " out.push(['g',`Gold directly on the ${f2(v.BOX_H)} µm SiO₂ box; no LN, rib, cap or cladding.`]);")

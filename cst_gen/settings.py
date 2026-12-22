@@ -36,6 +36,8 @@ PROFILES = {
     "cw":       {"n_gap": 8,  "n_layer": 2, "cpw": 100, "stop_db": -35, "ratio": 100, "fmax": 60.0},
     # convergence check of cw: twice the cells across the gap and the thin LN layers
     "cwx":      {"n_gap": 16, "n_layer": 4, "cpw": 100, "stop_db": -35, "ratio": 100, "fmax": 60.0},
+    # cw up to 130 GHz (bond-wire / packaging studies)
+    "cw130":    {"n_gap": 8,  "n_layer": 2, "cpw": 100, "stop_db": -35, "ratio": 100, "fmax": 130.0},
 }
 
 

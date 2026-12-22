@@ -1480,6 +1480,11 @@ const P0 = [
 "1 = pads + tapers on the 3.6 um cladding (layout); 0 = on the slab, oxide opened"
 ],
 [
+"MAX_CELL",
+"0",
+"absolute max mesh cell (mm); 0 = model box edge / cpw (grows with the length)"
+],
+[
 "Z_IN",
 "-(TAP_L+PAD_L)",
 "pads' outer edge, input side (z)"
@@ -1599,6 +1604,22 @@ function replay(text){
      for(let k=0;k<n;k++){const za=zmin+(zmax-zmin)*k/n, zb=zmin+(zmax-zmin)*(k+1)/n, A=span(za+1e-12*(zb-za)), B=span(zb-1e-12*(zb-za));
       if(A&&B&&Math.min(A[1],B[1])>Math.max(A[0],B[0])) s.boxes.push([xa,xb,Math.max(A[0],B[0]),Math.min(A[1],B[1]),za,zb]);}
      S.set(nm,s); log.push('extrude '+nm+' (y-z profile, drawn as '+s.boxes.length+' boxes)'); return;
+    }
+    if(U[0]===0&&U[1]===0&&U[2]===1&&V[0]===1&&V[1]===0&&V[2]===0){
+     let pl=(p.pts||[]).map(q=>[ev(q[0])+o0[2]+o[2],ev(q[1])+o0[0]+o[0]]);
+     const f0=pl[0],l0=pl[pl.length-1]; if(pl.length>1&&Math.abs(f0[0]-l0[0])<1e-12&&Math.abs(f0[1]-l0[1])<1e-12) pl.pop();
+     const hh=ev(p.Height[0]), y0=o0[1]+o[1], ya=Math.min(y0,y0+hh), yb=Math.max(y0,y0+hh);
+     const spans=x=>{const zs=[];for(let i=0;i<pl.length;i++){const [z1,x1]=pl[(i+pl.length-1)%pl.length],[z2,x2]=pl[i];
+      if((x1<=x&&x<x2)||(x2<=x&&x<x1)) zs.push(z1+(z2-z1)*(x-x1)/(x2-x1))} zs.sort((a,b)=>a-b);
+      const r=[];for(let k=0;k+1<zs.length;k+=2)r.push([zs[k],zs[k+1]]);return r};
+     const xv=[...new Set(pl.map(q=>q[1]))].sort((a,b)=>a-b), lo=xv[0], hi=xv[xv.length-1];
+     const cuts=[...new Set(xv.concat([...Array(201).keys()].map(k=>lo+(hi-lo)*k/200)))].sort((a,b)=>a-b);
+     const nm=p.Component[0]+':'+p.Name[0]; if(S.has(nm)) throw new Error('solid '+nm+' already exists');
+     const s=mk(nm,p.Material[0]);
+     for(let k=0;k+1<cuts.length;k++){const xa=cuts[k],xb=cuts[k+1]; if(xb-xa<1e-15)continue;
+      const A=spans(xa+1e-9*(xb-xa)),B=spans(xb-1e-9*(xb-xa)); if(A.length!==B.length)continue;
+      for(let j=0;j<A.length;j++){const l=Math.max(A[j][0],B[j][0]),h=Math.min(A[j][1],B[j][1]); if(h>l) s.boxes.push([xa,xb,ya,yb,l,h])}}
+     S.set(nm,s); log.push('extrude '+nm+' (z-x profile, drawn as '+s.boxes.length+' boxes)'); return;
     }
     if(!(U[0]===1&&U[1]===0&&U[2]===0&&V[0]===0&&V[1]===1&&V[2]===0)) throw new Error('viewer supports U = x, V = y (or U = y, V = z) only');
     let poly=(p.pts||[]).map(q=>[ev(q[0])+o0[0]+o[0],ev(q[1])+o0[1]+o[1]]);
