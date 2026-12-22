@@ -147,6 +147,20 @@ class Replay:
         self.errors = []
         self.wcs_on = False
         self.org = [0.0, 0.0, 0.0]
+        self.wcs_n = [0.0, 0.0, 1.0]   # local WCS normal (w) and u axis, global coordinates
+        self.wcs_u = [1.0, 0.0, 0.0]
+        self.wires = []             # CST bond wires: {"name", "p1", "p2" (global), "height", ...}
+
+    def _rotated(self):
+        return self.wcs_on and (self.wcs_n != [0.0, 0.0, 1.0] or self.wcs_u != [1.0, 0.0, 0.0])
+
+    def to_global(self, uvw):
+        """Local (u, v, w) -> global (x, y, z); v = w x u."""
+        if not self.wcs_on:
+            return list(uvw)
+        n, u = self.wcs_n, self.wcs_u
+        v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]]
+        return [self.org[i] + uvw[0] * u[i] + uvw[1] * v[i] + uvw[2] * n[i] for i in range(3)]
 
     def e(self, s):
         return ev(s, self.v)
@@ -198,7 +212,23 @@ class Replay:
         if meth in ("Reset", "ResetBackground"):
             blk["p"] = {}
             return
-        if obj == "Brick" and meth == "Create":
+        if meth in ("Create", "Add") and obj != "Wire" and self._rotated():
+            raise ValueError("checker: only bond wires may be created in a rotated local WCS")
+        if obj == "Wire" and meth == "Add":
+            g1 = self.to_global([self.e(x) for x in p["Point1"][:3]])
+            g2 = self.to_global([self.e(x) for x in p["Point2"][:3]])
+            name = p["Name"][0]
+            if any(w["name"] == name for w in self.wires):
+                raise ValueError(f"wire {name} already exists")
+            if p.get("Material", [""])[0] not in self.mats:
+                raise ValueError(f'material {p.get("Material", ["?"])[0]} not defined')
+            self.wires.append({"name": name, "folder": p.get("Folder", [""])[0], "p1": g1, "p2": g2,
+                               "height": self.e(p["Height"][0]), "radius": self.e(p["Radius"][0]),
+                               "rel": self.e(p.get("RelativeCenterPosition", ["0.5"])[0]),
+                               "type": p.get("BondWireType", [""])[0], "term": p.get("Termination", [""])[0],
+                               "solid": p.get("SolidWireModel", ["False"])[0], "up": list(self.wcs_n) if self.wcs_on else [0.0, 0.0, 1.0],
+                               "mat": p["Material"][0]})
+        elif obj == "Brick" and meth == "Create":
             o = self.o()
             X = [self.e(x) + o[0] for x in p["Xrange"]]
             Y = [self.e(x) + o[1] for x in p["Yrange"]]
@@ -479,6 +509,17 @@ class Replay:
             del self.S[a[1]]
         elif cmd == "WCS.ActivateWCS":
             self.wcs_on = a[0] == "local"
+        elif cmd in ("WCS.SetNormal", "WCS.SetUVector", "WCS.SetOrigin"):
+            vec = [self.e(x) for x in a[:3]]
+            if cmd == "WCS.SetOrigin":
+                self.org = vec
+            else:
+                nrm = sum(x * x for x in vec) ** 0.5
+                vec = [x / nrm for x in vec]
+                if cmd == "WCS.SetNormal":
+                    self.wcs_n = vec
+                else:
+                    self.wcs_u = vec
         elif cmd == "WCS.MoveWCS":
             self.org = [self.org[i] + self.e(a[1 + i]) for i in range(3)]
         elif cmd == "Group.Add":

@@ -9,7 +9,12 @@ signal-signal (y = 0) and ground-ground (y = +-YB, centre of the ground pads).
           ONE_SUB = 0: two chips, each ending CHIP_E beyond its pads (air gap G_PAD - 2*CHIP_E).
           Bottom PEC (Xmin electric) = metal carrier.
 
-Bond wire (per bond): round gold wire of diameter D_W; wedge feet FOOT_L x FOOT_W x FOOT_T
+Bond wire (BW_TORUS = 0, default): CST's own Bond wire tool (Modeling: Shapes > Bond wire),
+type Spline, termination Extended, solid wire model, gold, radius D_W/2; from foot top to foot
+top, centreline apex WHC above the foot tops at RelativeCenterPosition F_PEAK. CST takes the
+wire height along the WCS normal, so the wires are drawn in a local WCS whose normal is +x
+(our vertical): local (u, v, w) = (y, z, x).
+Bond wire (BW_TORUS = 1, older option): round gold wire of diameter D_W; wedge feet FOOT_L x FOOT_W x FOOT_T
 centred on each facing pad. Loop = two circular arcs of round wire (tori, axis y, cut in half
 at the apex and at the foot top) meeting at the apex with a horizontal tangent; the wire top
 is H_LOOP above the pad top, the apex at F_PEAK of the landing-to-landing span:
@@ -58,6 +63,7 @@ PARAMS.update({
     "WHC":     ("H_LOOP-FOOT_T-WR",   "centreline apex height above the foot top"),
     "WR1":     ("((WZP-WZ1)*(WZP-WZ1)+WHC*WHC)/(2*WHC)", "arc radius, chip-1 side"),
     "WR2":     ("((WZ2-WZP)*(WZ2-WZP)+WHC*WHC)/(2*WHC)", "arc radius, chip-2 side"),
+    "BW_TORUS": ("0",         "0 = CST Bond wire tool (spline, extended); 1 = two cut torus arcs"),
     "MESH_BW": ("4",          "cells across the wire in the bond mesh boxes"),
 })
 SIM = dict(_6.SIM)
@@ -140,6 +146,40 @@ def bond(name, yc):
     return H
 
 
+def bondwire(name, yc):
+    """CST Bond wire (spline, extended termination, solid model), in the local WCS
+    (u, v, w) = (y, z, x): from foot top to foot top."""
+    return (f"define bondwire: Bondwires:{name}", f'''With Wire
+     .Reset
+     .Folder "Bondwires"
+     .Type "Bondwire"
+     .Name "{name}"
+     .BondWireType "Spline"
+     .Point1 "{yc}", "WZ1", "WX0", "False"
+     .Point2 "{yc}", "WZ2", "WX0", "False"
+     .Height "WHC"
+     .Radius "WR"
+     .RelativeCenterPosition "F_PEAK"
+     .Material "Gold"
+     .SolidWireModel "True"
+     .Termination "Extended"
+     .Add
+End With''')
+
+
+WCS_X_UP = [("activate local coordinates", 'WCS.ActivateWCS "local"'),
+            ("set wcs: normal +x (vertical), u = y, v = z",
+             'WCS.SetOrigin "0", "0", "0"\nWCS.SetNormal "1", "0", "0"\nWCS.SetUVector "0", "1", "0"')]
+WCS_GLOBAL = ("activate global coordinates", 'WCS.ActivateWCS "global"')
+
+
+def feet(tag, yc):
+    ft = ("MTX", "MTX+FOOT_T")
+    fy = (f"{yc}-FOOT_W/2", f"{yc}+FOOT_W/2")
+    return [brick(f"FOOT {tag}1", "Gold", ft, fy, ("ZP1-FOOT_L/2", "ZP1+FOOT_L/2")),
+            brick(f"FOOT {tag}2", "Gold", ft, fy, ("ZP2-FOOT_L/2", "ZP2+FOOT_L/2"))]
+
+
 def build_history(params, sim, profile="normal"):
     v = evaluate_all(params)
     prof = ST.profile(profile)
@@ -165,7 +205,11 @@ def build_history(params, sim, profile="normal"):
     # ---- chip 2 = chip 1 shifted by DZ ------------------------------------------------------
     H += ([] if one else [translate_copy("SI"), translate_copy("SIO2 BOX")]) + [translate_copy("EL WS")]   # -> *_1
     # ---- bond wires ------------------------------------------------------------------------
-    H += bond("BOND S", "0") + bond("BOND G", "YB") + [mirror_copy_y("BOND G")]       # -> BOND G_1
+    if v["BW_TORUS"] >= 0.5:
+        H += bond("BOND S", "0") + bond("BOND G", "YB") + [mirror_copy_y("BOND G")]   # -> BOND G_1
+    else:
+        H += feet("S", "0") + feet("GA", "YB") + feet("GB", "-YB")
+        H += WCS_X_UP + [bondwire("BOND S", "0"), bondwire("BOND G", "YB"), bondwire("BOND G_1", "-YB")] + [WCS_GLOBAL]
     # ---- ports: chip 1 input pads, chip 2 output pads ---------------------------------------
     top = "MTX"
     gi, go = "PAD_WS/2+PAD_GAP", "PAD_WS/2+PAD_GAP+PAD_WG"
@@ -189,7 +233,7 @@ def build_history(params, sim, profile="normal"):
     # ---- local mesh: line gaps (both chips), bond wires ---------------------------------------
     gaps = ["MESH GAP", "MESH GAP_1", "MESH GAP B", "MESH GAP B_1"]
     bw = ["MESH BOND S", "MESH BOND G", "MESH BOND G_1"]
-    zb = ("WZP-WR1-WR", "WZP+WR2+WR")
+    zb = ("WZP-WR1-WR", "WZP+WR2+WR") if v["BW_TORUS"] >= 0.5 else ("WZ1-2*WR", "WZ2+2*WR")
     xb = ("MTX", "MTX+H_LOOP")
     H += [
         brick("MESH GAP", "Vacuum", ("0", "MTX"), ("YC-GAP/2", "YC+GAP/2"), zr),
@@ -221,14 +265,17 @@ def _bond_steps(v):
     """Bond mesh boxes: cells of D_W/MESH_BW in every direction."""
     h = v["D_W"] / v["MESH_BW"]
     nx = math.ceil(v["H_LOOP"] / h - 1e-9)
-    nz = math.ceil((v["WR1"] + v["WR2"] + 2 * v["WR"]) / h - 1e-9)
+    span = v["WR1"] + v["WR2"] + 2 * v["WR"] if v["BW_TORUS"] >= 0.5 else v["WZ2"] - v["WZ1"] + 4 * v["WR"]
+    nz = math.ceil(span / h - 1e-9)
     return [int(nx), int(v["MESH_BW"]), int(nz)]
 
 
 def expected_solids(params):
-    one = evaluate_all(params)["ONE_SUB"] >= 0.5
-    s = ["SI", "SIO2 BOX", "EL WS"] + ([] if one else ["SI_1", "SIO2 BOX_1"]) + ["EL WS_1",
-         "BOND S", "BOND G", "BOND G_1",
+    v = evaluate_all(params)
+    one = v["ONE_SUB"] >= 0.5
+    bonds = (["BOND S", "BOND G", "BOND G_1"] if v["BW_TORUS"] >= 0.5 else
+             [f"FOOT {t}{k}" for t in ("S", "GA", "GB") for k in (1, 2)])
+    s = ["SI", "SIO2 BOX", "EL WS"] + ([] if one else ["SI_1", "SIO2 BOX_1"]) + ["EL WS_1"] + bonds + [
          "PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1",
          "MESH GAP", "MESH GAP_1", "MESH GAP B", "MESH GAP B_1",
          "MESH BOND S", "MESH BOND G", "MESH BOND G_1"]
@@ -254,6 +301,25 @@ def design_checks(v, R):
 
     if v["WHC"] <= 2 * v["WR"]:
         p.append("design: H_LOOP too low for the wire and foot")
+    if v["BW_TORUS"] < 0.5:
+        want = {"BOND S": 0.0, "BOND G": v["YB"], "BOND G_1": -v["YB"]}
+        got = {w["name"]: w for w in R.wires}
+        if set(got) != set(want):
+            p.append(f"bond wires: {sorted(got)} instead of {sorted(want)}")
+        for n, yc in want.items():
+            w = got.get(n)
+            if not w:
+                continue
+            for q, zp in (("p1", v["ZP1"]), ("p2", v["ZP2"])):
+                x, y, z = w[q]
+                if abs(x - v["WX0"]) > 1e-9 or abs(y - yc) > 1e-9 or abs(z - zp) > v["FOOT_L"] / 2 - v["WR"] + 1e-9:
+                    p.append(f"bond wire {n}: {q} not on its wedge foot top ({x*1e3:.2f}, {y*1e3:.2f}, {z*1e3:.2f}) um")
+            if w["up"] != [1.0, 0.0, 0.0]:
+                p.append(f"bond wire {n}: height direction {w['up']} is not +x (vertical)")
+            if (w["type"], w["term"], w["solid"], w["mat"]) != ("Spline", "Extended", "True", "Gold"):
+                p.append(f"bond wire {n}: not a solid gold spline wire with extended termination")
+            if abs(w["radius"] - v["D_W"] / 2) > 1e-12:
+                p.append(f"bond wire {n}: radius {w['radius']*1e3:.2f} um, not D_W/2")
     if v["FOOT_W"] < v["D_W"]:
         p.append("design: wedge foot narrower than the wire")
     return p

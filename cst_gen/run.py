@@ -194,6 +194,8 @@ def audit_solids(mws, R, log, res_dir):
             rows.append(f"{nm:36s} {mat:16s} {vol*1e9:14.1f} {want_v*1e9:14.1f} {dv:+8.3f}%  {'ok' if ok else '<<< CHECK'}")
             if not ok:
                 bad.append(f"{nm}: CST {mat} {vol*1e9:.1f} um3, expected {want_m} {want_v*1e9:.1f} um3")
+        elif any(w["name"] in nm for w in getattr(R, "wires", [])):
+            rows.append(f"{nm:36s} {mat:16s} {vol*1e9:14.1f} {'-':>14s} {'':9s}  bond wire (CST's own spline; not replayed)")
         else:
             rows.append(f"{nm:36s} {mat:16s} {vol*1e9:14.1f} {'-':>14s} {'':9s}  <<< NOT EXPECTED")
             bad.append(f"{nm}: present in CST but not in the design")

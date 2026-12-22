@@ -4274,7 +4274,7 @@ function checks(){
  const out=[], v=val;
  if(M.errs.length) for(const e of M.errs) out.push(['w','Replay error — '+e]);
  else out.push(['g',`History replayed with no errors: ${M.S.size} solids. ${val.WS_CORE!=null?'Each signal edge':'Each ground'} has ${Math.round(NW())} windows.`]);
- const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'); const bb=real.map(sbb); const ov=[];
+ const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'&&!s.wire); const bb=real.map(sbb); const ov=[];
  for(let i=0;i<real.length;i++)for(let j=i+1;j<real.length;j++){
   if(real[i].holes.has(real[j].name)||real[j].holes.has(real[i].name))continue;
   if([0,1,2].some(k=>Math.min(bb[i][2*k+1],bb[j][2*k+1])-Math.max(bb[i][2*k],bb[j][2*k])<=0))continue;

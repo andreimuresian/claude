@@ -135,7 +135,7 @@ function checks(){
  const out=[], v=val;
  if(M.errs.length) for(const e of M.errs) out.push(['w','Replay error — '+e]);
  else out.push(['g',`History replayed with no errors: ${M.S.size} solids. ${val.WS_CORE!=null?'Each signal edge':'Each ground'} has ${Math.round(NW())} windows.`]);
- const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'); const bb=real.map(sbb); const ov=[];
+ const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'&&!s.wire); const bb=real.map(sbb); const ov=[];
  for(let i=0;i<real.length;i++)for(let j=i+1;j<real.length;j++){
   if(real[i].holes.has(real[j].name)||real[j].holes.has(real[i].name))continue;
   if([0,1,2].some(k=>Math.min(bb[i][2*k+1],bb[j][2*k+1])-Math.max(bb[i][2*k],bb[j][2*k])<=0))continue;
@@ -261,7 +261,7 @@ if DESIGN in ("mzm5", "mzm5p", "mzm6p", "mzm6b"):
  const out=[], v=val;
  if(M.errs.length) for(const e of M.errs) out.push(['w','Replay error — '+e]);
  else out.push(['g',`History replayed with no errors: ${M.S.size} solids; ${Math.round(v.N_TEE)} tees per ground, line ${f2(v.EL_L)} µm.`]);
- const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'); const bb=real.map(sbb); const ov=[];
+ const real=[...M.S.values()].filter(s=>s.mat!=='Vacuum'&&!s.wire); const bb=real.map(sbb); const ov=[];
  for(let i=0;i<real.length;i++)for(let j=i+1;j<real.length;j++){
   if(real[i].holes.has(real[j].name)||real[j].holes.has(real[i].name))continue;
   if([0,1,2].some(k=>Math.min(bb[i][2*k+1],bb[j][2*k+1])-Math.max(bb[i][2*k],bb[j][2*k])<=0))continue;
@@ -325,18 +325,38 @@ if DESIGN == "mzm5p":
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
 if DESIGN == "mzm6b":
+    # CST bond wires (drawn approximately: vertical take-off, apex at RelativeCenterPosition)
+    sub("""   if(blk.obj==='Brick' && meth==='Create') run(()=>{""",
+        """   if(blk.obj==='Wire' && meth==='Add') run(()=>{
+    const g=q=>{const l=q.slice(0,3).map(ev); if(!wcsOn) return l; const n=wN,u=wU,v=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]];
+     return [0,1,2].map(i=>org[i]+l[0]*u[i]+l[1]*v[i]+l[2]*n[i])};
+    const P1=g(p.Point1),P2=g(p.Point2),hh=ev(p.Height[0]),r=ev(p.Radius[0]),rel=ev((p.RelativeCenterPosition||['0.5'])[0]);
+    const name='Bondwires:'+p.Name[0]; if(S.has(name)) throw new Error('wire '+name+' already exists');
+    const s=mk(name,p.Material[0]); s.wire=true; const zp=P1[2]+rel*(P2[2]-P1[2]), N=240;
+    const pt=t=>{const z=P1[2]+t*(P2[2]-P1[2]); const a=z<zp?(zp-z)/(zp-P1[2]):(z-zp)/(P2[2]-zp); return [P1[0]+hh*Math.sqrt(Math.max(0,1-a*a)),P1[1],z]};
+    for(let k=0;k<N;k++){const A=pt(k/N),B=pt((k+1)/N);
+     s.boxes.push([Math.min(A[0],B[0])-r*0.7,Math.max(A[0],B[0])+r*0.7,A[1]-r*0.7,A[1]+r*0.7,Math.min(A[2],B[2])-r*0.7,Math.max(A[2],B[2])+r*0.7])}
+    S.set(name,s); log.push('bond wire '+name+' (drawn approximately; CST builds its own spline)');
+   },at);
+   else if(blk.obj==='Brick' && meth==='Create') run(()=>{""")
+    sub(" let wcsOn=false, org=[0,0,0];", " let wcsOn=false, org=[0,0,0], wN=[0,0,1], wU=[1,0,0];")
+    sub("""   else if(cmd==='WCS.ActivateWCS'){wcsOn=a[0]==='local';log.push('WCS '+a[0])}""",
+        """   else if(cmd==='WCS.ActivateWCS'){wcsOn=a[0]==='local';log.push('WCS '+a[0])}
+   else if(cmd==='WCS.SetNormal'){wN=a.slice(0,3).map(ev)}
+   else if(cmd==='WCS.SetUVector'){wU=a.slice(0,3).map(ev)}
+   else if(cmd==='WCS.SetOrigin'){org=a.slice(0,3).map(ev)}""")
     sub("<title>Flat GSG test line with stepped tees — geometry check</title>",
         "<title>Two chips joined by wedge wire bonds — geometry check</title>")
     cut("<header>", "</header>", """<header>
 <h1>Two 6IS0001-D1 lines on one substrate (gold on 8.3 µm SiO₂) joined by three gold wedge wire bonds</h1>
-<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm6b</b>. Each chip: line with stepped tees (6 tees, 1.16 mm) + 80 µm GSG pads; facing pad edges 100 µm apart, on one continuous Si + SiO₂ substrate. Bonds G-G, S-S, G-G (round Ø 17 µm gold) from pad centre to pad centre: wedge feet 40 × 25 × 6 µm, loop of two circular arcs 75 µm high, apex at 35 % of the span (wedge-wedge asymmetry). Ports on the outer pads. Curved shapes are drawn as fine staircases (CST builds the true outline).</p>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm6b</b>. Each chip: line with stepped tees (6 tees, 1.16 mm) + 80 µm GSG pads; facing pad edges 100 µm apart, on one continuous Si + SiO₂ substrate. Bonds G-G, S-S, G-G: CST Bond wires (spline, extended termination, solid gold Ø 17 µm) on wedge feet 40 × 25 × 6 µm at the pad centres, 75 µm high, apex at 35 % of the span (wedge-wedge asymmetry). Ports on the outer pads. Curved shapes are drawn as fine staircases (CST builds the true outline).</p>
 """)
     cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
 <ul>
 <li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 8.3 µm (top at x = 0) → gold 2 µm; one continuous substrate under both lines, on the bottom PEC (metal carrier).</li>
 <li><b>Chips:</b> each = mzm6p with 6 tees (line 1.16 mm), pads 80 µm (signal 80, grounds 200, gaps 50 µm), 50 µm tapers; chip ends 20 µm beyond its pads.</li>
 <li><b>Spacing:</b> facing pad edges 100 µm apart, oxide continuous between them (ONE_SUB = 0 gives two chips with a 60 µm air gap).</li>
-<li><b>Bonds:</b> round gold wire Ø 17 µm; wedge feet 40 × 25 × 6 µm centred on the pads; loop = two circular arcs of round wire (cut tori) meeting at the apex with a horizontal tangent, top 75 µm above the pads, apex at F_PEAK = 0.35 of the span (0.5 = symmetric): near-vertical rise from chip 1, ~60° landing on chip 2.</li>
+<li><b>Bonds:</b> CST Bond wire tool: type Spline, termination Extended, solid wire model, gold, radius 8.5 µm (Ø 17 µm); from wedge-foot top to wedge-foot top (feet 40 × 25 × 6 µm centred on the pads); centreline apex 59.5 µm above the foot tops (wire top 75 µm above the pads) at RelativeCenterPosition 0.35 (0.5 = symmetric). Built in a local WCS with normal +x so the wire rises vertically. <i>The spline drawn here is approximate; CST computes its own.</i></li>
 <li><b>Ports:</b> lumped at the outer pads (chip 1 input, chip 2 output): signal pad → PEC bridge 5 µm above, joining the ground pads.</li>
 <li><b>Solver:</b> TD up to 130 GHz, GPU on, PEC at x min, open elsewhere, 50 µm air above the wire tops.</li>
 """)
@@ -347,7 +367,7 @@ if DESIGN == "mzm6b":
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
     sub(" out.push(['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm centred in each gap over the ${f2(v.W_WG)} µm rib; cladding ${f2(v.CLAD_H)} µm only beyond |y| = ${f2(v.GE+v.WG+v.M_OX)} µm.`]);",
-        " out.push(['g',`Bonds: round wire Ø ${f2(v.D_W)} µm (arcs R ${f2(v.WR1)} and ${f2(v.WR2)} µm), top ${f2(v.H_LOOP)} µm above the pads, leg to leg ${f2(v.WZ2-v.WZ1)} µm, apex at ${(v.F_PEAK*100).toFixed(0)} % of the span; pads ${f2(v.G_PAD)} µm apart, ${v.ONE_SUB>=0.5?'one substrate':'chip gap '+f2(v.G_PAD-2*v.CHIP_E)+' µm'}.`]);")
+        " out.push(['g',`Bonds: ${v.BW_TORUS>=0.5?'torus arcs':'CST spline bond wires'}, Ø ${f2(v.D_W)} µm, top ${f2(v.H_LOOP)} µm above the pads, leg to leg ${f2(v.WZ2-v.WZ1)} µm, apex at ${(v.F_PEAK*100).toFixed(0)} % of the span; pads ${f2(v.G_PAD)} µm apart, ${v.ONE_SUB>=0.5?'one substrate':'chip gap '+f2(v.G_PAD-2*v.CHIP_E)+' µm'}.`]);")
     sub("gold ${f2(v.MTX)} µm on the LN slab.", "gold ${f2(v.MTX)} µm.")
     sub('id="hEx" min="1" max="100" value="20"> <b id="hExV">20</b>', 'id="hEx" min="1" max="100" value="1"> <b id="hExV">1</b>')
     sub('id="lEx" min="1" max="100" value="30">', 'id="lEx" min="1" max="100" value="100">')
