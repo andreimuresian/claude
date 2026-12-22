@@ -226,7 +226,7 @@ if DESIGN == "mzm4f":
         " else {const w=toW(val.CLAD_H+val.MTX,-val.BEND_R,val.EL_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+320,c.z-200)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
-if DESIGN == "mzm5":
+if DESIGN in ("mzm5", "mzm5p"):
     sub("const t=mode==='top'?val.MTX/2:val.Z_WIN+val.L_WIN/2;", "const t=mode==='top'?val.MTX/2:val.Z_END+val.T_L1/2;")
     sub("const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.W_RIM+0.003]", "const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.T_RIM+0.003]")
     cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
@@ -263,5 +263,37 @@ if DESIGN == "mzm5":
 }
 
 """)
+# ---- extrusions in (y, z) along +x (pads, tapers) as inscribed staircases ---------
+sub("""    if(!(U[0]===1&&U[1]===0&&U[2]===0&&V[0]===0&&V[1]===1&&V[2]===0)) throw new Error('viewer supports U = x, V = y only');""",
+    """    if(U[0]===0&&U[1]===1&&U[2]===0&&V[0]===0&&V[1]===0&&V[2]===1){
+     let pl=(p.pts||[]).map(q=>[ev(q[0])+o0[1]+o[1],ev(q[1])+o0[2]+o[2]]);
+     const f0=pl[0],l0=pl[pl.length-1]; if(pl.length>1&&Math.abs(f0[0]-l0[0])<1e-12&&Math.abs(f0[1]-l0[1])<1e-12) pl.pop();
+     const hh=ev(p.Height[0]), x0=o0[0]+o[0], xa=Math.min(x0,x0+hh), xb=Math.max(x0,x0+hh);
+     const span=z=>{const ys=[];for(let i=0;i<pl.length;i++){const [y1,z1]=pl[(i+pl.length-1)%pl.length],[y2,z2]=pl[i];
+      if(z>=Math.min(z1,z2)-1e-15&&z<=Math.max(z1,z2)+1e-15){if(Math.abs(z2-z1)<1e-15)ys.push(y1,y2);else ys.push(y1+(y2-y1)*(z-z1)/(z2-z1))}}
+      return ys.length?[Math.min(...ys),Math.max(...ys)]:null};
+     const zs=pl.map(q=>q[1]), zmin=Math.min(...zs), zmax=Math.max(...zs), n=120;
+     const nm=p.Component[0]+':'+p.Name[0]; if(S.has(nm)) throw new Error('solid '+nm+' already exists');
+     const s=mk(nm,p.Material[0]);
+     for(let k=0;k<n;k++){const za=zmin+(zmax-zmin)*k/n, zb=zmin+(zmax-zmin)*(k+1)/n, A=span(za+1e-12*(zb-za)), B=span(zb-1e-12*(zb-za));
+      if(A&&B&&Math.min(A[1],B[1])>Math.max(A[0],B[0])) s.boxes.push([xa,xb,Math.max(A[0],B[0]),Math.min(A[1],B[1]),za,zb]);}
+     S.set(nm,s); log.push('extrude '+nm+' (y-z profile, drawn as '+s.boxes.length+' boxes)'); return;
+    }
+    if(!(U[0]===1&&U[1]===0&&U[2]===0&&V[0]===0&&V[1]===1&&V[2]===0)) throw new Error('viewer supports U = x, V = y (or U = y, V = z) only');""")
+if DESIGN == "mzm5p":
+    sub("<title>Flat GSG test line with stepped tees — geometry check</title>",
+        "<title>6IS0001-D1 line with GSG pads — geometry check</title>")
+    cut("<header>", "</header>", """<header>
+<h1>6IS0001-D1: flat GSG line with stepped tees (2.42 mm) + GSG input/output pads</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm5p</b>. Pads 80 µm long (signal 80 µm, grounds 200 µm, 50 µm apart), 50 µm linear tapers to the line; lumped ports at the pads' outer edge (signal pad → PEC bridge over the ground pads). Tapers are drawn as fine staircases (CST builds true polygons).</p>
+""")
+    sub("<li><b>Ports:</b> lumped (discrete face port, signal top → PEC bridge 5 µm above) at z = 0 and EL_L.</li>",
+        "<li><b>Pads:</b> 80 µm long; signal 80 µm, grounds 200 µm, 50 µm apart; 50 µm linear tapers to the line. Oxide opened over pads + tapers (+2.225 µm), rib and cap along the line only.</li>\n<li><b>Ports:</b> lumped at the pads' outer edge (z = −130 µm and EL_L + 130 µm): signal pad top → PEC bridge 5 µm above, joining both ground pads (like a GSG probe).</li>")
+    sub('<button id="cIso">3D view</button>', '<button id="cIso">Input pads (3D)</button><button id="cAll">Whole line</button>')
+    sub("else {const w=toW(val.MTX,val.YC,3*val.PITCH);c.set(w[0],w[1],w[2]);cam.position.set(c.x+110,c.y+130,c.z+150)}",
+        "else if(kind==='all'){cam.position.set(c.x+d*0.35,c.y+d*0.45,c.z+d*0.55)}\n"
+        " else {const w=toW(val.MTX,0,-val.TAP_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+330,c.z-260)}")
+    sub("$('cIso').addEventListener('click',()=>frame('iso'));",
+        "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
 open(os.path.join(HERE, f"{DESIGN}.html"), "w", encoding="utf-8").write(src)
 print(f"wrote cst_viewer/{DESIGN}.html")

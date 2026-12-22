@@ -4062,6 +4062,11 @@ const P0 = [
 "ZE_N",
 "4",
 "cells along ZE_L (4 -> 2 um)"
+],
+[
+"RIM_N",
+"0",
+"with MESH_FINE: cells across each ground rim W_RIM (0 = no rim box)"
 ]
 ];
 const KEY='cstv-mzm4a';
@@ -4155,7 +4160,21 @@ function replay(text){
    else if(blk.obj==='Extrude' && meth==='Create') run(()=>{
     if(p.Mode[0]!=='Pointlist') throw new Error('only Pointlist extrusions supported');
     const U=p.Uvector.map(ev), V=p.Vvector.map(ev), o0=p.Origin.map(ev), o=O();
-    if(!(U[0]===1&&U[1]===0&&U[2]===0&&V[0]===0&&V[1]===1&&V[2]===0)) throw new Error('viewer supports U = x, V = y only');
+    if(U[0]===0&&U[1]===1&&U[2]===0&&V[0]===0&&V[1]===0&&V[2]===1){
+     let pl=(p.pts||[]).map(q=>[ev(q[0])+o0[1]+o[1],ev(q[1])+o0[2]+o[2]]);
+     const f0=pl[0],l0=pl[pl.length-1]; if(pl.length>1&&Math.abs(f0[0]-l0[0])<1e-12&&Math.abs(f0[1]-l0[1])<1e-12) pl.pop();
+     const hh=ev(p.Height[0]), x0=o0[0]+o[0], xa=Math.min(x0,x0+hh), xb=Math.max(x0,x0+hh);
+     const span=z=>{const ys=[];for(let i=0;i<pl.length;i++){const [y1,z1]=pl[(i+pl.length-1)%pl.length],[y2,z2]=pl[i];
+      if(z>=Math.min(z1,z2)-1e-15&&z<=Math.max(z1,z2)+1e-15){if(Math.abs(z2-z1)<1e-15)ys.push(y1,y2);else ys.push(y1+(y2-y1)*(z-z1)/(z2-z1))}}
+      return ys.length?[Math.min(...ys),Math.max(...ys)]:null};
+     const zs=pl.map(q=>q[1]), zmin=Math.min(...zs), zmax=Math.max(...zs), n=120;
+     const nm=p.Component[0]+':'+p.Name[0]; if(S.has(nm)) throw new Error('solid '+nm+' already exists');
+     const s=mk(nm,p.Material[0]);
+     for(let k=0;k<n;k++){const za=zmin+(zmax-zmin)*k/n, zb=zmin+(zmax-zmin)*(k+1)/n, A=span(za+1e-12*(zb-za)), B=span(zb-1e-12*(zb-za));
+      if(A&&B&&Math.min(A[1],B[1])>Math.max(A[0],B[0])) s.boxes.push([xa,xb,Math.max(A[0],B[0]),Math.min(A[1],B[1]),za,zb]);}
+     S.set(nm,s); log.push('extrude '+nm+' (y-z profile, drawn as '+s.boxes.length+' boxes)'); return;
+    }
+    if(!(U[0]===1&&U[1]===0&&U[2]===0&&V[0]===0&&V[1]===1&&V[2]===0)) throw new Error('viewer supports U = x, V = y (or U = y, V = z) only');
     let poly=(p.pts||[]).map(q=>[ev(q[0])+o0[0]+o[0],ev(q[1])+o0[1]+o[1]]);
     const f=poly[0], l=poly[poly.length-1]; if(poly.length>1&&Math.abs(f[0]-l[0])<1e-12&&Math.abs(f[1]-l[1])<1e-12) poly.pop();
     if(poly.length<3) throw new Error('extrude needs ≥3 points');

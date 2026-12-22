@@ -67,7 +67,7 @@ def _prism_vol(q):
 def solid_volume(R, name):
     """Volume (mm^3) of a replayed solid: boxes + prisms, minus prisms inserted into it."""
     s = R.S[name]
-    v = sum(_vol(b) for b in s["boxes"]) + sum(_prism_vol(q) for q in s["prisms"])
+    v = sum(_vol(b) for b in s["boxes"]) + sum(_prism_vol(q) for q in s["prisms"]) + s.get("vcorr", 0.0)
     for h in s["holes"]:
         if h in R.S:
             v -= sum(_prism_vol(q) for q in R.S[h]["prisms"])
@@ -212,8 +212,10 @@ class Replay:
             raise ValueError("only Pointlist extrusions are supported by the checker")
         U = [self.e(x) for x in p["Uvector"]]
         V = [self.e(x) for x in p["Vvector"]]
+        if U == [0.0, 1.0, 0.0] and V == [0.0, 0.0, 1.0]:
+            return self._extrude_yz(p)
         if U != [1.0, 0.0, 0.0] or V != [0.0, 1.0, 0.0]:
-            raise ValueError("checker supports extrusions with U = x, V = y only")
+            raise ValueError("checker supports extrusions with U = x, V = y (or U = y, V = z) only")
         o, o0 = self.o(), [self.e(x) for x in p["Origin"]]
         poly = [[self.e(u) + o0[0] + o[0], self.e(v) + o0[1] + o[1]] for u, v in p.get("_pts", [])]
         if len(poly) > 1 and max(abs(poly[0][i] - poly[-1][i]) for i in (0, 1)) < 1e-12:
@@ -230,6 +232,50 @@ class Replay:
         if p["Material"][0] not in self.mats:
             raise ValueError(f'material {p["Material"][0]} not defined')
         self.S[name] = _solid(p["Material"][0], prisms=[{"poly": poly, "z0": min(z0, z0 + h), "z1": max(z0, z0 + h)}])
+
+    def _extrude_yz(self, p):
+        """Convex (y, z) profile extruded along +x (pads, tapers): an inscribed staircase of
+        boxes in z slices (never larger than the true shape, so a reported overlap is real);
+        the exact volume is kept in vcorr for the solid audit."""
+        o, o0 = self.o(), [self.e(x) for x in p["Origin"]]
+        poly = [[self.e(u) + o0[1] + o[1], self.e(v) + o0[2] + o[2]] for u, v in p.get("_pts", [])]
+        if len(poly) > 1 and max(abs(poly[0][i] - poly[-1][i]) for i in (0, 1)) < 1e-12:
+            poly.pop()
+        if len(poly) < 3:
+            raise ValueError("extrusion needs at least 3 points")
+        area = abs(sum(poly[i][0] * poly[i - 1][1] - poly[i - 1][0] * poly[i][1] for i in range(len(poly)))) / 2
+        if area < 1e-15:
+            raise ValueError("extrusion profile has zero area")
+        h, x0 = self.e(p["Height"][0]), o0[0] + o[0]
+        xa, xb = min(x0, x0 + h), max(x0, x0 + h)
+
+        def yspan(z):
+            ys = []
+            for i in range(len(poly)):
+                (y1, z1), (y2, z2) = poly[i - 1], poly[i]
+                if min(z1, z2) - 1e-15 <= z <= max(z1, z2) + 1e-15:
+                    if abs(z2 - z1) < 1e-15:
+                        ys += [y1, y2]
+                    else:
+                        ys.append(y1 + (y2 - y1) * (z - z1) / (z2 - z1))
+            return (min(ys), max(ys)) if ys else None
+        zs = sorted({q[1] for q in poly})
+        cuts = sorted(set(zs) | {zs[0] + (zs[-1] - zs[0]) * k / 200 for k in range(201)})
+        boxes = []
+        for za, zb in zip(cuts[:-1], cuts[1:]):
+            if zb - za < 1e-15:
+                continue
+            a, b = yspan(za + 1e-12 * (zb - za)), yspan(zb - 1e-12 * (zb - za))
+            if a and b and min(a[1], b[1]) > max(a[0], b[0]):
+                boxes.append([xa, xb, max(a[0], b[0]), min(a[1], b[1]), za, zb])
+        name = f'{p["Component"][0]}:{p["Name"][0]}'
+        if name in self.S:
+            raise ValueError(f"solid {name} already exists")
+        if p["Material"][0] not in self.mats:
+            raise ValueError(f'material {p["Material"][0]} not defined')
+        s = _solid(p["Material"][0], boxes=boxes)
+        s["vcorr"] = area * (xb - xa) - sum(_vol(b) for b in boxes)
+        self.S[name] = s
 
     def _cylinder(self, p):
         """Ring with axis x, drawn as an inscribed staircase of boxes (never larger than
@@ -302,10 +348,12 @@ class Replay:
             for k in range(1, reps + 1):
                 s["boxes"] += [f(b, k) for b in b0]
                 s["prisms"] += [g(q, k) for q in p0]
+            s["vcorr"] = s.get("vcorr", 0.0) * (reps + 1)
         elif copy:
             for k in range(1, reps + 1):
-                self.S[self.next_name(name)] = _solid(s["mat"], [f(b, k) for b in s["boxes"]],
-                                                      [g(q, k) for q in s["prisms"]])
+                c = _solid(s["mat"], [f(b, k) for b in s["boxes"]], [g(q, k) for q in s["prisms"]])
+                c["vcorr"] = s.get("vcorr", 0.0)
+                self.S[self.next_name(name)] = c
         else:
             s["boxes"] = [f(b, 1) for b in s["boxes"]]
             s["prisms"] = [g(q, 1) for q in s["prisms"]]
@@ -325,6 +373,7 @@ class Replay:
             A, B = self.get(a[0]), self.get(a[1])
             A["boxes"] += B["boxes"]
             A["prisms"] += B["prisms"]
+            A["vcorr"] = A.get("vcorr", 0.0) + B.get("vcorr", 0.0)
             del self.S[a[1]]
         elif cmd == "Solid.ChangeMaterial":
             s = self.get(a[0])
