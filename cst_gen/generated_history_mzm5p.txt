@@ -348,41 +348,6 @@ End With
 ' ===== boolean subtract shapes: component1:SIO2 CLAD, component1:OX OPEN
 Solid.Subtract "component1:SIO2 CLAD", "component1:OX OPEN"
 
-' ===== define brick: component1:OX PAD
-With Brick
-     .Reset
-     .Name "OX PAD"
-     .Component "component1"
-     .Material "Vacuum"
-     .Xrange "0", "CLAD_H"
-     .Yrange "-(PAD_WS/2+PAD_GAP+PAD_WG+M_OX)", "PAD_WS/2+PAD_GAP+PAD_WG+M_OX"
-     .Zrange "Z_IN-M_OX", "0"
-     .Create
-End With
-
-' ===== transform: mirror component1:OX PAD
-With Transform
-     .Reset
-     .Name "component1:OX PAD"
-     .Origin "Free"
-     .Center "0", "0", "Z_MID"
-     .PlaneNormal "0", "0", "1"
-     .MultipleObjects "True"
-     .GroupObjects "False"
-     .Repetitions "1"
-     .MultipleSelection "False"
-     .Destination ""
-     .Material ""
-     .AutoDestination "True"
-     .Transform "Shape", "Mirror"
-End With
-
-' ===== boolean subtract shapes: component1:SIO2 CLAD, component1:OX PAD
-Solid.Subtract "component1:SIO2 CLAD", "component1:OX PAD"
-
-' ===== boolean subtract shapes: component1:SIO2 CLAD, component1:OX PAD_1
-Solid.Subtract "component1:SIO2 CLAD", "component1:OX PAD_1"
-
 ' ===== define extrude: component1:RIB
 With Extrude
      .Reset
@@ -494,7 +459,7 @@ With Brick
      .Name "PAD S"
      .Component "component1"
      .Material "Gold"
-     .Xrange "0", "MTX"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
      .Yrange "-PAD_WS/2", "PAD_WS/2"
      .Zrange "Z_IN", "-TAP_L"
      .Create
@@ -510,7 +475,7 @@ With Extrude
      .Height "MTX"
      .Twist "0.0"
      .Taper "0.0"
-     .Origin "0.0", "0.0", "0.0"
+     .Origin "CLAD_H", "0.0", "0.0"
      .Uvector "0.0", "1.0", "0.0"
      .Vvector "0.0", "0.0", "1.0"
      .Point "-PAD_WS/2", "-TAP_L"
@@ -530,7 +495,7 @@ With Brick
      .Name "PAD G"
      .Component "component1"
      .Material "Gold"
-     .Xrange "0", "MTX"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
      .Yrange "PAD_WS/2+PAD_GAP", "PAD_WS/2+PAD_GAP+PAD_WG"
      .Zrange "Z_IN", "-TAP_L"
      .Create
@@ -546,7 +511,7 @@ With Extrude
      .Height "MTX"
      .Twist "0.0"
      .Taper "0.0"
-     .Origin "0.0", "0.0", "0.0"
+     .Origin "CLAD_H", "0.0", "0.0"
      .Uvector "0.0", "1.0", "0.0"
      .Vvector "0.0", "0.0", "1.0"
      .Point "PAD_WS/2+PAD_GAP", "-TAP_L"
@@ -559,6 +524,36 @@ End With
 
 ' ===== boolean add shapes: component1:PAD G, component1:TAP G
 Solid.Add "component1:PAD G", "component1:TAP G"
+
+' ===== define brick: component1:STEP S
+With Brick
+     .Reset
+     .Name "STEP S"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "MTX", "CLAD_H+MTX"
+     .Yrange "-WS/2", "WS/2"
+     .Zrange "0", "MTX"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:PAD S, component1:STEP S
+Solid.Add "component1:PAD S", "component1:STEP S"
+
+' ===== define brick: component1:STEP G
+With Brick
+     .Reset
+     .Name "STEP G"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "MTX", "CLAD_H+MTX"
+     .Yrange "GE", "GE+WG"
+     .Zrange "0", "MTX"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:PAD G, component1:STEP G
+Solid.Add "component1:PAD G", "component1:STEP G"
 
 ' ===== transform: mirror component1:PAD S
 With Transform
@@ -711,7 +706,7 @@ With Brick
      .Name "PEC BRIDGE LAT"
      .Component "component1"
      .Material "PEC"
-     .Xrange "MTX", "MTX+BR_H"
+     .Xrange "CLAD_H+MTX", "CLAD_H+MTX+BR_H"
      .Yrange "PAD_WS/2+PAD_GAP", "PAD_WS/2+PAD_GAP+PAD_WG"
      .Zrange "Z_IN+P_OFF", "Z_IN+P_OFF"
      .Create
@@ -740,7 +735,7 @@ With Brick
      .Name "PEC BRIDGE CENTRAL"
      .Component "component1"
      .Material "PEC"
-     .Xrange "MTX+PORT_H", "MTX+BR_H"
+     .Xrange "CLAD_H+MTX+PORT_H", "CLAD_H+MTX+BR_H"
      .Yrange "-(PAD_WS/2+PAD_GAP)", "PAD_WS/2+PAD_GAP"
      .Zrange "Z_IN+P_OFF", "Z_IN+P_OFF"
      .Create
@@ -778,7 +773,7 @@ With Brick
      .Name "PORT RECT"
      .Component "component1"
      .Material "Vacuum"
-     .Xrange "MTX", "MTX+PORT_H"
+     .Xrange "CLAD_H+MTX", "CLAD_H+MTX+PORT_H"
      .Yrange "-PAD_WS/2", "PAD_WS/2"
      .Zrange "Z_IN+P_OFF", "Z_IN+P_OFF"
      .Create
@@ -1017,8 +1012,8 @@ With DiscreteFacePort
      .CurrentAmplitude "1.0"
      .Monitor "True"
      .CenterEdge "True"
-     .SetP1 "True", "0.002", "0", "-0.13"
-     .SetP2 "True", "0.007", "0", "-0.13"
+     .SetP1 "True", "0.0056", "0", "-0.13"
+     .SetP2 "True", "0.0106", "0", "-0.13"
      .LocalCoordinates "False"
      .InvertDirection "False"
      .UseProjection "False"
@@ -1045,8 +1040,8 @@ With DiscreteFacePort
      .CurrentAmplitude "1.0"
      .Monitor "True"
      .CenterEdge "True"
-     .SetP1 "True", "0.002", "0", "2.55"
-     .SetP2 "True", "0.007", "0", "2.55"
+     .SetP1 "True", "0.0056", "0", "2.55"
+     .SetP2 "True", "0.0106", "0", "2.55"
      .LocalCoordinates "False"
      .InvertDirection "False"
      .UseProjection "False"

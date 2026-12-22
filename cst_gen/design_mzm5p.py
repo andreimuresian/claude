@@ -9,8 +9,10 @@ output pads, as on the layout:
 z: input pad -TAP_L-PAD_L .. -TAP_L, taper -TAP_L .. 0, line 0 .. EL_L, then the mirror image.
 Ports: lumped, signal pad top -> PEC bridge joining both ground pads (as a GSG probe), at
 P_OFF inside the pads' outer edge.
-Oxide over the pads (PAD_OX = 1): opened over a rectangle covering pads and tapers plus the
-M_OX margin, as over the line. PAD_OX = 0: the cladding stays around the gold.
+Oxide: OXV/OXR open only the line (z = 0 .. EL_L, + M_OX in y). Pads and tapers sit on the
+unetched 3.6 um cladding (PAD_LIFT = 1); at z = 0 (and EL_L) the gold coats the oxide edge:
+a wall MTX thick joins the raised tapers to the line gold on the LN.
+PAD_LIFT = 0: pads on the slab, oxide opened over pads + tapers (+ M_OX).
 
 Edit PARAMS below (or use --set NAME=EXPR). Lengths in mm.
 """
@@ -34,7 +36,7 @@ PARAMS.update({
     "TAP_L":   ("50/1000",   "taper length, pad -> line"),
     "CHIP_E":  ("20/1000",   "chip beyond the pads' outer edge (z)"),
     "P_OFF":   ("0",         "port plane inside the pads' outer edge (0 = at the edge)"),
-    "PAD_OX":  ("1",         "1 = oxide opened over pads + tapers (+ M_OX); 0 = cladding kept around the gold"),
+    "PAD_LIFT": ("1",        "1 = pads + tapers on the 3.6 um cladding (layout); 0 = on the slab, oxide opened"),
     "Z_IN":    ("-(TAP_L+PAD_L)", "pads' outer edge, input side (z)"),
     "Z_CH":    ("Z_IN-CHIP_E", "chip start (z)"),
     "Z_MID":   ("EL_L/2",    "centre of the device (mirror plane)"),
@@ -64,8 +66,8 @@ def _mirror_z(solid):
 End With''')
 
 
-def extrude_yz(name, mat, pts, height):
-    """Convex profile in (y, z), extruded along +x from x = 0 by `height`."""
+def extrude_yz(name, mat, pts, height, x0="0.0"):
+    """Convex profile in (y, z), extruded along +x from x = x0 by `height`."""
     body = "\n".join([f'     .Point "{pts[0][0]}", "{pts[0][1]}"'] +
                      [f'     .LineTo "{u}", "{w}"' for u, w in pts[1:] + [pts[0]]])
     return (f"define extrude: {C}:{name}", f'''With Extrude
@@ -77,7 +79,7 @@ def extrude_yz(name, mat, pts, height):
      .Height "{height}"
      .Twist "0.0"
      .Taper "0.0"
-     .Origin "0.0", "0.0", "0.0"
+     .Origin "{x0}", "0.0", "0.0"
      .Uvector "0.0", "1.0", "0.0"
      .Vvector "0.0", "0.0", "1.0"
 {body}
@@ -85,22 +87,32 @@ def extrude_yz(name, mat, pts, height):
 End With''')
 
 
-def pads():
-    """Input pads + tapers, mirrored to the output, united with the line electrodes."""
-    mt = ("0", "MTX")
+def pads(lift):
+    """Input pads + tapers (on the cladding if lift, with the step wall at z = 0), mirrored
+    to the output, united with the line electrodes."""
+    x0 = "CLAD_H" if lift else "0"
+    mt = (x0, f"{x0}+MTX")
     gi, go = "PAD_WS/2+PAD_GAP", "PAD_WS/2+PAD_GAP+PAD_WG"
-    return [
+    H = [
         brick("PAD S", "Gold", mt, ("-PAD_WS/2", "PAD_WS/2"), ("Z_IN", "-TAP_L")),
         extrude_yz("TAP S", "Gold", [("-PAD_WS/2", "-TAP_L"), ("PAD_WS/2", "-TAP_L"),
-                                     ("WS/2", "0"), ("-WS/2", "0")], "MTX"),
+                                     ("WS/2", "0"), ("-WS/2", "0")], "MTX", x0),
         add("PAD S", "TAP S"),
         brick("PAD G", "Gold", mt, (gi, go), ("Z_IN", "-TAP_L")),
-        extrude_yz("TAP G", "Gold", [(gi, "-TAP_L"), (go, "-TAP_L"), ("GE+WG", "0"), ("GE", "0")], "MTX"),
+        extrude_yz("TAP G", "Gold", [(gi, "-TAP_L"), (go, "-TAP_L"), ("GE+WG", "0"), ("GE", "0")], "MTX", x0),
         add("PAD G", "TAP G"),
+    ]
+    if lift:      # gold coating the oxide edge at z = 0: line gold (x 0..MTX) up to the taper
+        H += [brick("STEP S", "Gold", ("MTX", "CLAD_H+MTX"), ("-WS/2", "WS/2"), ("0", "MTX")),
+              add("PAD S", "STEP S"),
+              brick("STEP G", "Gold", ("MTX", "CLAD_H+MTX"), ("GE", "GE+WG"), ("0", "MTX")),
+              add("PAD G", "STEP G")]
+    H += [
         _mirror_z("PAD S"), _mirror_z("PAD G"),                                     # -> PAD S_1, PAD G_1
         add("EL WS", "PAD S"), add("EL WS", "PAD S_1"),
         add("EL WG", "PAD G"), add("EL WG", "PAD G_1"),
     ]
+    return H
 
 
 def build_history(params, sim, profile="normal"):
@@ -121,7 +133,8 @@ def build_history(params, sim, profile="normal"):
         brick("OX OPEN", "Vacuum", ("0", "CLAD_H"), ("-GE-WG-M_OX", "GE+WG+M_OX"), zr),
         subtract("SIO2 CLAD", "OX OPEN"),
     ]
-    if v["PAD_OX"] >= 0.5:
+    lift = v["PAD_LIFT"] >= 0.5
+    if not lift:
         H += [brick("OX PAD", "Vacuum", ("0", "CLAD_H"), (f"-({yo})", yo), ("Z_IN-M_OX", "0")),
               _mirror_z("OX PAD"),                                                  # -> OX PAD_1
               subtract("SIO2 CLAD", "OX PAD"), subtract("SIO2 CLAD", "OX PAD_1")]
@@ -132,18 +145,16 @@ def build_history(params, sim, profile="normal"):
         insert("SIO2 CAP", "RIB"), insert("SIO2 CAP_1", "RIB_1"),
         brick("EL WS", "Gold", mt, ("-WS/2", "WS/2"), zr),
         brick("EL WG", "Gold", mt, ("GE", "GE+WG"), zr),
-    ] + pads() + [
+    ] + pads(lift) + [
         mirror_copy_y("EL WG"),                                                    # -> EL WG_1 (with pads)
     ]
-    if v["PAD_OX"] < 0.5:
-        H += [insert("SIO2 CLAD", "EL WS"), insert("SIO2 CLAD", "EL WG"), insert("SIO2 CLAD", "EL WG_1")]
     if v["TEE_ON"] >= 0.5:
         H += _b.tee_aperture() + [
             repeat_united("TEE"),
             mirror_copy_y("TEE"),
             subtract("EL WG", "TEE"), subtract("EL WG_1", "TEE_1"),
         ]
-    top = "MTX"
+    top = "CLAD_H+MTX" if lift else "MTX"
     gi, go = "PAD_WS/2+PAD_GAP", "PAD_WS/2+PAD_GAP+PAD_WG"
     zp1 = "Z_IN+P_OFF"
     H += [
@@ -177,7 +188,8 @@ def build_history(params, sim, profile="normal"):
         H += _b.fine_mesh(v)
     z1 = v["Z_IN"] + v["P_OFF"]
     z2 = v["EL_L"] - z1
-    xa, xb = v["MTX"], v["MTX"] + v["PORT_H"]
+    xa = v["MTX"] + (v["CLAD_H"] if lift else 0.0)
+    xb = xa + v["PORT_H"]
     H += model.discrete_face_port(1, "PORT RECT", (xa, 0.0, z1), (xb, 0.0, z1))
     H += model.discrete_face_port(2, "PORT RECT_1", (xa, 0.0, z2), (xb, 0.0, z2))
     H += [ST.solver_td(prof), model.SOLVER_ACCEL, ("change solver type", 'ChangeSolverType "HF Time Domain"')]
@@ -200,6 +212,8 @@ def design_checks(v, R):
         p.append("design: tapers must widen from the line to the pads")
     if not (0 <= v["P_OFF"] < v["PAD_L"]):
         p.append("design: P_OFF must lie inside the pad (0 <= P_OFF < PAD_L)")
+    if v["PAD_LIFT"] >= 0.5 and v["MTX"] >= v["Z_END"]:
+        p.append("design: step wall (MTX) reaches the first tee")
     if v["CHIP_E"] < 0:
         p.append("design: CHIP_E < 0")
     return p

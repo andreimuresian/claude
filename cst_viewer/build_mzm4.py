@@ -285,10 +285,10 @@ if DESIGN == "mzm5p":
         "<title>6IS0001-D1 line with GSG pads — geometry check</title>")
     cut("<header>", "</header>", """<header>
 <h1>6IS0001-D1: flat GSG line with stepped tees (2.42 mm) + GSG input/output pads</h1>
-<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm5p</b>. Pads 80 µm long (signal 80 µm, grounds 200 µm, 50 µm apart), 50 µm linear tapers to the line; lumped ports at the pads' outer edge (signal pad → PEC bridge over the ground pads). Tapers are drawn as fine staircases (CST builds true polygons).</p>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm5p</b>. Pads 80 µm long (signal 80 µm, grounds 200 µm, 50 µm apart), 50 µm linear tapers to the line; pads and tapers on the 3.6 µm cladding, stepping down to the line at z = 0; lumped ports at the pads' outer edge (signal pad → PEC bridge over the ground pads). Tapers are drawn as fine staircases (CST builds true polygons).</p>
 """)
     sub("<li><b>Ports:</b> lumped (discrete face port, signal top → PEC bridge 5 µm above) at z = 0 and EL_L.</li>",
-        "<li><b>Pads:</b> 80 µm long; signal 80 µm, grounds 200 µm, 50 µm apart; 50 µm linear tapers to the line. Oxide opened over pads + tapers (+2.225 µm), rib and cap along the line only.</li>\n<li><b>Ports:</b> lumped at the pads' outer edge (z = −130 µm and EL_L + 130 µm): signal pad top → PEC bridge 5 µm above, joining both ground pads (like a GSG probe).</li>")
+        "<li><b>Pads:</b> 80 µm long; signal 80 µm, grounds 200 µm, 50 µm apart; 50 µm linear tapers to the line. Pads and tapers sit on the unetched 3.6 µm cladding; OXV/OXR open only the line, so at z = 0 and EL_L a 2 µm gold wall coats the oxide edge and steps down to the line on the LN. Rib and cap along the line only.</li>\n<li><b>Ports:</b> lumped at the pads' outer edge (z = −130 µm and EL_L + 130 µm): signal pad top → PEC bridge 5 µm above, joining both ground pads (like a GSG probe).</li>")
     sub('<button id="cIso">3D view</button>', '<button id="cIso">Input pads (3D)</button><button id="cAll">Whole line</button>')
     sub("else {const w=toW(val.MTX,val.YC,3*val.PITCH);c.set(w[0],w[1],w[2]);cam.position.set(c.x+110,c.y+130,c.z+150)}",
         "else if(kind==='all'){cam.position.set(c.x+d*0.35,c.y+d*0.45,c.z+d*0.55)}\n"

@@ -57,7 +57,7 @@ details summary{cursor:pointer;min-height:32px}
 <body>
 <header>
 <h1>6IS0001-D1: flat GSG line with stepped tees (2.42 mm) + GSG input/output pads</h1>
-<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm5p</b>. Pads 80 µm long (signal 80 µm, grounds 200 µm, 50 µm apart), 50 µm linear tapers to the line; lumped ports at the pads' outer edge (signal pad → PEC bridge over the ground pads). Tapers are drawn as fine staircases (CST builds true polygons).</p>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>mzm5p</b>. Pads 80 µm long (signal 80 µm, grounds 200 µm, 50 µm apart), 50 µm linear tapers to the line; pads and tapers on the 3.6 µm cladding, stepping down to the line at z = 0; lumped ports at the pads' outer edge (signal pad → PEC bridge over the ground pads). Tapers are drawn as fine staircases (CST builds true polygons).</p>
 </header>
 <main>
 <div class="top">
@@ -112,7 +112,7 @@ details summary{cursor:pointer;min-height:32px}
 <li><b>Electrodes:</b> gold 2 µm directly on the LN slab. Signal 34.7 µm, gaps 4.45 µm, grounds 49.55 µm.</li>
 <li><b>Oxide (OXV + OXR):</b> the 3.6 µm cladding is removed over the whole line and a 2.225 µm margin outside each ground; only a 2.0 × 1.4 µm SiO₂ cap stays, centred in each gap over the rib. No slab or box etch anywhere.</li>
 <li><b>Tees:</b> in each ground, a 3 µm rim along the gap, opened over 20 µm; behind it an 86 × 4 µm step, then a 66 × 9 µm step; bare LN slab inside. Pitch 180 µm, first and last slot edge 87 µm from the line ends; 13 tees → 2.42 mm (the measured 8 mm line has 44).</li>
-<li><b>Pads:</b> 80 µm long; signal 80 µm, grounds 200 µm, 50 µm apart; 50 µm linear tapers to the line. Oxide opened over pads + tapers (+2.225 µm), rib and cap along the line only.</li>
+<li><b>Pads:</b> 80 µm long; signal 80 µm, grounds 200 µm, 50 µm apart; 50 µm linear tapers to the line. Pads and tapers sit on the unetched 3.6 µm cladding; OXV/OXR open only the line, so at z = 0 and EL_L a 2 µm gold wall coats the oxide edge and steps down to the line on the LN. Rib and cap along the line only.</li>
 <li><b>Ports:</b> lumped at the pads' outer edge (z = −130 µm and EL_L + 130 µm): signal pad top → PEC bridge 5 µm above, joining both ground pads (like a GSG probe).</li>
 <li><b>Solver:</b> TD, GPU on, PEC at x min, open elsewhere, 50 µm air above.</li>
 </ul></ul>
@@ -473,41 +473,6 @@ End With
 ' ===== boolean subtract shapes: component1:SIO2 CLAD, component1:OX OPEN
 Solid.Subtract "component1:SIO2 CLAD", "component1:OX OPEN"
 
-' ===== define brick: component1:OX PAD
-With Brick
-     .Reset
-     .Name "OX PAD"
-     .Component "component1"
-     .Material "Vacuum"
-     .Xrange "0", "CLAD_H"
-     .Yrange "-(PAD_WS/2+PAD_GAP+PAD_WG+M_OX)", "PAD_WS/2+PAD_GAP+PAD_WG+M_OX"
-     .Zrange "Z_IN-M_OX", "0"
-     .Create
-End With
-
-' ===== transform: mirror component1:OX PAD
-With Transform
-     .Reset
-     .Name "component1:OX PAD"
-     .Origin "Free"
-     .Center "0", "0", "Z_MID"
-     .PlaneNormal "0", "0", "1"
-     .MultipleObjects "True"
-     .GroupObjects "False"
-     .Repetitions "1"
-     .MultipleSelection "False"
-     .Destination ""
-     .Material ""
-     .AutoDestination "True"
-     .Transform "Shape", "Mirror"
-End With
-
-' ===== boolean subtract shapes: component1:SIO2 CLAD, component1:OX PAD
-Solid.Subtract "component1:SIO2 CLAD", "component1:OX PAD"
-
-' ===== boolean subtract shapes: component1:SIO2 CLAD, component1:OX PAD_1
-Solid.Subtract "component1:SIO2 CLAD", "component1:OX PAD_1"
-
 ' ===== define extrude: component1:RIB
 With Extrude
      .Reset
@@ -619,7 +584,7 @@ With Brick
      .Name "PAD S"
      .Component "component1"
      .Material "Gold"
-     .Xrange "0", "MTX"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
      .Yrange "-PAD_WS/2", "PAD_WS/2"
      .Zrange "Z_IN", "-TAP_L"
      .Create
@@ -635,7 +600,7 @@ With Extrude
      .Height "MTX"
      .Twist "0.0"
      .Taper "0.0"
-     .Origin "0.0", "0.0", "0.0"
+     .Origin "CLAD_H", "0.0", "0.0"
      .Uvector "0.0", "1.0", "0.0"
      .Vvector "0.0", "0.0", "1.0"
      .Point "-PAD_WS/2", "-TAP_L"
@@ -655,7 +620,7 @@ With Brick
      .Name "PAD G"
      .Component "component1"
      .Material "Gold"
-     .Xrange "0", "MTX"
+     .Xrange "CLAD_H", "CLAD_H+MTX"
      .Yrange "PAD_WS/2+PAD_GAP", "PAD_WS/2+PAD_GAP+PAD_WG"
      .Zrange "Z_IN", "-TAP_L"
      .Create
@@ -671,7 +636,7 @@ With Extrude
      .Height "MTX"
      .Twist "0.0"
      .Taper "0.0"
-     .Origin "0.0", "0.0", "0.0"
+     .Origin "CLAD_H", "0.0", "0.0"
      .Uvector "0.0", "1.0", "0.0"
      .Vvector "0.0", "0.0", "1.0"
      .Point "PAD_WS/2+PAD_GAP", "-TAP_L"
@@ -684,6 +649,36 @@ End With
 
 ' ===== boolean add shapes: component1:PAD G, component1:TAP G
 Solid.Add "component1:PAD G", "component1:TAP G"
+
+' ===== define brick: component1:STEP S
+With Brick
+     .Reset
+     .Name "STEP S"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "MTX", "CLAD_H+MTX"
+     .Yrange "-WS/2", "WS/2"
+     .Zrange "0", "MTX"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:PAD S, component1:STEP S
+Solid.Add "component1:PAD S", "component1:STEP S"
+
+' ===== define brick: component1:STEP G
+With Brick
+     .Reset
+     .Name "STEP G"
+     .Component "component1"
+     .Material "Gold"
+     .Xrange "MTX", "CLAD_H+MTX"
+     .Yrange "GE", "GE+WG"
+     .Zrange "0", "MTX"
+     .Create
+End With
+
+' ===== boolean add shapes: component1:PAD G, component1:STEP G
+Solid.Add "component1:PAD G", "component1:STEP G"
 
 ' ===== transform: mirror component1:PAD S
 With Transform
@@ -836,7 +831,7 @@ With Brick
      .Name "PEC BRIDGE LAT"
      .Component "component1"
      .Material "PEC"
-     .Xrange "MTX", "MTX+BR_H"
+     .Xrange "CLAD_H+MTX", "CLAD_H+MTX+BR_H"
      .Yrange "PAD_WS/2+PAD_GAP", "PAD_WS/2+PAD_GAP+PAD_WG"
      .Zrange "Z_IN+P_OFF", "Z_IN+P_OFF"
      .Create
@@ -865,7 +860,7 @@ With Brick
      .Name "PEC BRIDGE CENTRAL"
      .Component "component1"
      .Material "PEC"
-     .Xrange "MTX+PORT_H", "MTX+BR_H"
+     .Xrange "CLAD_H+MTX+PORT_H", "CLAD_H+MTX+BR_H"
      .Yrange "-(PAD_WS/2+PAD_GAP)", "PAD_WS/2+PAD_GAP"
      .Zrange "Z_IN+P_OFF", "Z_IN+P_OFF"
      .Create
@@ -903,7 +898,7 @@ With Brick
      .Name "PORT RECT"
      .Component "component1"
      .Material "Vacuum"
-     .Xrange "MTX", "MTX+PORT_H"
+     .Xrange "CLAD_H+MTX", "CLAD_H+MTX+PORT_H"
      .Yrange "-PAD_WS/2", "PAD_WS/2"
      .Zrange "Z_IN+P_OFF", "Z_IN+P_OFF"
      .Create
@@ -1142,8 +1137,8 @@ With DiscreteFacePort
      .CurrentAmplitude "1.0"
      .Monitor "True"
      .CenterEdge "True"
-     .SetP1 "True", "0.002", "0", "-0.13"
-     .SetP2 "True", "0.007", "0", "-0.13"
+     .SetP1 "True", "0.0056", "0", "-0.13"
+     .SetP2 "True", "0.0106", "0", "-0.13"
      .LocalCoordinates "False"
      .InvertDirection "False"
      .UseProjection "False"
@@ -1170,8 +1165,8 @@ With DiscreteFacePort
      .CurrentAmplitude "1.0"
      .Monitor "True"
      .CenterEdge "True"
-     .SetP1 "True", "0.002", "0", "2.55"
-     .SetP2 "True", "0.007", "0", "2.55"
+     .SetP1 "True", "0.0056", "0", "2.55"
+     .SetP2 "True", "0.0106", "0", "2.55"
      .LocalCoordinates "False"
      .InvertDirection "False"
      .UseProjection "False"
@@ -1475,9 +1470,9 @@ const P0 = [
 "port plane inside the pads' outer edge (0 = at the edge)"
 ],
 [
-"PAD_OX",
+"PAD_LIFT",
 "1",
-"1 = oxide opened over pads + tapers (+ M_OX); 0 = cladding kept around the gold"
+"1 = pads + tapers on the 3.6 um cladding (layout); 0 = on the slab, oxide opened"
 ],
 [
 "Z_IN",
