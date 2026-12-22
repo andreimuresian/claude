@@ -48,6 +48,8 @@ def profile(name):
 def mesh_global(prof):
     """Global hexahedral mesh settings (same keys as your verified project)."""
     cpw, ratio = prof["cpw"], prof["ratio"]
+    mc = float(prof.get("maxcell", 0) or 0)          # > 0: absolute max cell (mm), length-independent
+    ab, ms = ("1", f"{mc:g}") if mc > 0 else ("0", "0")
     return ("set mesh properties (Hexahedral FIT)", f'''With Mesh
      .MeshType "PBA"
      .SetCreator "High Frequency"
@@ -62,11 +64,11 @@ With MeshSettings
      'MAX CELL - GEOMETRY REFINEMENT
      .Set "StepsPerBoxNear", "{cpw}"
      .Set "StepsPerBoxFar", "{cpw}"
-     .Set "MaxStepNear", "0"
-     .Set "MaxStepFar", "0"
+     .Set "MaxStepNear", "{ms}"
+     .Set "MaxStepFar", "{ms}"
      .Set "ModelBoxDescrNear", "maxedge"
      .Set "ModelBoxDescrFar", "maxedge"
-     .Set "UseMaxStepAbsolute", "0"
+     .Set "UseMaxStepAbsolute", "{ab}"
      .Set "GeometryRefinementSameAsNear", "1"
      'MIN CELL
      .Set "UseRatioLimitGeometry", "1"

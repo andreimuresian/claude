@@ -38,6 +38,7 @@ PARAMS.update({
     "P_OFF":   ("0",         "port plane inside the pads' outer edge (0 = at the edge)"),
     "LN_ON":   ("1",         "1 = TFLN stack (slab, rib, cap, cladding); 0 = gold directly on the SiO2 box"),
     "PAD_LIFT": ("1",        "1 = pads + tapers on the 3.6 um cladding (layout); 0 = on the slab, oxide opened"),
+    "MAX_CELL": ("0",        "absolute max mesh cell (mm); 0 = model box edge / cpw (grows with the length)"),
     "Z_IN":    ("-(TAP_L+PAD_L)", "pads' outer edge, input side (z)"),
     "Z_CH":    ("Z_IN-CHIP_E", "chip start (z)"),
     "Z_MID":   ("EL_L/2",    "centre of the device (mirror plane)"),
@@ -178,7 +179,7 @@ def build_history(params, sim, profile="normal"):
         ST.boundaries("open" if v["BOT_OPEN"] >= 0.5 else sim.get("XMIN_BOUNDARY", "electric"),
                       "magnetic" if v["SYM_Y"] >= 0.5 else "none"),
         model.clear_picks(),
-        ST.mesh_global(prof),
+        ST.mesh_global(dict(prof, maxcell=v["MAX_CELL"])),
         ST.background(v["AIR_X"]),
     ]
     H += [
