@@ -44,6 +44,10 @@ PARAMS.update({
     "PIL_D":    ("30/1000", "pillar diameter (used when SEP > 0)"),
     "ZJ1":      ("EL_L+TAP_L+PAD_L/2", "centre of the pads joining lines 1 and 3 (z)"),
     "ZJ2":      ("DZ-TAP_L-PAD_L/2",   "centre of the pads joining lines 3 and 2 (z)"),
+    "N_CAP":    ("0",       "SnAg solder caps per pillar: 0, 1 (lower pads) or 2 (both ends); total height stays SEP"),
+    "CAP_T":    ("10/1000", "solder thickness after bonding (each cap)"),
+    "CAP_D":    ("36/1000", "solder diameter after bonding (slight bulge around the pillar)"),
+    "MESH_CAP": ("6",       "cells across the solder thickness"),
     "MESH_PIL": ("8",       "cells across the pillar diameter"),
     "L_PORTS":  ("DZ+EL_L-2*(Z_IN+P_OFF)", "port-to-port length along z (3 lines, 2 joints)"),
     "SYM_Y":    ("1",       "1 = magnetic symmetry plane y = 0"),
@@ -142,28 +146,53 @@ def cylinder_x(name, mat, dia, xr, yc, zc):
 End With''')
 
 
-def pillars():
-    """One round copper pillar per pad, from the lower gold to the flipped gold."""
-    H = [MAT_COPPER]
-    for tag, yc, zc in JOINTS:
-        H.append(cylinder_x(f"PIL {tag}", "Copper", "PIL_D", ("MTX", "XF0"), yc, zc))
-        if tag[0] == "G":
-            H.append(mirror_copy_y(f"PIL {tag}"))
+def _snag():
+    """SnAg solder, same keys as the project's Gold: lossy metal, 8.1e6 S/m
+    (Sn-3.5Ag, 12.3 uOhm.cm: NIST lead-free solder database v4)."""
+    t = model.MAT_GOLD[1]
+    for old, new in (('"Gold"', '"SnAg"'), ("4.561e+007", "8.1e+006"), ('.Rho "19320.0"', '.Rho "7360.0"'),
+                     ('"314.0"', '"55.0"'), ('.SpecificHeat "130"', '.SpecificHeat "220"'),
+                     ('.YoungsModulus "78"', '.YoungsModulus "50"'), ('.PoissonsRatio "0.42"', '.PoissonsRatio "0.36"'),
+                     ('.ThermalExpansionRate "14"', '.ThermalExpansionRate "22"'),
+                     ('.Colour "1", "1", "0"', '.Colour "0.55", "0.6", "0.7"')):
+        assert old in t, old
+        t = t.replace(old, new)
+    return ("define material: SnAg", t)
+
+
+MAT_SNAG = _snag()
+
+
+def layers(v):
+    """The joint from bottom to top: [(prefix, material, diameter expr, x0 expr, x1 expr)]."""
+    n = round(v["N_CAP"])
+    out = [("PIL", "Copper", "PIL_D", "MTX+CAP_T" if n >= 1 else "MTX", "XF0-CAP_T" if n >= 2 else "XF0")]
+    if n >= 1:
+        out.append(("CAP", "SnAg", "CAP_D", "MTX", "MTX+CAP_T"))
+    if n >= 2:
+        out.append(("CAP2", "SnAg", "CAP_D", "XF0-CAP_T", "XF0"))
+    return out
+
+
+def joint_solids(v, mesh=False):
+    """Copper pillars and solder caps on every pad (mesh = True: their refinement boxes)."""
+    H = [] if mesh else [MAT_COPPER] + ([MAT_SNAG] if round(v["N_CAP"]) else [])
+    for pre, mat, dia, x0, x1 in layers(v):
+        for tag, yc, zc in JOINTS:
+            name = f"MESH {pre} {tag}" if mesh else f"{pre} {tag}"
+            H.append(brick(name, "Vacuum", (x0, x1), (f"{yc}-{dia}/2", f"{yc}+{dia}/2"), (f"{zc}-{dia}/2", f"{zc}+{dia}/2"))
+                     if mesh else cylinder_x(name, mat, dia, (x0, x1), yc, zc))
+            if tag[0] == "G":
+                H.append(mirror_copy_y(name))
     return H
 
 
-def mesh_pillars():
-    H = []
-    for tag, yc, zc in JOINTS:
-        H.append(brick(f"MESH PIL {tag}", "Vacuum", ("MTX", "XF0"), (f"{yc}-PIL_D/2", f"{yc}+PIL_D/2"),
-                       (f"{zc}-PIL_D/2", f"{zc}+PIL_D/2")))
-        if tag[0] == "G":
-            H.append(mirror_copy_y(f"MESH PIL {tag}"))
-    return H
+def names_of(pre):
+    return [n for tag, *_ in JOINTS for n in ([f"{pre} {tag}"] + ([f"{pre} {tag}_1"] if tag[0] == "G" else []))]
 
 
-def pillar_names():
-    return [n for tag, *_ in JOINTS for n in ([f"PIL {tag}"] + ([f"PIL {tag}_1"] if tag[0] == "G" else []))]
+def joint_names(v):
+    return [n for pre, *_ in layers(v) for n in names_of(pre)]
 
 
 def build_history(params, sim, profile="normal"):
@@ -183,7 +212,7 @@ def build_history(params, sim, profile="normal"):
          brick("FLIP SI", "Silicon (lossy)", ("XF1+BOX_H", "XF1+BOX_H+SI_H"), yw, zf)]
     H += electrodes(v["TEE_ON"] >= 0.5, v["SEP"] <= 0)
     if v["SEP"] > 0:
-        H += pillars()
+        H += joint_solids(v)
     H += [
         brick("PEC BRIDGE LAT", "PEC", (top, f"{top}+BR_H"), (gi, go), (zp1, zp1)),
         mirror_copy_y("PEC BRIDGE LAT"),
@@ -206,14 +235,19 @@ def build_history(params, sim, profile="normal"):
         brick("MESH GAP F", "Vacuum", ("XF0", "XF1"), yg, ("DF", "DF+EL_L")),
         mirror_copy_y("MESH GAP F"),
     ]
-    mp = ["MESH " + n for n in pillar_names()] if v["SEP"] > 0 else []
+    mp = ["MESH " + n for n in joint_names(v)] if v["SEP"] > 0 else []
     if mp:
         h = v["PIL_D"] / v["MESH_PIL"]
         n = int(v["MESH_PIL"])
-        H += mesh_pillars() + [
-            ("create group: meshgroup2", 'Group.Add "meshgroup2", "mesh"'),
-            ST.local_mesh("meshgroup2", [math.ceil(v["SEP"] / h - 1e-9), n, n]),
-            ('add items to group: "meshgroup2"', "\n".join(f'Group.AddItem "solid${C}:{m}", "meshgroup2"' for m in mp))]
+        nc = round(v["N_CAP"])
+        groups = [("meshgroup2", names_of("PIL"), [math.ceil((v["SEP"] - nc * v["CAP_T"]) / h - 1e-9), n, n])]
+        if nc:
+            m = math.ceil(v["CAP_D"] / h - 1e-9)
+            groups.append(("meshgroup3", names_of("CAP") + (names_of("CAP2") if nc > 1 else []), [int(v["MESH_CAP"]), m, m]))
+        H += joint_solids(v, mesh=True)
+        for g, items, steps in groups:
+            H += [(f"create group: {g}", f'Group.Add "{g}", "mesh"'), ST.local_mesh(g, steps),
+                  (f'add items to group: "{g}"', "\n".join(f'Group.AddItem "solid${C}:MESH {m}", "{g}"' for m in items))]
     H += [
         ("create group: meshgroup1", 'Group.Add "meshgroup1", "mesh"'),
         ST.local_mesh("meshgroup1", _p._steps_no_ln(v, prof)),
@@ -232,8 +266,9 @@ def build_history(params, sim, profile="normal"):
 
 def expected_solids(params):
     s = ["SI", "SIO2 BOX", "FLIP SIO2 BOX", "FLIP SI", "EL WS"]
-    if evaluate_all(params)["SEP"] > 0:
-        s += ["FLIP WS", "EL WS_1"] + pillar_names() + ["MESH " + n for n in pillar_names()]
+    v = evaluate_all(params)
+    if v["SEP"] > 0:
+        s += ["FLIP WS", "EL WS_1"] + joint_names(v) + ["MESH " + n for n in joint_names(v)]
     return [f"{C}:{x}" for x in s + ["PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1",
                                      "MESH GAP", "MESH GAP_1", "MESH GAP B", "MESH GAP B_1", "MESH GAP F", "MESH GAP F_1"]]
 
@@ -269,20 +304,30 @@ def design_checks(v, R):
     if got != want:
         p.append(f"design: flipped pads do not face the lower pads exactly: {got} um instead of {want} um")
     if v["SEP"] > 0:
-        if v["PIL_D"] > min(v["PAD_WS"], v["PAD_WG"], v["PAD_L"]):
-            p.append("design: pillar wider than the pad")
+        from check import bbox, pieces
+        from expr import ev
+        nc = round(v["N_CAP"])
+        if v["N_CAP"] not in (0, 1, 2):
+            p.append("design: N_CAP must be 0, 1 or 2")
+        if v["SEP"] <= nc * v["CAP_T"]:
+            p.append("design: the solder caps leave no copper pillar")
+        if nc and v["CAP_D"] < v["PIL_D"]:
+            p.append("design: solder narrower than the pillar")
+        if max(v["PIL_D"], v["CAP_D"] if nc else 0) > min(v["PAD_WS"], v["PAD_WG"], v["PAD_L"]):
+            p.append("design: pillar or solder wider than the pad")
         yb = v["PAD_WS"] / 2 + v["PAD_GAP"] + v["PAD_WG"] / 2
-        r = v["PIL_D"] / 2
-        for n in pillar_names():
-            if f"{C}:{n}" not in R.S:
-                continue                                        # reported as missing
-            from check import bbox, pieces
-            b = bbox(pieces(R.S[f"{C}:{n}"]))
-            yc = 0.0 if n[4] == "S" else (-yb if n.endswith("_1") else yb)
-            zc = (zj[0] if n[6] == "A" else zj[1]) + v["PAD_L"] / 2
-            w = [v["MTX"], v["XF0"], yc - r, yc + r, zc - r, zc + r]
-            if any(abs(x - y) > 1e-2 * r for x, y in zip(b, w)):
-                p.append(f"design: pillar {n} is not centred between its two pads: {b} instead of {w}")
+        for pre, mat, dia, x0, x1 in layers(v):
+            r = v[dia] / 2
+            for n in names_of(pre):
+                sd = R.S.get(f"{C}:{n}")
+                if sd is None:
+                    continue                                    # reported as missing
+                b, t = bbox(pieces(sd)), n[len(pre) + 1:]
+                yc = 0.0 if t[0] == "S" else (-yb if n.endswith("_1") else yb)
+                zc = (zj[0] if t[2] == "A" else zj[1]) + v["PAD_L"] / 2
+                w = [ev(x0, v), ev(x1, v), yc - r, yc + r, zc - r, zc + r]
+                if sd["mat"] != mat or any(abs(x - y) > 1e-2 * r for x, y in zip(b, w)):
+                    p.append(f"design: {n} ({sd['mat']}) is not centred on its pads: {b} instead of {w}")
     if v["Z_IN"] + v["P_OFF"] > v["DF"] + v["Z_CH"] - 0.1:
         p.append("design: the flipped chip covers port 1")
     return p
