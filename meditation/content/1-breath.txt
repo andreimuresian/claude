@@ -1,0 +1,149 @@
+@path breath | The Breath Discourse | Early Buddhism | The oldest complete training we have in one sitting posture: sixteen steps with the breath, then the elements of the body, then death, then letting go. | It follows the discourse on mindfulness of breathing (Majjhima Nikāya 118) in its own order, with three companions from the same collections. Day by day the attention goes from counting, to the body, to feeling, to the mind itself, and finally to what cannot be kept.
+=== breath-1 | 1 | Counting like a grain measurer | Ten breaths, no more, no fewer than five
+src: Visuddhimagga VIII.189–193 (Buddhaghosa, 5th century CE)
+quote: He should at first do it slowly, as a grain measurer does. For a grain measurer, having filled his measure, says “One,” and empties it, and then refilling it, he goes on saying “One, one.”
+quotesrc: Visuddhimagga VIII.191, trans. Ñāṇamoli
+teach: Counting is not a beginner's trick that serious people skip. In the great 5th-century manual it is the first of eight stages, and the rules are exact. Never count fewer than five, because the mind gets cramped like cattle in a small pen. Never go past ten, because then the mind rests on the numbers and forgets the breath. Never break the series.
+teach: The count is doubled, “one, one… two, two…”, because a grain measurer keeps repeating the number while he pours and picks out the dirt. The number is said for as long as the breath is actually there. Counting is the pole you hold in a fast current. Once the boat is steady, you put it down.
+off: Once today, while waiting for something, count ten breaths the doubled way. If you lose the number, start at one without comment.
+rec: 15
+---
+1 2 | Find the place where the breath touches. The rims of the nostrils, or the upper lip. Do not follow the air inside, and do not follow it out. Stay where it touches.
+1 3 | Now count. For as long as the breath is coming in, say inwardly, one, one. For as long as it is going out, one, one. Then the next breath, two, two.
+2 2 | A grain measurer fills his basket, calls the number, and keeps calling it while he pours. The number lasts as long as the pouring. Let your number last as long as the breath.
+1 4 | Go up to ten, ten. Then begin again at one. Never stop below five. Never go past ten.
+2 3 | The old manual gives the reason. Below five, the mind is cramped, like cattle in a small pen. Beyond ten, it begins to live on the numbers, and forgets the breath.
+1 5 | When you find you have lost the count, there is nothing to repair. Go back to one, one.
+3 4 | See whether you are counting the breath, or counting while thinking of something else. The mouth of the mind can say numbers on its own. Bring the number down onto the touch.
+2 5 | If the breath is long, the number is long. If it is short, the number is short. You are not setting the pace. You are only calling out what is being poured.
+3 5 | The count is a pole pushed into the river bed, to hold a boat in a strong current. Lean on it as much as you need.
+1 6 | Now let the numbers go. Keep only the touch of the air. If the mind runs, take up the count again. If it stays, leave it there.
+2 3 | Notice what is different between the first count of ten and this breath now.
+=== breath-2 | 2 | The gatekeeper | Long, short, whole body, stillness
+src: Majjhima Nikāya 118, first tetrad; the similes of the gatekeeper and the swing, Visuddhimagga VIII.199–200
+quote: Breathing in heavily they know: “I'm breathing in heavily.” … They practice like this: “I'll breathe in experiencing the whole body.” … “I'll breathe in stilling the physical process.”
+quotesrc: MN 118, trans. Bhikkhu Sujato (CC0)
+teach: The first four of the sixteen steps are all body. Know a long breath as long. Know a short one as short. Feel the whole body as you breathe. Then let the bodily activity grow quiet. The first two only ask you to know. From the third on, the text changes verb and says “they practice”: something is now being trained.
+teach: The manual compares you to a man too lame to walk who sits at the foot of a swing. He sees the plank come, pass the middle and go, and never leaves his place. And to a gatekeeper, who does not ask each traveller where he has been. He only checks who is at the gate.
+off: Climb one flight of stairs today and, at the top, know the breath as heavy while it is heavy, and as light when it becomes light.
+rec: 20
+---
+1 3 | Stand at the gate of the breath. The nostrils, or the upper lip. You are a gatekeeper. You do not ask the travellers where they come from, or where they are going. You only know who is passing now.
+1 5 | When a breath is long, know, this is long. When it is short, know, this is short. Do not make it either.
+2 4 | A long breath has a slow beginning, a middle, and a slow end. Know all three without leaving the gate.
+3 4 | Imagine a man who cannot walk, sitting at the foot of a swing. The seat comes, passes, and goes. He sees all of it, and never moves from his place.
+1 5 | Now the third step. Breathing in, feel the whole body. Breathing out, feel the whole body. The breath is still the centre, but the whole seated body is in the room with it.
+2 5 | The scalp, the hands, the weight on the ground. All of it present in one breath, not one part after another.
+3 3 | If there is pain somewhere, it is also in the body, and it is also breathing. Let it be inside the breath, and not outside.
+1 5 | Now the fourth step. Breathing in, let the activity of the body grow quiet. Breathing out, let it grow quiet. The jaw. The belly. The small effort around the eyes.
+2 6 | A bell that has been struck is loud, then faint, then so faint that you must lean toward it. The breath goes the same way. As it grows fine, do not strike it again. Lean toward it.
+3 4 | If the breath seems to vanish, it has not vanished. You are not dead, and you are not under water. Wait at the gate, where you last felt it. It will come.
+1 5 | Body quiet. Breath quiet. Stay at the gate.
+=== breath-3 | 3 | Soaked through | Rapture and ease
+src: Majjhima Nikāya 118, second tetrad; the similes of absorption, Aṅguttara Nikāya 5.28
+quote: They drench, steep, fill, and spread themselves with rapture and bliss born of seclusion. There's no part of the body that's not spread with rapture and bliss.
+quotesrc: AN 5.28, trans. Bhikkhu Sujato (CC0)
+teach: Most modern instructions stop at “observe”. The early texts do not. Steps five to eight deliberately cultivate pleasure: first pīti, a bright, tingling uplift, then sukha, a deep and quiet ease. The Buddha is reported to have recognised this happiness as the way precisely because it has nothing to do with grabbing.
+teach: The images are physical. A bath attendant kneads soap powder with water until the ball is wet all through and not one drop leaks out. A lake with no river flowing in is filled from a cold spring underneath. Then comes the turn: pleasure too is only an activity of the mind, and it is allowed to become still.
+off: Today, when something is simply pleasant (warm water, the first bite of food), stay with it for three full breaths before moving on.
+rec: 20
+---
+1 3 | Begin at the nostrils. Ten quiet breaths, without counting aloud. Let the body become as still as it wants to be.
+1 5 | Now search the body for one place that already feels good. The palms, perhaps, or the chest, or the warmth of the face. It can be small. It only has to be pleasant, and real.
+2 4 | You are allowed to like it. This is not a distraction from the practice. For the next while, it is the practice.
+1 6 | Breathing in, feel that pleasant place. Breathing out, let it widen. Do not push it. A stain spreads through cloth because the cloth is there.
+2 4 | A bath attendant kneads soap and water, until the whole ball is wet, inside and out, and nothing drips. Knead the breath into the body in the same way. Slowly. Leave no dry place.
+3 5 | Into the shoulders. Down the arms, to the ends of the fingers. Down the back, into the hips and the legs, to the soles of the feet.
+1 6 | Now let the excitement in it settle. Under the brightness there is something calmer. A plain ease. Breathe with that.
+2 5 | There is a lake with no stream running into it. No rain falls on it. It fills from below, from a spring in its own floor, and the cold water reaches every part. Sit as that lake.
+3 5 | If nothing pleasant comes, that is also knowledge. Do not manufacture it. Stay with the breath, and with whatever is neutral and at rest.
+1 5 | Now see that even this ease is something the mind is doing. It arrived. It moves. It will leave. Know it as an activity.
+1 6 | Breathing in, let that activity grow still. Breathing out, let it grow still. Do not hold on to the pleasure, and do not send it away.
+=== breath-4 | 4 | Knowing the knower's weather | The mind, looked at directly
+src: Majjhima Nikāya 118, third tetrad; Majjhima Nikāya 10, on observing the mind
+quote: They know constricted mind as “constricted mind,” and scattered mind as “scattered mind.” They know expansive mind as “expansive mind.”
+quotesrc: MN 10, trans. Bhikkhu Sujato (CC0)
+teach: Until now the breath, the body and pleasure were looked at. Now the attention turns to what is looking. The discourse gives a blunt list: mind with greed, mind with hate, mind with delusion, cramped, scattered, wide, gathered, free. You are asked to know which one is present, not to improve it first.
+teach: Only then come three active steps. Gladden the mind when it is flat. Gather it when it is loose. Release it when it is gripping. Like a rider, you need to know the horse's mood before touching the reins.
+off: Three times today, ask: what is the state of the mind right now? Answer with a single word from the list. Do not explain it.
+rec: 20
+---
+1 4 | Sit with the breath until it is ordinary. Then leave it in the background, like the sound of a river outside the house.
+1 4 | Now turn around, and look at the mind that has been watching. Not at its thoughts. At its condition. Ask once, what is this mind like, now?
+2 4 | Is it wanting something? Then know, this is a mind with wanting. Is it pushing something away? Know, this is a mind with aversion. Is it foggy? Know that.
+2 4 | Is it cramped, or scattered, or wide? Do not correct it. A physician names the fever before he treats it.
+3 4 | See that the knowing of anger is not itself angry. The knowing of fog is not foggy.
+1 5 | Now, breathing in, gladden the mind. Remember one thing you did that was clean, and cost you something. Or remember a place where you were entirely alive. Let the mind drink from it for a few breaths.
+3 3 | This is not a reward. A flat mind cannot be gathered, just as damp wood does not catch.
+1 6 | Now gather it. Bring the whole mind to one breath. Not most of the mind. When it is all there, it feels heavy, and quiet, like a tame animal lying down.
+2 6 | And again, one breath, with nothing left over.
+1 6 | Now release it. Wherever the mind is gripping, on the breath, on the result, on being someone who meditates, open the hand.
+2 5 | Breathing in, freeing the mind. Breathing out, freeing the mind.
+1 4 | Look once more. What is this mind like, now?
+=== breath-5 | 5 | Earth, water, fire, wind | The body belongs to the world
+src: Majjhima Nikāya 62, the Greater Advice to Rāhula; Majjhima Nikāya 140
+quote: The interior water element and the exterior water element are just the water element. This should be truly seen with right understanding like this: “This is not mine, I am not this, this is not my self.”
+quotesrc: MN 62, trans. Bhikkhu Sujato (CC0)
+teach: The Buddha teaches this to his own son, Rāhula, before he lets him begin with the breath. The body is sorted by quality instead of by organ: what is hard, what is wet, what is hot, what moves, what is hollow. Each is then compared with the same thing outside. The iron in the blood and the iron in a cliff are not two kinds of iron.
+teach: Then the instruction turns: become like the earth. People throw clean and filthy things on it and the earth is not disgusted. It is a contemplation of what you are made of, and a training in not being knocked over.
+off: Stand outside for two minutes. Feel the wind on your face and the wind in your chest, and find the exact border between them.
+rec: 20
+---
+1 4 | Feel everything in this body that is hard, or heavy. The teeth pressing together. The bones you are sitting on. The weight. This is earth.
+2 3 | Outside the window there is also earth. Stone, soil, iron. The earth in here, and the earth out there, are only earth.
+1 4 | Feel what is wet, or flowing. The mouth. The eyes, under the lids. The blood, beating in the hands. This is water. It was rain. It is passing through.
+3 3 | It has been in rivers, and in other animals. It did not ask whose it was.
+1 4 | Feel what is warm. The belly, digesting. The heat in the palms, and under the arms. This is fire. It is what cooks the food, and it is what ages the body.
+1 4 | Feel what moves. The breath going in and out. The small shiftings in the gut. The pulse. This is wind.
+2 4 | Follow the wind out of the nostrils. Tell me the point where it stops being yours.
+1 5 | Feel what is hollow. The nostrils, the mouth, the throat. The space inside the ears. This is space. The room has it, and you have it. The wall between them is thin.
+1 5 | Earth, water, fire, wind, space. Look at each, and say inwardly, this is not mine. I am not this. This is not my self.
+2 4 | Do not force yourself to believe it. Look for the owner. See if you find one.
+1 5 | Now sit like the earth. People throw flowers on it, and they throw filth. The earth is not flattered, and it is not disgusted.
+3 5 | Sit like water, which washes everything. Like fire, which burns everything. Like wind, which blows over everything, and keeps nothing.
+2 6 | Sit like space, which is not established anywhere.
+=== breath-6 | 6 | One breath to live | Mindfulness of death
+src: Aṅguttara Nikāya 6.19, Mindfulness of Death; Visuddhimagga VIII.39 on the length of a life
+quote: Oh, if I'd only live as long as it takes to breathe out after breathing in, or to breathe in after breathing out, I'd focus on the Buddha's instructions and I could really achieve a lot.
+quotesrc: AN 6.19, trans. Bhikkhu Sujato (CC0)
+teach: Several monks tell the Buddha how they contemplate death. One says: I might live only one more day. Another: only as long as a meal. He calls these men negligent. Only two satisfy him: the one who gives himself a single mouthful of food, and the one who gives himself a single breath.
+teach: The commentary adds an image. A cartwheel, however large, touches the ground at only one point. A life, however long, is only ever this moment wide. The point is not gloom. The texts say that this practice makes a person awake.
+care: This one is strong. Skip it on days when you feel low, when grief is fresh, or if thoughts of dying are already on your mind. In that case talk to someone, and do day two or the boundless heart instead.
+off: Say goodbye to one person today as if you knew it mattered. Do not tell them why.
+rec: 20
+---
+1 4 | Feel that you are alive. The warmth, the pulse, the breath coming by itself. Begin from there. This practice is done by the living.
+1 4 | You will die. Not as an idea. This body, the one sitting here. The day is not known to you.
+2 4 | Others who sat like this, and read the same words, are gone. Kings, wrestlers, the wise, the strong. Not one of them bargained his way out.
+1 4 | Suppose you had one day and one night. Feel how the mind arranges itself around that. The Buddha heard this answer, and called it careless.
+2 4 | Suppose you had only the time it takes to eat a meal. This too, he called careless.
+1 6 | Suppose you have this breath. It goes out. The next one has not been promised. Breathe out, and wait, without reaching.
+2 5 | It came. You did not make it come. Breathe out again.
+3 4 | A cartwheel, however large, touches the road at only one point. However long your life is, it touches the road only here.
+1 6 | In this breath, what matters? Do not answer in words. See what falls away on its own.
+2 5 | Old quarrels. The wish to be seen a certain way. See if they fit inside a single breath.
+3 5 | If fear comes, let it be here. It is the body's loyalty to its own life. It does not need to be argued with.
+1 6 | In, alive. Out, letting go. In, alive. Out, letting go.
+2 4 | You are still here. That is the astonishing part. Do not waste it.
+1 3 | Feel the warmth of the body again, and the weight of it on the ground.
+=== breath-7 | 7 | What cannot be kept | Impermanence, fading, ending, giving back
+src: Majjhima Nikāya 118, fourth tetrad
+quote: “I'll breathe in observing impermanence.” … “I'll breathe out observing fading away.” … “I'll breathe in observing cessation.” … “I'll breathe out observing letting go.”
+quotesrc: MN 118, trans. Bhikkhu Sujato (CC0)
+teach: The last four steps change the question. It is no longer “what is here?” but “what happens to whatever is here?” Everything met this week, whether numbers, breath, pleasure, moods or the warmth of the body, came, thinned out and ended.
+teach: The final word, paṭinissagga, means giving back, as you return something borrowed. It is not an effort to be detached. When you have watched a thing end enough times, the hand opens, because holding has become the more tiring option.
+off: Pick one thing you are gripping: an argument, a plan, an image of yourself. For one hour, live as if you had already returned it.
+rec: 25
+---
+1 5 | Sit as you have learned this week. The gate, the whole body, quiet. Take a few minutes to arrive.
+1 5 | Now the question changes. Do not ask what is here. Ask what becomes of it. Watch one breath, only to see it change.
+2 5 | The end of the breath is not the same as its middle. The middle is not the same as its beginning. There was never a moment when it stood still.
+1 5 | Watch a sound. Watch an itch. Watch a thought. Anything that comes. See that it is already different from what it was.
+1 6 | Next, look only at the fading. Let the beginnings go. Attend to the thinning out of every breath, the way a gong thins out into the evening.
+3 5 | The mind prefers beginnings. It runs ahead to the next thing. Stay with the tail of this one.
+1 6 | Next, look only at the ending. The breath goes out, and there is a point where it is over. Be there, at that point, each time.
+2 6 | It ended. Nothing terrible happened.
+1 6 | Now, give back. The breath was lent to you. As it goes out, return it.
+2 5 | Return the comfort of the body, and return the discomfort. Return the good sitting, and the bad one.
+3 5 | Return the one who has been keeping count of them.
+1 7 | There is nothing more to be done with the breath. Let it come and go, in no one's hands.

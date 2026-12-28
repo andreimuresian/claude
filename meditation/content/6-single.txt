@@ -1,0 +1,47 @@
+@single
+=== heart | 0 | The boundless heart | Loving-kindness without sugar
+src: Sutta Nipāta 1.8, the Discourse on Love; Visuddhimagga IX
+trad: Early Buddhism
+quote: Even as a mother would protect with her life her child, her only child, so too for all creatures unfold a boundless heart.
+quotesrc: Sutta Nipāta 1.8, trans. Bhikkhu Sujato (CC0)
+teach: Mettā is usually taught as being nice. The 5th-century manual treats it as a precise operation with an order that must be respected: first yourself, as the example, because you already know how much you want to be well. Then someone you respect. Then someone neutral. Then someone hostile. Never begin with the enemy, it says, it is too tiring.
+teach: Then comes “breaking down the barriers”. Bandits stop four people, you, a friend, a stranger and your enemy, and demand one to kill. If you can choose, even if you choose yourself, the barrier is still standing.
+off: Pick one stranger today and, without any sign of it, wish them well as they pass.
+rec: 20
+---
+1 4 | Begin with yourself. Not because you are the most important. Because you already know, from inside, what it is to want to be well.
+1 5 | May I be free from hatred. May I be free from harm. May I live at ease. Say it as plainly as you would ask for water.
+2 4 | If it feels false, say it anyway, and look for the part of you that means it.
+1 5 | Now someone you respect. Someone who was good to you, and is alive. See the face. As I want to be well, so do you. May you be free from harm. May you live at ease.
+2 5 | Do not send anything. Nothing travels. The heart is only being opened, in that direction.
+1 5 | Now a stranger. Someone you saw this week, and did not think about. They have a mother. They are afraid of something. As I want to be well, so do you.
+1 6 | Now someone who is hard for you. Not the worst one. Take your time. They too want to be free from pain. That is the only thing you need to see. May you be free from hatred. May you live at ease.
+2 5 | If anger comes, go back to the one you respect, and warm yourself there. Then try again. It is a training. You are not being tested.
+3 6 | The old manual tells of bandits, who stop the four of you on the road, and ask for one, to kill. Whom do you give? If you can choose, a wall is still standing. Look at the wall.
+1 6 | Now no faces. In front of you, as far as the heart can reach. Behind you. To the left, and the right. Above. Below. Whatever is alive.
+2 5 | The weak and the strong. The seen, and the unseen. Those born, and those about to be born.
+1 7 | No edge to it. No enemy in it. Stay there.
+=== empty | 0 | Into emptiness | Leaving the village behind
+src: Majjhima Nikāya 121, the Shorter Discourse on Emptiness
+trad: Early Buddhism
+quote: And so they regard it as empty of what is not there, but as to what remains they understand that it is present. That's how emptiness manifests in them, genuine, undistorted, and pure.
+quotesrc: MN 121, trans. Bhikkhu Sujato (CC0)
+teach: The Buddha says he often dwells in emptiness, and Ānanda asks what that means. The answer is a walk. You leave the village and hold only the forest in mind. Then only the earth, flattened of its hills like a bull's hide stretched with a hundred pegs. Then only space. Then only knowing. Then nothing at all.
+teach: At every step there are two sober observations. What is absent here? And what disturbance is still left? Emptiness is not a thing you find. It is each time the absence of the last disturbance.
+off: Leave your phone at home for one walk. At the end, ask: what was absent? What was still there?
+rec: 25
+---
+1 5 | You are among people. The house, the street, the messages, the names. Let the mind take in all of it, the way it has been today. The village.
+1 5 | Now walk out of it. In the mind, leave the last house behind you. Trees, on every side. No people here. Only forest.
+2 5 | Look. The disturbance that came from people is not here. That much is empty. What remains is the forest. That is still here.
+1 6 | Now let the trees go. No hills, no rivers, no thorns. Only earth. One flat, wide earth, stretched out like a hide, without a single fold.
+2 5 | The disturbance of the forest is not here. What remains is this one thing. Earth.
+1 6 | Now let the earth go. Under you, nothing. Around you, nothing. Space, without an end in any direction.
+2 5 | The disturbance of the ground is not here. What remains? Only space.
+1 6 | Now let the space go. It was known. Turn to the knowing. That, too, has no end. It reaches as far as the space did.
+2 6 | What remains? Only knowing.
+1 7 | Now let that go. There is nothing. Do not look at the nothing. There is nothing.
+2 6 | What is absent here? Nearly everything. What remains? This body, breathing, because it is alive. That is all.
+3 6 | Even this was made, by coming here step by step. What is made comes apart. Do not hold it.
+1 8 | Empty of what is not here. And what is here is here.
+1 4 | Now come back the way you went. Space. The earth. The trees. The first house. And the people in it, as they are.

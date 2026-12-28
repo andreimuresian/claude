@@ -1,0 +1,145 @@
+@path dao | Sitting and Forgetting | Daoist and Zen China, Japan | From tuning the breath, to stopping, to seeing through, to forgetting the one who sits. | China met Indian meditation with its own word, zuòwàng, sitting and forgetting. This week moves from Zhiyi's 6th-century manual through Zhuangzi and the Tang Daoist Sima Chengzhen to Dōgen. Chinese passages were translated for this app from the original texts.
+=== dao-1 | 1 | Wind, panting, air, breath | Tuning body, breath and mind
+src: Zhiyi, Essentials for Practising Calming and Insight (Xiao Zhiguan), ch. 4, 6th century
+quote: Keep to wind and you scatter. Keep to panting and you knot up. Keep to air and you tire. Keep to breath and you are settled.
+quotesrc: Zhiyi, Xiao Zhiguan, translated for this app from the Chinese
+teach: Zhiyi founded the Tiantai school and wrote perhaps the most practical sitting manual in China, reportedly for his own brother. He distinguishes four kinds of breathing. If you can hear it, it is wind. If it is silent but catches, it is panting. If it is smooth but coarse, it is only air. When it is soundless, unbroken and so fine that it seems both there and not there, it is breath.
+teach: He gives three remedies: settle the mind low, loosen the body, and imagine the air passing freely through every pore. The posture in this app's opening and closing guidance is his too.
+off: Three times today, listen for which of the four you are breathing.
+rec: 15
+---
+1 4 | Listen to the breathing. Can you hear it? If there is a sound in the nose, that is wind. When the breath is wind, the mind scatters.
+1 4 | If it is silent, but it catches, or feels blocked, that is panting. When the breath is panting, the mind ties itself in knots.
+1 4 | If it is silent and smooth, but still coarse, that is only air. It tires you.
+2 4 | Do not correct it by force. There are three remedies.
+1 5 | First, let the mind sink low. Below the navel. Let it rest there, as sand comes to rest at the bottom of a jar.
+1 5 | Second, loosen the body. The shoulders, the ribs, the belly. Untie the belt from inside.
+1 6 | Third, imagine that the air comes and goes through all the pores of the skin. Everywhere at once. Nothing stands in its way.
+2 6 | Now the breath has no sound. No catch. No roughness. Drawn out fine, like silk from a cocoon. As if there. As if not there. That is breath.
+1 5 | Now tune the mind. If it sinks, and the head wants to nod, bring it up to the tip of the nose.
+1 5 | If it floats, and jumps about, bring it down to the navel.
+3 5 | If there is a tightness in the chest, you are gripping. Let everything flow downward. If you are slack, and leaning, gather yourself.
+2 6 | Like tuning a string. Not tight, not loose. Then leave it alone, and hear it.
+1 7 | Body, breath, mind. One settled thing.
+=== dao-2 | 2 | Stopping | Three ways to bring the mind to rest
+src: Zhiyi, Xiao Zhiguan, ch. 6, on zhǐ (calming)
+quote: Whatever the mind thinks of, know that it arises from causes and conditions and has no nature of its own. Then the mind does not grasp. When it does not grasp, deluded thinking stops.
+quotesrc: Zhiyi, Xiao Zhiguan, translated for this app
+teach: Zhǐ means to stop. Zhiyi gives three grades. Tie the mind to a spot, like chaining a monkey. Catch it as it sets off, and do not let it run. And the third, which he calls stopping by embodying the truth: see that what you were about to chase is made of passing conditions, and the wish to chase it goes out by itself.
+teach: He also warns that a beginner who simply crushes the mind can make himself ill. It is like archery. You learn to hit the target by practising for a long time.
+off: Catch one impulse to check your phone today, at the moment the hand starts to move.
+rec: 20
+---
+1 5 | The first stopping. Tie the mind to the navel. A monkey on a chain can jump, but it cannot go far. Let it jump. Hold the chain.
+2 5 | Again and again, back to the navel. Without anger. The monkey is only being a monkey.
+1 5 | The second stopping. Leave the navel. Now, wait for the mind to move. The instant it sets off, stop it. Not after the thought. As it lifts its foot.
+2 6 | It is like watching a mouse hole. Completely still. Completely ready.
+3 4 | If this makes you tense, soften. You are catching, not strangling.
+1 6 | Again. It stirs. Stop. It stirs. Stop.
+1 5 | The third stopping. A thought comes. Look at it. It came from a sound, a word, a memory, something you ate. It has no root of its own. It leaned on other things, in order to stand.
+2 5 | And they, too, leaned on other things.
+1 6 | When you see that, there is nothing there to grasp. And the hand that was reaching stops, by itself.
+2 6 | This is not holding the mind down. A man who sees that the coin on the road is a drop of moonlight does not need to resist picking it up.
+1 7 | Let each thing come with its conditions, and go with its conditions. Nothing to chain. Nothing to catch.
+1 7 | Stopped.
+=== dao-3 | 3 | Looking for the thought | Past gone, present not staying, future not come
+src: Zhiyi, Xiao Zhiguan, ch. 6, on guān (insight)
+quote: Turn back and look at the mind that has arisen. The past has ceased, the present does not stay, the future has not come. Search through all three times, and it cannot be found.
+quotesrc: Zhiyi, Xiao Zhiguan, translated for this app
+teach: Stopping and seeing are, for Zhiyi, two wheels of a cart and two wings of a bird. Stopping alone turns into a stupor. Seeing alone makes you clever and restless.
+teach: The method is a real search, like going through a house for a thief. If a thought exists, it must be somewhere. Is it in the past? That is over. In the future? Not here yet. In the present? Try to put your finger on it. The value lies in actually looking, not in knowing the answer.
+off: Take one worry today and ask it: where are you, right now?
+rec: 20
+---
+1 4 | Sit until the breath is fine, and the mind has come down a little. Stopping first. Then seeing.
+1 5 | A thought is here. Good. Do not send it away. We are going to look for it.
+1 5 | Is it in the past? What is past has already ended. You cannot find it there.
+1 5 | Is it in the future? That has not come. You cannot find it there.
+1 6 | Then it must be in the present. Put your finger on it. The moment you look, it has gone, or it has become another one.
+2 5 | Search as you would search a house, for a thief. Every room. He was heard. He is not in any of them.
+2 5 | Where does a thought come from, just before it comes? Look at the place. Where does it go, just after?
+3 5 | Does it have a size? A colour? Is it in the head? Or is the head in it?
+1 6 | Now, the one who is searching. That, too, is a thought. Is it in the past? In the future? Now?
+2 6 | If you become dull, look harder. If you become restless, stop looking, and rest. Two wings.
+1 7 | It cannot be found. Stay in the not finding. It is not a failure. It is what you came to see.
+2 7 | Thoughts may still come. Like writing on water. Read it, while it is being washed away.
+=== dao-4 | 4 | Fasting of the heart | Listen with the breath
+src: Zhuangzi, ch. 4, In the World of Men (c. 4th–3rd century BCE)
+quote: Do not listen with the ears, listen with the heart. Do not listen with the heart, listen with the breath. Listening stops at the ears. The heart stops at matching. Breath is empty, and waits for things. Only the Way gathers in emptiness. Emptiness is the fasting of the heart.
+quotesrc: Zhuangzi 4, translated for this app from the Chinese
+teach: A young man is setting off to reform a violent ruler and is full of plans. His teacher tells him he will get himself killed, and that he should fast first. “My family is poor,” he says, “I haven't had wine or meat for months.” That is fasting for a sacrifice, says the teacher. I mean a fast of the heart.
+teach: The ears only collect sounds. The heart (xīn, heart and mind together) only checks whether things fit what it already believes. Qì, breath, is empty, and so it can receive anything. This is the oldest Daoist instruction for sitting that we have in story form.
+off: In one conversation today, listen without preparing your answer.
+rec: 20
+---
+1 4 | Make your intention one. Not many good intentions. One. To listen.
+1 5 | Listen with the ears. Whatever sounds there are, near and far. This is the outermost door. The ears can only collect.
+1 5 | Now stop listening with the ears. Listen with the heart. Hear what the sounds mean to you. What you like. What you wish would stop.
+2 5 | The heart holds things up against what it already believes. This fits. This does not fit. Watch it do its matching.
+2 4 | All day it eats like this. Opinions, comparisons, what he said, what I should have said. Now, it fasts.
+1 6 | Stop listening with the heart. Listen with the breath. The breath is empty. It does not choose. It comes in to everything alike, and it waits.
+2 6 | Do not try to understand that. Let the listening go down, from the head, to the chest, to where the breath begins. And let it be hollow there.
+3 5 | Look at an empty room. It is the emptiness that fills with light.
+1 6 | Sounds enter, and find no one arranging them.
+2 6 | If nothing comes in, be silent. If something calls, answer. And be silent again.
+1 7 | Hungry, and light, and clear. The Way gathers where it is empty.
+2 7 | Do not reach for it. Waiting is enough.
+=== dao-5 | 5 | Taming the hawk | Collecting the heart
+src: Sima Chengzhen, Zuowanglun (Discourse on Sitting and Forgetting), “Collecting the Heart”, 8th century
+quote: Still the disorder without putting out the light. Keep to stillness without clinging to emptiness.
+quotesrc: Zuowanglun, translated for this app from the Chinese
+teach: Sima Chengzhen, a Daoist patriarch who advised Tang emperors and kept going back to his mountain, lists the ways people go wrong. Stamp out every thought, good and bad, and you end in “blind stillness”. Let the mind do what it likes and you are no different from anyone else. Say that nothing touches you while you do as you please, and you are only fooling yourself.
+teach: His remedy is patience. A hawk is a wild bird, he says, yet tied by the leg and carried on the hand all day, it grows tame. The heart is the same. And he makes room for life: if something really needs thinking about, think it through, then stop.
+off: Whatever you must decide today, think about it once, properly, sitting down. Then drop it.
+rec: 20
+---
+1 5 | Settle the heart where there is nothing. Not on the breath, not on an image. Let it stand on no particular thing.
+2 4 | It is not used to standing alone. It will look for something to lean on. Notice what it reaches for first.
+1 5 | A thought rises. As soon as you are aware of it, let it go. Good thoughts, also. Praise and blame, also. Do not take them into the heart.
+2 5 | A hair in the eye, and the eye has no peace. A small matter in the heart, and the heart is all movement. Take out the hair.
+1 5 | But do not crush everything, until you sit there like a block of wood. That is called blind stillness. The lamp must stay lit.
+1 6 | Still the disorder. Do not put out the light.
+2 5 | And do not cling to being empty. If you are holding on to emptiness, your hands are full.
+2 5 | A hawk is a wild bird. Carried on the hand, day after day, it grows tame. No one argues with it. It is simply carried.
+1 6 | Carry the heart on your hand. It beats its wings. Keep the hand still.
+3 5 | If there is something that truly must be thought about, think it now, to the end. And when it is finished, stop.
+1 6 | It settles. You can feel the difference in its weight. Clear. And distant.
+1 7 | Quiet, and awake. Neither one without the other.
+=== dao-6 | 6 | Sitting and forgetting | Dropping limbs, dismissing cleverness
+src: Zhuangzi, ch. 6; Sima Chengzhen, Zuowanglun
+quote: I let the limbs and body fall away, dismiss hearing and sight, part from form, leave knowing behind, and become one with the great thoroughfare. This is called sitting and forgetting.
+quotesrc: Zhuangzi 6, translated for this app from the Chinese
+teach: Yan Hui, the best student of Confucius, reports his progress. “I have forgotten kindness and duty.” Good, says the master, not yet enough. “I have forgotten ritual and music.” Good, not yet enough. Then: “I sit and forget.” Startled, the master asks what that means, hears the answer above, and asks to become his student's student.
+teach: Notice what is forgotten: first the noble things. Virtue, culture, everything one is proud of. Sima Chengzhen explains the end of it in a line: within, he is not aware of his own body; without, he does not know there is a world.
+off: Do one good thing today and tell nobody, including yourself.
+rec: 25
+---
+1 5 | Today we only lose things. Begin with the day. What happened in it. What it still wants from you. Forget it.
+1 5 | Forget what you are good at. The work, the strength, the things that people praise. Set them down by the door.
+2 5 | Forget being kind, and forget being right. These are harder to put down, because they are beautiful.
+1 6 | Now, the hands. You do not need them. Let them fall out of your knowledge. The arms. The legs. The seat under you.
+2 6 | Not relaxed. Not tense. Forgotten. A shoe that fits is forgotten by the foot.
+1 6 | Let the face go. No one is looking at it.
+1 6 | Let the hearing go. Sounds go on, without anyone to hear them. Let the sight go. Even the dark.
+2 6 | Forget that you are meditating. Forget the voice that is telling you this.
+1 6 | Let knowing go. You do not know what this is. You do not know how long it has been.
+3 7 | Within, no body. Without, no world.
+1 8 | Wide open, in every direction. Like a great road, with nobody on it.
+=== dao-7 | 7 | Just sitting | Dōgen's zazen
+src: Dōgen, Fukanzazengi (Universally Recommended Instructions for Zazen), 1227
+quote: Learn to take the backward step that turns the light and shines it inward. … Think of not thinking. Not thinking: what kind of thinking is that? Nonthinking. This is the essential art of zazen.
+quotesrc: Dōgen, Fukanzazengi, official Sōtō Zen translation
+teach: Dōgen came back to Japan from China at twenty-seven, empty-handed as he put it, and wrote a page of instructions. Sit upright, ears over shoulders, nose over navel. Eyes open. Have no designs on becoming a Buddha. It is not a technique for reaching something. The sitting is already the thing.
+teach: So this session has the fewest words of all. Face a wall if you can. Keep the eyes open and lowered. When you find yourself gone, sit up straight again. That is the whole of it.
+off: Do one chore as if it were the point of the day.
+rec: 25
+---
+1 4 | Open the eyes. Let them rest on the floor or the wall, about a metre in front of you. Not looking at it. Not looking away.
+1 5 | Ears over the shoulders. Nose over the navel. Breathe softly through the nose. Sway once, left and right. And now, do not move.
+1 6 | You are not trying to become anything. Put down the wish to be calm. Put down the wish to wake up.
+2 6 | Do not think, good. Do not think, bad. A thought opens. Do not close it, and do not walk in.
+1 7 | Take the backward step. Turn the light around.
+2 7 | When you notice that you have gone, sit up straight. That is all. There is no one keeping a score.
+1 8 | Think of not thinking. How? Beyond thinking.
+3 8 | The wall. The breath. The rain, or the traffic. Nothing is left out.
+1 9 | Just this. Sitting.

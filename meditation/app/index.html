@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sthira</title>
+<meta name="claude:search" content="Sthira is a guided meditation app. A person sets the length of the sitting, picks a woman's or a man's voice, and follows one of five week-long paths built from Indian, Chinese and Japanese source texts, or a single practice. Deep maroon screens with saffron, a seated figure before a disc, and five bands of colour. Also known as a meditation timer or meditation course.">
+<meta name="theme-color" content="#4b0f1f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Eczar:wght@500;600&family=Mukta:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sitter" viewBox="0 0 300 290">
+    <!-- body, light from the upper left -->
+    <path class="b1" d="M150 14c17 0 28 13 28 32 0 14-5 25-12 32l1 13c4 8 22 11 35 18 17 9 21 32 25 57 3 20 12 34 26 44 19 6 33 17 33 33 0 20-25 33-62 35-24 2-48 0-74 0s-50 2-74 0c-37-2-62-15-62-35 0-16 14-27 33-33 14-10 23-24 26-44 4-25 8-48 25-57 13-7 31-10 35-18l1-13c-7-7-12-18-12-32 0-19 11-32 28-32z"/>
+    <path class="b2" d="M150 14c17 0 28 13 28 32 0 14-5 25-12 32l1 13c4 8 22 11 35 18 17 9 21 32 25 57 3 20 12 34 26 44 19 6 33 17 33 33 0 20-25 33-62 35-24 2-48 0-74 0 34-6 64-14 74-26 6-8-6-16-20-20-8-22-10-46-10-66-14-22-36-24-46-46-4-10 2-20 6-30 4-14 2-40-4-76z"/>
+    <ellipse class="b1" cx="150" cy="12" rx="11" ry="9"/>
+    <path class="b3" d="M84 214c20 10 44 14 66 14s46-4 66-14c-8 18-34 30-66 30s-58-12-66-30z"/>
+    <path class="b4" d="M100 122c-10 30-10 62-4 88M34 246c30-12 70-6 116 4M266 246c-30-12-66-8-104 0"/>
+  </symbol>
+</svg>
+<main id="view" tabindex="-1"><p class="wait band">Opening…</p></main>
+<section id="player" hidden aria-label="Sitting in progress">
+  <button id="p-close" class="plain">End</button>
+  <div class="stage">
+    <svg id="ring" viewBox="0 0 400 400" aria-hidden="true">
+      <circle class="halo" cx="200" cy="200" r="196"/><circle class="halo in" cx="200" cy="200" r="172"/>
+      <circle class="track" cx="200" cy="200" r="184"/><circle id="arc" class="arc" cx="200" cy="200" r="184" pathLength="1000"/>
+      <use href="#sitter" x="75" y="98" width="250" height="242"/>
+    </svg>
+  </div>
+  <p id="p-title"></p>
+  <p id="p-left" role="timer"></p>
+  <p id="p-words"></p>
+  <div class="ctl"><button id="p-back" class="plain" aria-label="Back 15 seconds">−15 s</button><button id="p-play" class="go">Pause</button><button id="p-fwd" class="plain" aria-label="Forward 15 seconds">+15 s</button></div>
+  <button id="p-show" class="plain small">Hide words</button>
+</section>
+<audio id="au" preload="auto"></audio>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
