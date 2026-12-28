@@ -8,6 +8,7 @@ from sklearn.gaussian_process.kernels import Matern, RBF, ConstantKernel as C, W
 from sklearn.model_selection import KFold
 LO = np.array([2.5, 0.0, 0.0, 0.5, 0.5, 0.8]); HI = np.array([10.0, 0.20, 1.0, 1.4, 1.0, 1.5])
 B_MIN = 0.06                                                  # buffered loss model starts here
+IL_CUT = 1e-4                                                 # losses below this are "zero": not scored, shown as < 1e-4
 FLOOR = 1e-10                                                 # below: eigensolver noise (few 1e-12), not loss
 def x6(r):
     d = r["gap"] - 2 * r["wg"]; f = (r["gap"] - r["cap_w"]) / d if d > 1e-6 else 0.0
@@ -32,8 +33,8 @@ def score(y, t, e, log, sel=None):
     sel = np.ones(len(y), bool) if sel is None else sel
     if sel.sum() < 2: return dict(n=int(sel.sum()))
     y, t, e = y[sel], t[sel], e[sel]; yt = np.log10(y) if log else y; a = 100 * np.abs((10 ** t if log else t) / y - 1)
-    return dict(n=len(y), R2=round(1 - np.sum((yt - t) ** 2) / np.sum((yt - yt.mean()) ** 2), 5), median=round(np.median(a), 2), p90=round(np.percentile(a, 90), 1),
-                max=round(a.max(), 1), in95=round(100 * np.mean(np.abs(yt - t) <= 1.96 * e)))
+    return dict(n=len(y), R2=float(round(1 - np.sum((yt - t) ** 2) / np.sum((yt - yt.mean()) ** 2), 5)), median=float(round(np.median(a), 2)), p90=float(round(np.percentile(a, 90), 1)),
+                max=float(round(a.max(), 1)), in95=round(100 * np.mean(np.abs(yt - t) <= 1.96 * e)))
 def load(paths):
     R = [json.loads(l) for p in paths for l in open(p)]
     tr = [r for r in R if "_val" not in r["id"]]; va = [r for r in R if "_val" in r["id"]]
@@ -51,13 +52,17 @@ if __name__ == "__main__":
         X, y = np.array([x6(r) for r in A]), np.array([r[key] for r in A])
         cands = [dict(kind=k, linmean=l, log=lg, dims=dims) for k in ("m52", "rbf") for l in (True, False) for lg in ([True] if log else [False, True])]
         with ProcessPoolExecutor(4) as ex: res = list(ex.map(cv, [(c, X, y) for c in cands]))
-        err = [np.sqrt(np.mean((t - (np.log10(y) if c["log"] else y)) ** 2)) if log else np.sqrt(np.mean(((10 ** t if c["log"] else t) / y - 1) ** 2)) for c, (t, e) in zip(cands, res)]
+        sc = y >= IL_CUT if log else np.ones(len(y), bool)
+        err = [np.sqrt(np.mean((t - np.log10(y))[sc] ** 2)) if log else np.sqrt(np.mean(((10 ** t if c["log"] else t) / y - 1) ** 2)) for c, (t, e) in zip(cands, res)]
         b = int(np.argmin(err)); c, (t, e) = cands[b], res[b]; m = Model(**c).fit(X, y); print(f"\n== {name}: {len(A)} training points, {c['kind']} linmean={c['linmean']} log={c['log']}")
         out = {}
         def show(lab, yy, tt, ee):
-            out[lab] = score(yy, tt, ee, c["log"]); print(f"  {lab:34s}", out[lab])
             if log:
-                for lo in (1e-3, 1e-2): out[f"{lab} IL>{lo}"] = score(yy, tt, ee, True, yy > lo); print(f"  {lab + f' IL>{lo:g}':34s}", out[f"{lab} IL>{lo}"])
+                z = yy < IL_CUT; out[f"{lab} below cut"] = dict(n=int(z.sum()), predicted_above_cut=int(np.sum(10 ** tt[z] > 2 * IL_CUT)))
+                print(f"  {lab + ' below cut':34s}", out[f"{lab} below cut"])
+            out[lab] = score(yy, tt, ee, c["log"], yy >= IL_CUT if log else None); print(f"  {lab:34s}", out[lab])
+            if log:
+                for lo in (1e-2,): out[f"{lab} IL>{lo}"] = score(yy, tt, ee, True, yy > lo); print(f"  {lab + f' IL>{lo:g}':34s}", out[f"{lab} IL>{lo}"])
         show("10-fold CV", y, t, e)
         for lab, S in (("held-out", H), ("pilots", Q)):
             if S: XX, yy = np.array([x6(r) for r in S]), np.array([r[key] for r in S]); tt, ee = m.predict(XX); show(lab, yy, tt, ee)
