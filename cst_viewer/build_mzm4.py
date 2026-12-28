@@ -239,7 +239,7 @@ if DESIGN == "mzm4f":
         " else {const w=toW(val.CLAD_H+val.MTX,-val.BEND_R,val.EL_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+320,c.z-200)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
-if DESIGN in ("mzm5", "mzm5p", "mzm6p", "mzm6b", "joint1_fused_pads", "joint2_wire_single", "joint3_wire_double", "joint4_wire_vee", "joint5_ribbon", "joint6_flip_contact", "joint7_flip_pillar", "joint8_flip_pillar_1cap"):
+if DESIGN in ("mzm5", "mzm5p", "mzm6p", "mzm6b", "joint1_fused_pads", "joint2_wire_single", "joint3_wire_double", "joint4_wire_vee", "joint5_ribbon", "joint6_flip_contact", "joint7_flip_pillar", "joint8_flip_pillar_1cap", "joint9_flip_pillar_2caps"):
     sub("const t=mode==='top'?val.MTX/2:val.Z_WIN+val.L_WIN/2;", "const t=mode==='top'?val.MTX/2:val.Z_END+val.T_L1/2;")
     sub("const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.W_RIM+0.003]", "const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.T_RIM+0.003]")
     cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
@@ -445,7 +445,7 @@ if DESIGN == "joint1_fused_pads":
         " else {const w=toW(val.MTX,0,val.Z_M2);c.set(w[0],w[1],w[2]);cam.position.set(c.x+300,c.y+420,c.z-300)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
-if DESIGN in ("joint6_flip_contact", "joint7_flip_pillar", "joint8_flip_pillar_1cap"):
+if DESIGN in ("joint6_flip_contact", "joint7_flip_pillar", "joint8_flip_pillar_1cap", "joint9_flip_pillar_2caps"):
     sub(" out.push(['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm centred in each gap over the ${f2(v.W_WG)} µm rib; cladding ${f2(v.CLAD_H)} µm only beyond |y| = ${f2(v.GE+v.WG+v.M_OX)} µm.`]);",
         " out.push(['g',`Flipped line from z = ${f2(v.DF)} to ${f2(v.DF+v.EL_L)} µm, line 2 starts at ${f2(v.DZ)} µm; gold to gold distance ${f2(v.SEP)} µm, oxide to oxide ${f2(v.XF1)} µm; port to port ${f2(v.L_PORTS)} µm.`]);")
     sub("gold ${f2(v.MTX)} µm on the LN slab.", "gold ${f2(v.MTX)} µm on the SiO₂ box.")
@@ -472,7 +472,7 @@ if DESIGN in ("joint6_flip_contact", "joint7_flip_pillar", "joint8_flip_pillar_1
         " else {const w=toW(val.MTX,0,val.DF+val.Z_IN+val.PAD_L/2);c.set(w[0],w[1],w[2]);cam.position.set(c.x+420,c.y+260,c.z-420)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
-if DESIGN in ("joint7_flip_pillar", "joint8_flip_pillar_1cap"):
+if DESIGN in ("joint7_flip_pillar", "joint8_flip_pillar_1cap", "joint9_flip_pillar_2caps"):
     sub("<title>Joint 6: flip chip, pure contact — geometry check</title>", "<title>Joint 7: flip chip, copper pillars — geometry check</title>")
     cut("<header>", "</header>", """<header>
 <h1>Joint 7: flip chip on copper pillars</h1>
@@ -491,6 +491,15 @@ if DESIGN == "joint8_flip_pillar_1cap":
 """)
     cut("<li><b>Pillars:</b>", "<li><b>Ports:</b>", """<li><b>Pillars:</b> copper, Ø 30 µm, 30 µm high, on the flipped pads (G, S, G at both joints).</li>
 <li><b>Solder caps:</b> SnAg, Ø 36 µm, 10 µm thick, on the pads of lines 1 and 2, drawn as they are after bonding. Air between the chips, no underfill.</li>
+""")
+if DESIGN == "joint9_flip_pillar_2caps":
+    sub("<title>Joint 7: flip chip, copper pillars — geometry check</title>", "<title>Joint 9: flip chip, pillars with two solder caps — geometry check</title>")
+    cut("<header>", "</header>", """<header>
+<h1>Joint 9: flip chip on copper pillars with SnAg at both ends</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>joint9_flip_pillar_2caps</b>. Same as joint 8, with a second solder cap between each pillar and the flipped line; the distance between the chips stays 40 µm.</p>
+""")
+    cut("<li><b>Pillars:</b>", "<li><b>Ports:</b>", """<li><b>Pillars:</b> copper, Ø 30 µm, 20 µm high (G, S, G at both joints).</li>
+<li><b>Solder caps:</b> SnAg, Ø 36 µm, 10 µm thick, at both ends of every pillar, drawn as they are after bonding. Air between the chips, no underfill.</li>
 """)
 open(os.path.join(HERE, f"{DESIGN}.html"), "w", encoding="utf-8").write(src)
 print(f"wrote cst_viewer/{DESIGN}.html")
