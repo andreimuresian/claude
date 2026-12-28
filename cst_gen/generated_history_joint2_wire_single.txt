@@ -737,12 +737,12 @@ With MeshSettings
      .SetMeshType "Hex"
      .Set "Version", 1%
      'MAX CELL - WAVELENGTH REFINEMENT
-     .Set "StepsPerWaveNear", "100"
-     .Set "StepsPerWaveFar", "100"
+     .Set "StepsPerWaveNear", "20"
+     .Set "StepsPerWaveFar", "20"
      .Set "WavelengthRefinementSameAsNear", "1"
      'MAX CELL - GEOMETRY REFINEMENT
-     .Set "StepsPerBoxNear", "100"
-     .Set "StepsPerBoxFar", "100"
+     .Set "StepsPerBoxNear", "20"
+     .Set "StepsPerBoxFar", "20"
      .Set "MaxStepNear", "0.028"
      .Set "MaxStepFar", "0.028"
      .Set "ModelBoxDescrNear", "maxedge"
@@ -751,7 +751,7 @@ With MeshSettings
      .Set "GeometryRefinementSameAsNear", "1"
      'MIN CELL
      .Set "UseRatioLimitGeometry", "1"
-     .Set "RatioLimitGeometry", "100"
+     .Set "RatioLimitGeometry", "60"
      .Set "MinStepGeometryX", "0"
      .Set "MinStepGeometryY", "0"
      .Set "MinStepGeometryZ", "0"
@@ -1110,7 +1110,7 @@ With Solver
      .CalculationType "TD-S"
      .StimulationPort "All"
      .StimulationMode "All"
-     .SteadyStateLimit "-35"
+     .SteadyStateLimit "-30"
      .MeshAdaption "False"
      .AutoNormImpedance "False"
      .NormingImpedance "50"

@@ -63,6 +63,7 @@ PARAMS.update({
     "WHC":     ("H_LOOP-FOOT_T-WR",   "centreline apex height above the foot top"),
     "WR1":     ("((WZP-WZ1)*(WZP-WZ1)+WHC*WHC)/(2*WHC)", "arc radius, chip-1 side"),
     "WR2":     ("((WZ2-WZP)*(WZ2-WZP)+WHC*WHC)/(2*WHC)", "arc radius, chip-2 side"),
+    "W_PITCH": ("0",          "0 = one wire per pad; > 0 = two parallel wires per pad, this far apart (y, centre to centre)"),
     "BW_TORUS": ("0",         "0 = CST Bond wire tool (spline, extended); 1 = two cut torus arcs"),
     "MESH_BW": ("4",          "cells across the wire in the bond mesh boxes"),
 })
@@ -173,6 +174,22 @@ WCS_X_UP = [("activate local coordinates", 'WCS.ActivateWCS "local"'),
 WCS_GLOBAL = ("activate global coordinates", 'WCS.ActivateWCS "global"')
 
 
+def wires(v):
+    """[(wire, foot tag, y expression, y value)]: the wires of the joint (CST Bond wire tool)."""
+    if v["W_PITCH"] <= 0:
+        return [("BOND S", "S", "0", 0.0), ("BOND G", "GA", "YB", v["YB"]), ("BOND G_1", "GB", "-YB", -v["YB"])]
+    h, yb = v["W_PITCH"] / 2, v["YB"]
+    return [("BOND S A", "S A", "W_PITCH/2", h), ("BOND S B", "S B", "-W_PITCH/2", -h),
+            ("BOND GA A", "GA A", "YB+W_PITCH/2", yb + h), ("BOND GA B", "GA B", "YB-W_PITCH/2", yb - h),
+            ("BOND GB A", "GB A", "-YB-W_PITCH/2", -yb - h), ("BOND GB B", "GB B", "-YB+W_PITCH/2", -yb + h)]
+
+
+def mesh_bond_names(v):
+    if v["W_PITCH"] <= 0:
+        return ["MESH BOND S", "MESH BOND G", "MESH BOND G_1"]
+    return ["MESH " + w[0] for w in wires(v)]
+
+
 def feet(tag, yc):
     ft = ("MTX", "MTX+FOOT_T")
     fy = (f"{yc}-FOOT_W/2", f"{yc}+FOOT_W/2")
@@ -208,8 +225,9 @@ def build_history(params, sim, profile="normal"):
     if v["BW_TORUS"] >= 0.5:
         H += bond("BOND S", "0") + bond("BOND G", "YB") + [mirror_copy_y("BOND G")]   # -> BOND G_1
     else:
-        H += feet("S", "0") + feet("GA", "YB") + feet("GB", "-YB")
-        H += WCS_X_UP + [bondwire("BOND S", "0"), bondwire("BOND G", "YB"), bondwire("BOND G_1", "-YB")] + [WCS_GLOBAL]
+        ww = wires(v)
+        H += [b for _, tag, yc, _ in ww for b in feet(tag, yc)]
+        H += WCS_X_UP + [bondwire(n, yc) for n, _, yc, _ in ww] + [WCS_GLOBAL]
     # ---- ports: chip 1 input pads, chip 2 output pads ---------------------------------------
     top = "MTX"
     gi, go = "PAD_WS/2+PAD_GAP", "PAD_WS/2+PAD_GAP+PAD_WG"
@@ -232,7 +250,7 @@ def build_history(params, sim, profile="normal"):
     ]
     # ---- local mesh: line gaps (both chips), bond wires ---------------------------------------
     gaps = ["MESH GAP", "MESH GAP_1", "MESH GAP B", "MESH GAP B_1"]
-    bw = ["MESH BOND S", "MESH BOND G", "MESH BOND G_1"]
+    bw = mesh_bond_names(v)
     zb = ("WZP-WR1-WR", "WZP+WR2+WR") if v["BW_TORUS"] >= 0.5 else ("WZ1-2*WR", "WZ2+2*WR")
     xb = ("MTX", "MTX+H_LOOP")
     H += [
@@ -240,9 +258,12 @@ def build_history(params, sim, profile="normal"):
         mirror_copy_y("MESH GAP"),
         brick("MESH GAP B", "Vacuum", ("0", "MTX"), ("YC-GAP/2", "YC+GAP/2"), ("DZ", "DZ+EL_L")),
         mirror_copy_y("MESH GAP B"),
+    ] + ([
         brick("MESH BOND S", "Vacuum", xb, ("-WR", "WR"), zb),
         brick("MESH BOND G", "Vacuum", xb, ("YB-WR", "YB+WR"), zb),
         mirror_copy_y("MESH BOND G"),
+    ] if v["W_PITCH"] <= 0 else
+        [brick("MESH " + n, "Vacuum", xb, (f"{yc}-WR", f"{yc}+WR"), zb) for n, _, yc, _ in wires(v)]) + [
         ("create group: meshgroup1", 'Group.Add "meshgroup1", "mesh"'),
         ST.local_mesh("meshgroup1", _p._steps_no_ln(v, prof)),
         ('add items to group: "meshgroup1"', "\n".join(f'Group.AddItem "solid${C}:{n}", "meshgroup1"' for n in gaps)),
@@ -274,11 +295,10 @@ def expected_solids(params):
     v = evaluate_all(params)
     one = v["ONE_SUB"] >= 0.5
     bonds = (["BOND S", "BOND G", "BOND G_1"] if v["BW_TORUS"] >= 0.5 else
-             [f"FOOT {t}{k}" for t in ("S", "GA", "GB") for k in (1, 2)])
+             [f"FOOT {w[1]}{k}" for w in wires(v) for k in (1, 2)])
     s = ["SI", "SIO2 BOX", "EL WS"] + ([] if one else ["SI_1", "SIO2 BOX_1"]) + ["EL WS_1"] + bonds + [
          "PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1",
-         "MESH GAP", "MESH GAP_1", "MESH GAP B", "MESH GAP B_1",
-         "MESH BOND S", "MESH BOND G", "MESH BOND G_1"]
+         "MESH GAP", "MESH GAP_1", "MESH GAP B", "MESH GAP B_1"] + mesh_bond_names(v)
     return [f"{C}:{x}" for x in s]
 
 
@@ -302,7 +322,7 @@ def design_checks(v, R):
     if v["WHC"] <= 2 * v["WR"]:
         p.append("design: H_LOOP too low for the wire and foot")
     if v["BW_TORUS"] < 0.5:
-        want = {"BOND S": 0.0, "BOND G": v["YB"], "BOND G_1": -v["YB"]}
+        want = {w[0]: w[3] for w in wires(v)}
         got = {w["name"]: w for w in R.wires}
         if set(got) != set(want):
             p.append(f"bond wires: {sorted(got)} instead of {sorted(want)}")
@@ -320,6 +340,13 @@ def design_checks(v, R):
                 p.append(f"bond wire {n}: not a solid gold spline wire with extended termination")
             if abs(w["radius"] - v["D_W"] / 2) > 1e-12:
                 p.append(f"bond wire {n}: radius {w['radius']*1e3:.2f} um, not D_W/2")
+    if v["W_PITCH"] > 0:
+        if v["BW_TORUS"] >= 0.5:
+            p.append("design: two wires per pad need BW_TORUS = 0")
+        if v["W_PITCH"] <= v["FOOT_W"]:
+            p.append("design: W_PITCH <= FOOT_W (the two wedge feet overlap)")
+        if v["W_PITCH"] + v["FOOT_W"] > min(v["PAD_WS"], v["PAD_WG"]):
+            p.append("design: the two wedge feet run off the pad (W_PITCH + FOOT_W > pad width)")
     if v["FOOT_W"] < v["D_W"]:
         p.append("design: wedge foot narrower than the wire")
     return p

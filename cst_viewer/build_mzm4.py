@@ -239,7 +239,7 @@ if DESIGN == "mzm4f":
         " else {const w=toW(val.CLAD_H+val.MTX,-val.BEND_R,val.EL_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+320,c.z-200)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
-if DESIGN in ("mzm5", "mzm5p", "mzm6p", "mzm6b", "joint1_fused_pads"):
+if DESIGN in ("mzm5", "mzm5p", "mzm6p", "mzm6b", "joint1_fused_pads", "joint2_wire_single", "joint3_wire_double"):
     sub("const t=mode==='top'?val.MTX/2:val.Z_WIN+val.L_WIN/2;", "const t=mode==='top'?val.MTX/2:val.Z_END+val.T_L1/2;")
     sub("const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.W_RIM+0.003]", "const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.T_RIM+0.003]")
     cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
@@ -324,7 +324,7 @@ if DESIGN == "mzm5p":
         " else {const w=toW(val.MTX,0,-val.TAP_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+330,c.z-260)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
-if DESIGN == "mzm6b":
+if DESIGN in ("mzm6b", "joint2_wire_single", "joint3_wire_double"):
     # CST bond wires (drawn approximately: vertical take-off, apex at RelativeCenterPosition)
     sub("""   if(blk.obj==='Brick' && meth==='Create') run(()=>{""",
         """   if(blk.obj==='Wire' && meth==='Add') run(()=>{
@@ -371,6 +371,14 @@ if DESIGN == "mzm6b":
     sub("gold ${f2(v.MTX)} µm on the LN slab.", "gold ${f2(v.MTX)} µm.")
     sub('id="hEx" min="1" max="100" value="20"> <b id="hExV">20</b>', 'id="hEx" min="1" max="100" value="1"> <b id="hExV">1</b>')
     sub('id="lEx" min="1" max="100" value="30"> <b id="lExV">0.30</b>', 'id="lEx" min="1" max="100" value="100"> <b id="lExV">1.00</b>')
+if DESIGN == "joint3_wire_double":
+    sub("<title>Two chips joined by wedge wire bonds — geometry check</title>", "<title>Joint 3: double wire bond — geometry check</title>")
+    cut("<header>", "</header>", """<header>
+<h1>Joint 3: two lines joined by two parallel wire bonds per pad</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>joint3_wire_double</b>. Identical to joint2_wire_single except for the second wire on every pad: six wires in total, each pair 40 µm apart centre to centre.</p>
+""")
+    sub("<li><b>Bonds:</b> CST Bond wire tool:", "<li><b>Two wires per pad:</b> at ±20 µm from the position of the single wire, each on its own wedge foot (25.5 µm wide, 14.5 µm between the feet, 7.25 µm to the signal pad edge).</li>\n<li><b>Each wire:</b> as in joint 2, CST Bond wire tool:")
+    sub(" out.push(['g',`Bonds: ", " out.push(['g',`Two wires per pad, ${f2(v.W_PITCH)} µm apart, ${f2(v.W_PITCH-v.FOOT_W)} µm between their feet. Bonds: ")
 if DESIGN == "mzm6p":
     sub(" out.push(['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm centred in each gap over the ${f2(v.W_WG)} µm rib; cladding ${f2(v.CLAD_H)} µm only beyond |y| = ${f2(v.GE+v.WG+v.M_OX)} µm.`]);",
         " out.push(['g',`Gold directly on the ${f2(v.BOX_H)} µm SiO₂ box; no LN, rib, cap or cladding.`]);")
