@@ -18,3 +18,13 @@
 * IL 60-200 nm: held-out (IL > 0.01) max 6.5 % on 5 points; pilots median 9.8 %, max 19.6 %. IL bufferless: held-out max 14.5 % on 4 points; pilots 10-23 % low.
 * Weak spot: cap filling the gap (CAP_F = 0) at intermediate rib widths, sampled only at box corners. Stage 2 should target it.
 * IL < 1e-10 dB/cm is eigensolver noise and is excluded from the fits.
+
+## Stage 2 and final predictor
+* `design2.py` -> `jobs_stage2.txt` (48): 26 designs with the cap filling the gap, 14 with other caps, 8 held-out at IL ~0.01-1 dB/cm. Total 160 training, 32 held-out, 20 pilots.
+* Loss cut: training keeps IL > 1e-5 dB/cm, scoring and display use 1e-4 ("< 1e-4"). `cut_test.py` compares alternatives (its numbers predate the slit input).
+* Cap input changed from the fraction CAP_F to the air slit s = (GAP - CAP_W)/2, as s/(s + 0.5 um): CAP_F is ill-defined near GAP = 2*WG and misled the optimiser. Loss CV errors fell by a third to a half.
+* 95 % bands widened to match the CV residuals (x1.52 Vpi.L, x1.36 IL buffered, x1.08 IL bufferless).
+* Unseen points (52): Vpi.L median 0.24 %, max 1.4 %; IL 60-200 nm median 2.6 %, max 13 %; IL bufferless median 1.1 %, max 8.6 %.
+* FEM check of 8 optimised designs (`sweep_check.txt`): Vpi.L within 0.3 %, IL within 7 %, all inside the 95 % bands.
+* Files: `madrid1_oband_predictor.html` (offline page, `make_gui.py`), `predictor.py`, `optimise.py`, `build_card.py`, `fit_stage.py`, `parity.py`.
+* IL is not modelled for buffers of 1-59 nm; impedance is not predicted; valid at 1360 nm only.

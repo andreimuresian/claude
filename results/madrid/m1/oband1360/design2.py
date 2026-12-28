@@ -1,5 +1,5 @@
 """Stage 2 at 1360 nm: targeted at designs whose cap fills the gap (CAP_F = 0) and at losses worth predicting (> 1e-4 dB/cm)."""
-import json, numpy as np; from fit_stage import x6, LO, HI
+import json, numpy as np; from fit_stage import x6_frac as x6, LO, HI
 rng = np.random.default_rng(2); R = [json.loads(l) for l in open("sweep_stage1.txt")]; ALL = np.array([x6(r) for r in R])
 def lhs(n, d): return (np.argsort(rng.random((d, n)), axis=1).T + rng.random((n, d))) / n
 def block(n, lo, hi, tries=4000):                      # maximin LHS in [lo, hi]; fixed inputs have lo == hi

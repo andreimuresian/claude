@@ -1,0 +1,202 @@
+{
+ "VpiL": {
+  "chosen": {
+   "kind": "m52",
+   "linmean": false,
+   "log": false,
+   "dims": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "cal": 1.5174537118587645,
+  "n_train": 160,
+  "scores": {
+   "10-fold CV": {
+    "n": 160,
+    "R2": 0.99977,
+    "median": 0.18,
+    "p90": 0.7,
+    "max": 2.5,
+    "in95": 95
+   },
+   "held-out": {
+    "n": 32,
+    "R2": 0.99985,
+    "median": 0.15,
+    "p90": 0.6,
+    "max": 0.9,
+    "in95": 91
+   },
+   "pilots": {
+    "n": 20,
+    "R2": 0.99925,
+    "median": 0.42,
+    "p90": 1.2,
+    "max": 1.4,
+    "in95": 75
+   }
+  }
+ },
+ "IL_buffered": {
+  "chosen": {
+   "kind": "m52",
+   "linmean": false,
+   "log": true,
+   "dims": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "cal": 1.3639807373660073,
+  "n_train": 73,
+  "scores": {
+   "10-fold CV below cut": {
+    "n": 5,
+    "predicted_above_cut": 0
+   },
+   "10-fold CV": {
+    "n": 68,
+    "R2": 0.9996,
+    "median": 2.36,
+    "p90": 10.1,
+    "max": 18.6,
+    "in95": 94
+   },
+   "10-fold CV IL>0.01": {
+    "n": 41,
+    "R2": 0.99898,
+    "median": 2.71,
+    "p90": 9.4,
+    "max": 18.6,
+    "in95": 90
+   },
+   "held-out below cut": {
+    "n": 6,
+    "predicted_above_cut": 0
+   },
+   "held-out": {
+    "n": 14,
+    "R2": 0.99973,
+    "median": 2.62,
+    "p90": 6.4,
+    "max": 7.6,
+    "in95": 93
+   },
+   "held-out IL>0.01": {
+    "n": 8,
+    "R2": 0.99895,
+    "median": 2.82,
+    "p90": 5.9,
+    "max": 6.7,
+    "in95": 88
+   },
+   "pilots below cut": {
+    "n": 0,
+    "predicted_above_cut": 0
+   },
+   "pilots": {
+    "n": 8,
+    "R2": 0.99956,
+    "median": 2.61,
+    "p90": 6.7,
+    "max": 13.0,
+    "in95": 100
+   },
+   "pilots IL>0.01": {
+    "n": 7,
+    "R2": 0.99802,
+    "median": 2.8,
+    "p90": 7.6,
+    "max": 13.0,
+    "in95": 100
+   }
+  }
+ },
+ "IL_bufferless": {
+  "chosen": {
+   "kind": "m52",
+   "linmean": false,
+   "log": true,
+   "dims": [
+    0,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "cal": 1.0810021485114827,
+  "n_train": 43,
+  "scores": {
+   "10-fold CV below cut": {
+    "n": 1,
+    "predicted_above_cut": 0
+   },
+   "10-fold CV": {
+    "n": 42,
+    "R2": 0.99976,
+    "median": 2.22,
+    "p90": 11.8,
+    "max": 23.5,
+    "in95": 93
+   },
+   "10-fold CV IL>0.01": {
+    "n": 29,
+    "R2": 0.99975,
+    "median": 1.49,
+    "p90": 8.3,
+    "max": 13.9,
+    "in95": 93
+   },
+   "held-out below cut": {
+    "n": 2,
+    "predicted_above_cut": 0
+   },
+   "held-out": {
+    "n": 10,
+    "R2": 0.99985,
+    "median": 1.53,
+    "p90": 6.0,
+    "max": 8.6,
+    "in95": 100
+   },
+   "held-out IL>0.01": {
+    "n": 8,
+    "R2": 0.99993,
+    "median": 1.06,
+    "p90": 3.0,
+    "max": 3.6,
+    "in95": 100
+   },
+   "pilots below cut": {
+    "n": 0,
+    "predicted_above_cut": 0
+   },
+   "pilots": {
+    "n": 6,
+    "R2": 0.99997,
+    "median": 0.39,
+    "p90": 3.0,
+    "max": 3.8,
+    "in95": 100
+   },
+   "pilots IL>0.01": {
+    "n": 5,
+    "R2": 0.99998,
+    "median": 0.29,
+    "p90": 1.6,
+    "max": 2.3,
+    "in95": 100
+   }
+  }
+ }
+}
