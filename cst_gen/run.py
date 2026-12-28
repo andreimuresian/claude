@@ -15,7 +15,7 @@ Build, inspect and solve a design in CST.
     --name RUN                      run name (default: <design>_<date>_<time>)
     --set GAP=5/1000 --set WS=...   override parameters for this run (expressions in mm)
     --project <file.cst>            solve an existing project (skips the build)
-    --length L                      line length (mm) for n, Z, loss (default: EL_L)
+    --length L                      line length (mm) for n, Z, loss (default: L_PORTS if the design has it, else EL_L)
     --export-only                   with --project: read the stored results, do not solve
     --close                         close the project in CST at the end
     --template C:\path\empty.cst  start from this (empty) project instead of a new one
@@ -160,6 +160,16 @@ def solve_and_export(mws, log, res_dir, name, length_mm, sim, solve=True):
         log(f"(line-parameter extraction skipped: {ex})")
 
 
+def built_length(res_dir):
+    """Port-to-port length (mm) from the params_used.txt written at build time, or None."""
+    try:
+        with open(os.path.join(res_dir, "params_used.txt"), encoding="utf-8") as f:
+            vals = {ln.split("=", 1)[0].strip(): ln.split("!", 1)[0].rsplit("=", 1)[1].strip() for ln in f if "=" in ln}
+        return float(vals.get("L_PORTS", vals.get("EL_L")))
+    except (OSError, TypeError, ValueError, IndexError):
+        return None
+
+
 def audit_solids(mws, R, log, res_dir):
     """Material and volume of every solid as CST built it, against the offline replay.
     A boolean that went wrong shows up as a volume or material mismatch, or a stray solid.
@@ -262,7 +272,7 @@ def main():
         log(f"Results: {res_dir}")
         if not a.dry_run and not os.path.exists(prj_path):
             fail(log, "project file not found")
-        length = a.length
+        length = a.length if a.length is not None else built_length(res_dir)
         if length is None:
             fail(log, "give the line length between the ports with --length (mm), e.g. --length 5")
         try:
@@ -293,7 +303,7 @@ def main():
         params[pname] = (expr.strip(), params[pname][1])
     values = evaluate_all(params)
     sim = check.sim_with(design, a.metal)
-    length = a.length if a.length is not None else values["EL_L"]
+    length = a.length if a.length is not None else values.get("L_PORTS", values["EL_L"])
 
     run_dir = os.path.join(P.LOCAL_RUN_DIR, a.tapeout, name)
     res_dir = os.path.join(P.RESULTS_ROOT, a.tapeout, name)

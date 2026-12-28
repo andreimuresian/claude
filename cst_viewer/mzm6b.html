@@ -66,7 +66,7 @@ details summary{cursor:pointer;min-height:32px}
   <div class="bar">
    <button id="cIso">Bonds (3D)</button><button id="cAll">Whole assembly</button><button id="cXs">Look along z</button><button id="cTop">Top view</button>
    <label>Height ×<input type="range" id="hEx" min="1" max="100" value="1"> <b id="hExV">1</b></label>
-   <label>Length ×<input type="range" id="lEx" min="1" max="100" value="100"> <b id="lExV">0.30</b></label>
+   <label>Length ×<input type="range" id="lEx" min="1" max="100" value="100"> <b id="lExV">1.00</b></label>
   </div>
   <p class="note">Axes as in CST: x = vertical (stack), y = lateral, z = propagation. Height and length are scaled only for display. Hover over a solid to see its name. Si, SiO₂ (box, cladding, cap) are hidden in 3D by default — tick them under Materials. Slices always show every material.</p>
  </div>
@@ -1592,18 +1592,18 @@ const P0 = [
 ],
 [
 "FOOT_L",
-"40/1000",
-"wedge foot length (z)"
+"2.35*D_W",
+"wedge foot length (z): flattened wire, scales with D_W (40 um at 17 um)"
 ],
 [
 "FOOT_W",
-"25/1000",
-"wedge foot width (y)"
+"1.5*D_W",
+"wedge foot width (y), 1.5 x D_W (25.5 um at 17 um)"
 ],
 [
 "FOOT_T",
-"6/1000",
-"wedge foot thickness"
+"0.35*D_W",
+"wedge foot thickness, 0.35 x D_W (6 um at 17 um)"
 ],
 [
 "YB",

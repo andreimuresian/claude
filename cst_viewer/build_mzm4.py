@@ -239,7 +239,7 @@ if DESIGN == "mzm4f":
         " else {const w=toW(val.CLAD_H+val.MTX,-val.BEND_R,val.EL_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+320,c.z-200)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
-if DESIGN in ("mzm5", "mzm5p", "mzm6p", "mzm6b"):
+if DESIGN in ("mzm5", "mzm5p", "mzm6p", "mzm6b", "joint1_fused_pads"):
     sub("const t=mode==='top'?val.MTX/2:val.Z_WIN+val.L_WIN/2;", "const t=mode==='top'?val.MTX/2:val.Z_END+val.T_L1/2;")
     sub("const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.W_RIM+0.003]", "const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.T_RIM+0.003]")
     cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
@@ -370,7 +370,7 @@ if DESIGN == "mzm6b":
         " out.push(['g',`Bonds: ${v.BW_TORUS>=0.5?'torus arcs':'CST spline bond wires'}, Ø ${f2(v.D_W)} µm, top ${f2(v.H_LOOP)} µm above the pads, leg to leg ${f2(v.WZ2-v.WZ1)} µm, apex at ${(v.F_PEAK*100).toFixed(0)} % of the span; pads ${f2(v.G_PAD)} µm apart, ${v.ONE_SUB>=0.5?'one substrate':'chip gap '+f2(v.G_PAD-2*v.CHIP_E)+' µm'}.`]);")
     sub("gold ${f2(v.MTX)} µm on the LN slab.", "gold ${f2(v.MTX)} µm.")
     sub('id="hEx" min="1" max="100" value="20"> <b id="hExV">20</b>', 'id="hEx" min="1" max="100" value="1"> <b id="hExV">1</b>')
-    sub('id="lEx" min="1" max="100" value="30">', 'id="lEx" min="1" max="100" value="100">')
+    sub('id="lEx" min="1" max="100" value="30"> <b id="lExV">0.30</b>', 'id="lEx" min="1" max="100" value="100"> <b id="lExV">1.00</b>')
 if DESIGN == "mzm6p":
     sub(" out.push(['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm centred in each gap over the ${f2(v.W_WG)} µm rib; cladding ${f2(v.CLAD_H)} µm only beyond |y| = ${f2(v.GE+v.WG+v.M_OX)} µm.`]);",
         " out.push(['g',`Gold directly on the ${f2(v.BOX_H)} µm SiO₂ box; no LN, rib, cap or cladding.`]);")
@@ -393,6 +393,32 @@ if DESIGN == "mzm6p":
     sub("else {const w=toW(val.MTX,val.YC,3*val.PITCH);c.set(w[0],w[1],w[2]);cam.position.set(c.x+110,c.y+130,c.z+150)}",
         "else if(kind==='all'){cam.position.set(c.x+d*0.35,c.y+d*0.45,c.z+d*0.55)}\n"
         " else {const w=toW(val.MTX,0,-val.TAP_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+330,c.z-260)}")
+    sub("$('cIso').addEventListener('click',()=>frame('iso'));",
+        "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
+if DESIGN == "joint1_fused_pads":
+    sub(" out.push(['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm centred in each gap over the ${f2(v.W_WG)} µm rib; cladding ${f2(v.CLAD_H)} µm only beyond |y| = ${f2(v.GE+v.WG+v.M_OX)} µm.`]);",
+        " out.push(['g',`Shared pads ${f2(v.PAD_L)} µm long, centred at z = ${f2(v.Z_M2)} µm; port to port ${f2(v.L_PORTS)} µm.`]);")
+    sub("gold ${f2(v.MTX)} µm on the LN slab.", "gold ${f2(v.MTX)} µm on the SiO₂ box.")
+    sub("<title>Flat GSG test line with stepped tees — geometry check</title>",
+        "<title>Joint 1: fused pads (reference) — geometry check</title>")
+    cut("<header>", "</header>", """<header>
+<h1>Joint 1, reference: two lines sharing one set of pads (no bonding)</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>joint1_fused_pads</b>. The output pads of line 1 are the input pads of line 2.</p>
+""")
+    cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
+<ul>
+<li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 8.3 µm → gold 2 µm; one substrate.</li>
+<li><b>Lines:</b> two identical 6IS0001-D1 lines, 6 tees and 1.16 mm each.</li>
+<li><b>Shared pads:</b> one pad set (80 µm long; signal 80 µm, grounds 200 µm, 50 µm apart) with a 50 µm taper on each side.</li>
+<li><b>Ports:</b> lumped at the outer pads: signal pad top → PEC bridge 5 µm above, joining the ground pads.</li>
+<li><b>Solver:</b> TD up to 130 GHz (profile cw130), PEC at x min, open elsewhere, magnetic symmetry at y = 0.</li>
+""")
+    sub('<button id="cIso">3D view</button>', '<button id="cIso">Shared pads (3D)</button><button id="cAll">Whole assembly</button>')
+    sub('id="hEx" min="1" max="100" value="20"> <b id="hExV">20</b>', 'id="hEx" min="1" max="100" value="1"> <b id="hExV">1</b>')
+    sub('id="lEx" min="1" max="100" value="30"> <b id="lExV">0.30</b>', 'id="lEx" min="1" max="100" value="100"> <b id="lExV">1.00</b>')
+    sub("else {const w=toW(val.MTX,val.YC,3*val.PITCH);c.set(w[0],w[1],w[2]);cam.position.set(c.x+110,c.y+130,c.z+150)}",
+        "else if(kind==='all'){cam.position.set(c.x+d*0.35,c.y+d*0.45,c.z+d*0.55)}\n"
+        " else {const w=toW(val.MTX,0,val.Z_M2);c.set(w[0],w[1],w[2]);cam.position.set(c.x+300,c.y+420,c.z-300)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
 open(os.path.join(HERE, f"{DESIGN}.html"), "w", encoding="utf-8").write(src)
