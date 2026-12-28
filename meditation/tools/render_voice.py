@@ -161,5 +161,5 @@ for n, (k, i, text, kind) in enumerate(jobs):
     fn = f'{out}/{voice}/{k}.{i}.wav'
     if n % shards != shard or os.path.exists(fn): continue
     a = speak(text, kind); sf.write(fn+'.tmp', a, SR, format='WAV', subtype='FLOAT'); os.replace(fn+'.tmp', fn); made += 1
-    if made == 40: sys.stdout.flush(); os.execv(sys.executable, [sys.executable] + sys.argv)   # the model's memory keeps growing: start fresh
+    if made == 20: sys.stdout.flush(); os.execv(sys.executable, [sys.executable] + sys.argv)   # the model's memory keeps growing: start fresh
 print('done', voice, shard)

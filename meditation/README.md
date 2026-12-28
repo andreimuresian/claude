@@ -42,6 +42,7 @@ Edit `content/`, then:
     for v in af_heart am_michael; do python tools/render_voice.py /tmp/wav $v 0 1; done
     python tools/pack.py /tmp/wav && node tools/test_plan.js
 
+Each recorder can grow to about 4 GB of memory, so run no more than three at once on a 16 GB machine.
 `render_voice.py` skips clips that already exist, so delete the WAV of a line whose text you changed. `pack.py /tmp/wav vip-3 dao-1`
 encodes only those two and leaves every other file as it is. Pronunciations of names are in the `SAY` table of `render_voice.py`.
 
