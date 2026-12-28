@@ -239,7 +239,7 @@ if DESIGN == "mzm4f":
         " else {const w=toW(val.CLAD_H+val.MTX,-val.BEND_R,val.EL_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+320,c.z-200)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
-if DESIGN in ("mzm5", "mzm5p", "mzm6p", "mzm6b", "joint1_fused_pads", "joint2_wire_single", "joint3_wire_double", "joint4_wire_vee"):
+if DESIGN in ("mzm5", "mzm5p", "mzm6p", "mzm6b", "joint1_fused_pads", "joint2_wire_single", "joint3_wire_double", "joint4_wire_vee", "joint5_ribbon"):
     sub("const t=mode==='top'?val.MTX/2:val.Z_WIN+val.L_WIN/2;", "const t=mode==='top'?val.MTX/2:val.Z_END+val.T_L1/2;")
     sub("const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.W_RIM+0.003]", "const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.T_RIM+0.003]")
     cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
@@ -324,7 +324,7 @@ if DESIGN == "mzm5p":
         " else {const w=toW(val.MTX,0,-val.TAP_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+330,c.z-260)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
-if DESIGN in ("mzm6b", "joint2_wire_single", "joint3_wire_double", "joint4_wire_vee"):
+if DESIGN in ("mzm6b", "joint2_wire_single", "joint3_wire_double", "joint4_wire_vee", "joint5_ribbon"):
     # CST bond wires (drawn approximately: vertical take-off, apex at RelativeCenterPosition)
     sub("""   if(blk.obj==='Brick' && meth==='Create') run(()=>{""",
         """   if(blk.obj==='Wire' && meth==='Add') run(()=>{
@@ -387,6 +387,14 @@ if DESIGN == "joint4_wire_vee":
 """)
     sub("<li><b>Bonds:</b> CST Bond wire tool:", "<li><b>V-bond:</b> one shared foot at the centre of the line-1 pad, two feet at ±20 µm on the line-2 pad (as in joint 3). The two wires overlap near the shared foot.</li>\n<li><b>Each wire:</b> as in joint 2, CST Bond wire tool:")
     sub(" out.push(['g',`Bonds: ", " out.push(['g',`V-bond: starts ${f2(v.V_START)} µm apart on line 1, landings ${f2(v.V_SPREAD)} µm apart on line 2. Bonds: ")
+if DESIGN == "joint5_ribbon":
+    sub("<title>Two chips joined by wedge wire bonds — geometry check</title>", "<title>Joint 5: ribbon bond — geometry check</title>")
+    cut("<header>", "</header>", """<header>
+<h1>Joint 5: two lines joined by one gold ribbon per pad</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>joint5_ribbon</b>. Ribbons 50 µm wide and 12.5 µm thick; same spacing, landing points, apex position and top height as the single wire. The arch is drawn as a fine staircase (CST builds the smooth outline from 32 straight segments).</p>
+""")
+    cut("<li><b>Bonds:</b> CST Bond wire tool:", "</li>", """<li><b>Ribbons:</b> gold, 50 × 12.5 µm, profile extruded along y (two quarter ellipses meeting at the apex, 35 % of the span), top 75 µm above the pads; feet 40 × 50 × 6 µm centred on the pads, united with the ribbon.""")
+    cut(" out.push(['g',`Bonds: ", "]);", " out.push(['g',`Ribbons ${f2(v.RIB_W)} × ${f2(v.RIB_T)} µm, top ${f2(v.H_LOOP)} µm above the pads, leg to leg ${f2(v.WZ2-v.WZ1)} µm, apex at ${(v.F_PEAK*100).toFixed(0)} % of the span; pads ${f2(v.G_PAD)} µm apart.`")
 if DESIGN == "mzm6p":
     sub(" out.push(['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm centred in each gap over the ${f2(v.W_WG)} µm rib; cladding ${f2(v.CLAD_H)} µm only beyond |y| = ${f2(v.GE+v.WG+v.M_OX)} µm.`]);",
         " out.push(['g',`Gold directly on the ${f2(v.BOX_H)} µm SiO₂ box; no LN, rib, cap or cladding.`]);")

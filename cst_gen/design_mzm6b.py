@@ -66,6 +66,8 @@ PARAMS.update({
     "W_PITCH": ("0",          "0 = one wire per pad; > 0 = two parallel wires per pad, this far apart (y, centre to centre)"),
     "V_SPREAD": ("0",         "> 0 = V-bond: two wires per pad from one shared foot on line 1 to two feet this far apart on line 2"),
     "V_START": ("0",          "V-bond: distance between the two wire starts on the shared foot (0 = same point)"),
+    "RIB_W":   ("0",          "> 0 = one gold ribbon per pad, this wide (y), instead of round wires"),
+    "RIB_T":   ("12.5/1000",  "ribbon thickness"),
     "BW_TORUS": ("0",         "0 = CST Bond wire tool (spline, extended); 1 = two cut torus arcs"),
     "MESH_BW": ("4",          "cells across the wire in the bond mesh boxes"),
 })
@@ -180,12 +182,53 @@ PADS = (("S", "0", 0.0, ""), ("GA", "YB", 1.0, "YB"), ("GB", "-YB", -1.0, "-YB")
 
 
 def joint_kind(v):
-    return "vee" if v["V_SPREAD"] > 0 else "double" if v["W_PITCH"] > 0 else "single"
+    return "ribbon" if v["RIB_W"] > 0 else "vee" if v["V_SPREAD"] > 0 else "double" if v["W_PITCH"] > 0 else "single"
+
+
+RIB_N = 16          # straight segments per quarter arc of the ribbon
+
+
+def ribbon(name, yc):
+    """Gold ribbon RIB_W x RIB_T: profile in (z, x) extruded along y, from foot top to foot top,
+    united with its two wedge feet. Two quarter ellipses meet at the apex; the landings (WZ1,
+    WZ2), the apex (WZP) and the top height (H_LOOP) are those of the wires. Outer and inner
+    outline = the centreline ellipse with both half-axes +-RIB_T/2."""
+    top = "(H_LOOP-FOOT_T)"
+
+    def pt(k, outer):                      # k = 0 (landing 1) .. RIB_N (apex) .. 2*RIB_N (landing 2)
+        a = math.pi / 2 * k / RIB_N
+        c, sn = abs(math.cos(a)), math.sin(a)
+        run = "(WZP-WZ1" if k <= RIB_N else "(WZ2-WZP"
+        z = "WZP" if k == RIB_N else (f"WZP{'-' if k < RIB_N else '+'}{c:.9f}*{run}{'+' if outer else '-'}RIB_T/2)")
+        x = "WX0" if k in (0, 2 * RIB_N) else f"WX0+{sn:.9f}*{top if outer else '(H_LOOP-FOOT_T-RIB_T)'}"
+        return z, x
+    pts = [pt(k, True) for k in range(2 * RIB_N + 1)] + [pt(k, False) for k in range(2 * RIB_N, -1, -1)]
+    body = "\n".join([f'     .Point "{pts[0][0]}", "{pts[0][1]}"'] +
+                     [f'     .LineTo "{u}", "{w}"' for u, w in pts[1:] + [pts[0]]])
+    strip = (f"define extrude: {C}:{name}", f'''With Extrude
+     .Reset
+     .Name "{name}"
+     .Component "{C}"
+     .Material "Gold"
+     .Mode "Pointlist"
+     .Height "RIB_W"
+     .Twist "0.0"
+     .Taper "0.0"
+     .Origin "0.0", "{yc}-RIB_W/2", "0.0"
+     .Uvector "0.0", "0.0", "1.0"
+     .Vvector "1.0", "0.0", "0.0"
+{body}
+     .Create
+End With''')
+    return [strip] + [h for i in (1, 2) for h in
+                      (foot(f"{name} FOOT{i}", yc, f"ZP{i}", "FOOT_W"), add(name, f"{name} FOOT{i}"))]
 
 
 def wires(v):
     """[(wire, y1 expr, y1, y2 expr, y2)]: the wires of the joint (CST Bond wire tool), from
     y1 on the line-1 pad to y2 on the line-2 pad."""
+    if joint_kind(v) == "ribbon":
+        return []
     if joint_kind(v) == "single":
         return [(n, e, y, e, y) for n, e, y in (("BOND S", "0", 0.0), ("BOND G", "YB", v["YB"]), ("BOND G_1", "-YB", -v["YB"]))]
     out = []
@@ -218,7 +261,7 @@ def feet_list(v):
 
 def mesh_bond_names(v):
     k = joint_kind(v)
-    if k == "single":
+    if k in ("single", "ribbon"):
         return ["MESH BOND S", "MESH BOND G", "MESH BOND G_1"]
     if k == "vee":
         return [f"MESH BOND {t}" for t, *_ in PADS]           # one box around each V
@@ -257,6 +300,8 @@ def build_history(params, sim, profile="normal"):
     # ---- bond wires ------------------------------------------------------------------------
     if v["BW_TORUS"] >= 0.5:
         H += bond("BOND S", "0") + bond("BOND G", "YB") + [mirror_copy_y("BOND G")]   # -> BOND G_1
+    elif joint_kind(v) == "ribbon":
+        H += ribbon("RIBBON S", "0") + ribbon("RIBBON G", "YB") + [mirror_copy_y("RIBBON G")]   # -> RIBBON G_1
     else:
         ww = wires(v)
         H += [foot(n, e, z, w) for n, e, _, z, w in feet_list(v)]
@@ -295,7 +340,11 @@ def build_history(params, sim, profile="normal"):
         brick("MESH BOND S", "Vacuum", xb, ("-WR", "WR"), zb),
         brick("MESH BOND G", "Vacuum", xb, ("YB-WR", "YB+WR"), zb),
         mirror_copy_y("MESH BOND G"),
-    ] if joint_kind(v) == "single" else
+    ] if joint_kind(v) == "single" else [
+        brick("MESH BOND S", "Vacuum", xb, ("-RIB_W/2", "RIB_W/2"), zb),
+        brick("MESH BOND G", "Vacuum", xb, ("YB-RIB_W/2", "YB+RIB_W/2"), zb),
+        mirror_copy_y("MESH BOND G"),
+    ] if joint_kind(v) == "ribbon" else
         [brick("MESH " + n, "Vacuum", xb, (f"{e}-WR", f"{e}+WR"), zb) for n, e, *_ in wires(v)]
         if joint_kind(v) == "double" else
         [brick(f"MESH BOND {t}", "Vacuum", xb, (f"{e}-V_SPREAD/2-WR", f"{e}+V_SPREAD/2+WR"), zb) for t, e, *_ in PADS]) + [
@@ -319,6 +368,10 @@ def build_history(params, sim, profile="normal"):
 
 def _bond_steps(v):
     """Bond mesh boxes: cells of D_W/MESH_BW in every direction."""
+    if joint_kind(v) == "ribbon":            # MESH_BW cells across the thickness; wire cell size across the width
+        h = v["RIB_T"] / v["MESH_BW"]
+        return [math.ceil(v["H_LOOP"] / h - 1e-9), math.ceil(v["RIB_W"] * v["MESH_BW"] / v["D_W"] - 1e-9),
+                math.ceil((v["WZ2"] - v["WZ1"] + 4 * v["WR"]) / h - 1e-9)]
     h = v["D_W"] / v["MESH_BW"]
     nx = math.ceil(v["H_LOOP"] / h - 1e-9)
     span = v["WR1"] + v["WR2"] + 2 * v["WR"] if v["BW_TORUS"] >= 0.5 else v["WZ2"] - v["WZ1"] + 4 * v["WR"]
@@ -330,7 +383,7 @@ def _bond_steps(v):
 def expected_solids(params):
     v = evaluate_all(params)
     one = v["ONE_SUB"] >= 0.5
-    bonds = (["BOND S", "BOND G", "BOND G_1"] if v["BW_TORUS"] >= 0.5 else
+    bonds = ["RIBBON S", "RIBBON G", "RIBBON G_1"] if joint_kind(v) == "ribbon" else (["BOND S", "BOND G", "BOND G_1"] if v["BW_TORUS"] >= 0.5 else
              [x[0] for x in feet_list(v)])
     s = ["SI", "SIO2 BOX", "EL WS"] + ([] if one else ["SI_1", "SIO2 BOX_1"]) + ["EL WS_1"] + bonds + [
          "PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1",
@@ -376,6 +429,25 @@ def design_checks(v, R):
                 p.append(f"bond wire {n}: not a solid gold spline wire with extended termination")
             if abs(w["radius"] - v["D_W"] / 2) > 1e-12:
                 p.append(f"bond wire {n}: radius {w['radius']*1e3:.2f} um, not D_W/2")
+    if v["RIB_W"] > 0:
+        if v["W_PITCH"] > 0 or v["V_SPREAD"] > 0 or v["BW_TORUS"] >= 0.5:
+            p.append("design: a ribbon (RIB_W > 0) needs W_PITCH = V_SPREAD = BW_TORUS = 0")
+        if v["RIB_W"] > v["FOOT_W"] + 1e-12:
+            p.append("design: ribbon wider than its foot")
+        if min(v["WZP"] - v["WZ1"], v["WZ2"] - v["WZP"], v["H_LOOP"] - v["FOOT_T"]) <= 1.5 * v["RIB_T"]:
+            p.append("design: loop too small for the ribbon thickness")
+        for i, q in ((1, 1), (2, -1)):
+            if q * (v[f"ZP{i}"] + q * v["FOOT_L"] / 2 - v[f"WZ{i}"]) < v["RIB_T"] / 2 - 1e-12:
+                p.append(f"design: ribbon end {i} overhangs its foot")
+        for n, yc in (("S", 0.0), ("G", v["YB"]), ("G_1", -v["YB"])):
+            sd = R.S.get(f"{C}:RIBBON {n}")
+            if not sd:
+                continue
+            b = sd["boxes"]
+            got = (max(q[1] for q in b), min(q[2] for q in b), max(q[3] for q in b))
+            want = (v["MTX"] + v["H_LOOP"], yc - v["RIB_W"] / 2, yc + v["RIB_W"] / 2)
+            if any(abs(g - w) > 1e-6 for g, w in zip(got, want)):
+                p.append(f"ribbon {n}: top / sides at {got}, not {want}")
     if v["W_PITCH"] > 0 and v["V_SPREAD"] > 0:
         p.append("design: W_PITCH (parallel pair) and V_SPREAD (V-bond) are alternatives: set one of them to 0")
     if v["V_SPREAD"] > 0:
