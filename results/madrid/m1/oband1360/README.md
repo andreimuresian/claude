@@ -1,4 +1,4 @@
-# Madrid 1 at 1360 nm (O-band long edge): pilot, before the DOE
+# Berlin (tri-galvanic, same cross-section as Madrid 1) at 1360 nm, O-band long edge
 `pilot_results.txt`: 14 FEM points (WL=1.36, same `../run_m1.py` pipeline, dispersive indices).
 * Mode selection OK in all runs (TE00, neff 1.922 / 1.936 / 1.954 / 1.956 at rib 0.8 / 1.0 / 1.4 / 1.5 um).
 * Mesh: MS 1.4 vs 1.0 changes Vpi.L by <= 0.06 %, IL by <= 1.8 %.
@@ -26,6 +26,6 @@
 * 95 % bands widened to match the CV residuals (x1.52 Vpi.L, x1.36 IL buffered, x1.08 IL bufferless).
 * Unseen points (52): Vpi.L median 0.24 %, max 1.4 %; IL 60-200 nm median 2.6 %, max 13 %; IL bufferless median 1.1 %, max 8.6 %.
 * FEM check of 8 optimised designs (`sweep_check.txt`): Vpi.L within 0.3 %, IL within 7 %, all inside the 95 % bands.
-* Files: `madrid1_oband_predictor.html` (offline page, `make_gui.py`), `predictor.py`, `optimise.py`, `build_card.py`, `fit_stage.py`, `parity.py`.
+* Files: `berlin_predictor.html` (offline page, `make_gui.py`), `predictor.py`, `optimise.py`, `build_card.py`, `fit_stage.py`, `parity.py`.
 * IL is not modelled for buffers of 1-59 nm; impedance is not predicted; valid at 1360 nm only.
 * Physical buffer cutoff (`cutoff_1d.py`, TM wave under the gold vs rib index), 1360 nm: 43.8 / 39.2 / 34.3 / 33.6 nm at rib 0.8 / 1.0 / 1.4 / 1.5 um (1625 nm: 40.8 / 33.4 / 32.4 at rib 1.0 / 1.4 / 1.5). The 60 nm limit of the loss model is a modelling choice, not the cutoff.

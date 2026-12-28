@@ -1,11 +1,11 @@
-"""Writes madrid1_oband_predictor.html (offline, no server) from models/model_card.json, reusing the 1625 nm page layout."""
+"""Writes berlin_predictor.html (offline, no server) from models/model_card.json, reusing the 1625 nm page layout."""
 import json, re
 src = open("../offline_gap10/make_gui.py").read(); html = src[src.index('html = r"""') + 11: src.index('</body></html>"""') + 14]; card = json.load(open("models/model_card.json"))
 def R(a, b, n=1):
     global html
     assert html.count(a) >= 1, a[:70]; html = html.replace(a, b) if n == 0 else html.replace(a, b, n)
-R("<title>Madrid 1 Predictor</title>", "<title>Madrid 1 O-band Predictor</title>")
-R("<h1>Madrid 1 (tri-galvanic) predictor · gap 3–10 µm, rib 1.0–1.5 µm</h1>", "<h1>Madrid 1 (tri-galvanic) O-band predictor · 1360 nm</h1>")
+R("<title>Madrid 1 Predictor</title>", "<title>Berlin Predictor</title>")
+R("<h1>Madrid 1 (tri-galvanic) predictor · gap 3–10 µm, rib 1.0–1.5 µm</h1>", "<h1>Berlin (tri-galvanic) O-band predictor · 1360 nm</h1>")
 R("λ = 1625 nm · no ALD", "λ = 1360 nm · no ALD · gap 2.5–10 µm, rib 0.8–1.5 µm, with or without buffer")
 R("Rib width WG 1.0–1.5 µm; cap width ≥ 2·WG. Vπ·L trained on buffer 0–200 nm; IL on buffer ≥ 40 nm (below: lateral standing wave).",
   "Cap width ≥ 2·WG (or the full gap if smaller). Loss has two models: buffer 60–200 nm, and no buffer. Bufferless loss is for a 10 µm signal electrode; other widths shift it by about ±10 %. Losses below 1e-4 dB/cm are shown as &lt; 1e-4.")
@@ -33,4 +33,4 @@ html = html[:i] + 'g("b_buf").onclick=()=>setv({GAP:2.6,BUFFER_H:100,CAP_W:2.5,C
 i = html.index('g("mod").textContent='); j = html.index("\nupd();", i)
 html = html[:i] + '''const NM={VpiL:"Vπ·L",IL_buffered:"IL, buffer 60–200 nm",IL_bufferless:"IL, no buffer"};g("mod").textContent=`tested on ${C.n_unseen} simulations never used in training (IL scored above 1e-4 dB/cm)`;
 g("cvt").innerHTML="<tr><th></th><th>trained on</th><th>tested on</th><th>R²</th><th>median error</th><th>90 % of errors below</th><th>max</th></tr>"+Object.entries(C.outputs).map(([k,m])=>`<tr><td>${NM[k]}</td><td>${m.n_train}</td><td>${m.unseen.n}</td><td>${m.unseen.R2.toFixed(4)}</td><td>${m.unseen.median.toFixed(1)} %</td><td>${m.unseen.p90.toFixed(1)} %</td><td>${m.unseen.max.toFixed(1)} %</td></tr>`).join("");''' + html[j:]
-open("madrid1_oband_predictor.html", "w").write(html.replace("__CARD__", json.dumps(card, separators=(",", ":")))); print("written", len(html))
+open("berlin_predictor.html", "w").write(html.replace("__CARD__", json.dumps(card, separators=(",", ":")))); print("written", len(html))

@@ -1,4 +1,4 @@
-"""Madrid 1 at 1360 nm, numpy only.  P = Predictor(); P.predict(GAP, BUFFER_H, CAP_W, CAP_H, MTX_SMALL, WG)  (all in um)"""
+"""Berlin at 1360 nm, numpy only.  P = Predictor(); P.predict(GAP, BUFFER_H, CAP_W, CAP_H, MTX_SMALL, WG)  (all in um)"""
 import json, os, numpy as np
 class Predictor:
     def __init__(self, card=os.path.join(os.path.dirname(os.path.abspath(__file__)), "models/model_card.json")):
