@@ -1,4 +1,4 @@
-// Builds one continuous MP3 for a sitting of any length by joining ready-made frames:
+// Builds one continuous MP3 for a sitting of any length, or for a talk, by joining ready-made frames:
 // speech, bell and near-silent room tone. One file in one <audio> element keeps playing
 // when the phone is locked, which timers and Web Audio do not.
 const Engine = (() => {
@@ -69,20 +69,38 @@ const Engine = (() => {
     return { segs, total };
   }
 
+  // part of a talk = ['P', paragraph, framesFemale, framesMale] | ['H', heading shown on the page] | ['Q', seconds of quiet]
+  function read(talk, voice) {
+    const segs = []; let off = 0, total = 0;
+    const add = g => { segs.push(g); total += g.n; }, gap = s => add({ k: 'gap', n: fr(s) });
+    gap(1);
+    for (const p of talk.parts) {
+      if (p[0] === 'H') gap(1.2); else if (p[0] === 'Q') gap(p[1]);
+      else { const n = p[2 + voice]; add({ k: 'say', n, file: 'sit', off, text: p[1] }); off += n; gap(.6); }
+    }
+    gap(1); return { segs, total, seconds: total * FRAME };
+  }
+  // a paragraph is too long to show at once: a sentence or two at a time, placed by their share of its length
+  function captions(text) {
+    const out = [''];
+    for (const s of text.match(/[^.?!]+[.?!]+\s*|.+$/g) || [text]) if (out.at(-1) && out.at(-1).length + s.length > 130) out.push(s); else out[out.length - 1] += s;
+    let p = 0; return out.map(x => { const at = p / text.length; p += x.length; return [at, x.trim()]; });
+  }
+
   async function build(o) {
-    const s = 'fm'[o.voice], talk = o.guide !== 'bells' && o.sit;
-    const [bell, quiet, shared, sit] = await Promise.all([load('bell'), load('quiet'), talk && load('shared-' + s), talk && load(o.sit.id + '-' + s)]);
-    const { segs } = plan({ ...o, bell: bell.length / BYTES });
+    const s = 'fm'[o.voice], tale = o.sit?.parts, talk = tale || o.guide !== 'bells' && o.sit;
+    const [bell, quiet, shared, sit] = await Promise.all([tale || load('bell'), load('quiet'), talk && !tale && load('shared-' + s), talk && load(o.sit.id + '-' + s)]);
+    const { segs } = tale ? read(o.sit, o.voice) : plan({ ...o, bell: bell.length / BYTES });
     const parts = [], words = []; let t = 0, q = 0; const Q = quiet.length / BYTES;
     for (const g of segs) {
       if (g.k === 'bell') parts.push(bell);
-      else if (g.k === 'say') { parts.push((g.file === 'sit' ? sit : shared).subarray(g.off * BYTES, (g.off + g.n) * BYTES)); words.push([t * FRAME, g.text]); }
+      else if (g.k === 'say') { parts.push((g.file === 'sit' ? sit : shared).subarray(g.off * BYTES, (g.off + g.n) * BYTES)); for (const [at, x] of tale ? captions(g.text) : [[0, g.text]]) words.push([(t + at * g.n) * FRAME, x]); }
       else for (let n = g.n; n > 0;) { const m = Math.min(n, Q - q); parts.push(quiet.subarray(q * BYTES, (q + m) * BYTES)); q = (q + m) % Q; n -= m; }
       t += g.n;
     }
     return { blob: new Blob(parts, { type: 'audio/mpeg' }), words, seconds: t * FRAME };
   }
-  const warm = (sit, voice) => { for (const n of ['bell', 'quiet', 'shared-' + 'fm'[voice], sit && sit.id + '-' + 'fm'[voice]]) if (n) load(n).catch(() => {}); };
-  return { plan, build, warm, load, BYTES, FRAME };
+  const warm = (sit, voice) => { for (const n of ['quiet', ...sit?.parts ? [] : ['bell', 'shared-' + 'fm'[voice]], sit && sit.id + '-' + 'fm'[voice]]) if (n) load(n).catch(() => {}); };
+  return { plan, read, captions, build, warm, load, BYTES, FRAME };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

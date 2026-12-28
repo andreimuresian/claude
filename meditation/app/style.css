@@ -40,7 +40,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .fold .small{font-weight:500}
 @media(min-width:760px){.fold .in{grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto}}
 .dots{display:flex;gap:7px;margin-top:6px}.dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--dark)}.dots i.y{background:var(--dark)}
-.c-breath{--c:#f9ab3c}.c-yoga{--c:#f4775a}.c-self{--c:#f2e4d3}.c-gaps{--c:#f49db4}.c-dao{--c:#a8cfba}.c-one{--c:#e9c46a}
+.c-breath{--c:#f9ab3c}.c-yoga{--c:#f4775a}.c-self{--c:#f2e4d3}.c-gaps{--c:#f49db4}.c-dao{--c:#a8cfba}.c-one{--c:#e9c46a}.c-vipassana{--c:#e8d06b}.c-stories{--c:#c9b3e6}
 
 .days{list-style:none;margin:0;padding:0}
 .days a{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;text-decoration:none;padding:14px 0;border-bottom:1px solid #7a2a39}
@@ -48,6 +48,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .num{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:2px solid var(--c);color:var(--c);font:600 21px Eczar,Georgia,serif}
 .done .num{background:var(--c);color:var(--dark)}.next .num{outline:3px solid var(--c);outline-offset:4px}
 .two{display:grid;gap:28px 56px}@media(min-width:900px){.two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.turn .panel .big{font-size:44px;margin:0}article .mid{font-size:26px;color:var(--c);margin:30px 0 10px}article .rest{color:var(--soft);border-left:4px solid var(--c);padding-left:14px}.two article>p{font-size:18px}.two article>.small{font-size:15px}
+@media(min-width:900px){.turn{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.turn .panel{order:1}}
 blockquote{margin:22px 0;padding:0;font:500 22px/1.4 Eczar,Georgia,serif;color:var(--c)}blockquote+p{margin-top:-10px}
 .care{background:var(--ink);color:var(--dark);padding:14px 18px;border-radius:12px;margin:18px 0}
 .off{background:var(--c);color:var(--dark);padding:16px 20px;border-radius:12px}.off b{display:block}
