@@ -56,15 +56,15 @@ details summary{cursor:pointer;min-height:32px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <body>
 <header>
-<h1>Joint 1, reference: two lines sharing one set of pads (no bonding)</h1>
-<p>The exact history that <code>cst_gen</code> sends to CST for design <b>joint1_fused_pads</b>. The output pads of line 1 are the input pads of line 2.</p>
+<h1>Joint 1, reference: two lines with their pads in contact (no bonding)</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>joint1_fused_pads</b>. Each line keeps its own full 80 µm pads; the facing pads touch and are fused, like the bonded design with zero spacing.</p>
 </header>
 <main>
 <div class="top">
  <div>
   <div id="view"><div id="load">Loading 3D engine…</div><div id="tip"></div></div>
   <div class="bar">
-   <button id="cIso">Shared pads (3D)</button><button id="cAll">Whole assembly</button><button id="cXs">Look along z</button><button id="cTop">Top view</button>
+   <button id="cIso">Fused pads (3D)</button><button id="cAll">Whole assembly</button><button id="cXs">Look along z</button><button id="cTop">Top view</button>
    <label>Height ×<input type="range" id="hEx" min="1" max="100" value="1"> <b id="hExV">1</b></label>
    <label>Length ×<input type="range" id="lEx" min="1" max="100" value="100"> <b id="lExV">1.00</b></label>
   </div>
@@ -110,7 +110,7 @@ details summary{cursor:pointer;min-height:32px}
 <ul>
 <li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 8.3 µm → gold 2 µm; one substrate.</li>
 <li><b>Lines:</b> two identical 6IS0001-D1 lines, 6 tees and 1.16 mm each.</li>
-<li><b>Shared pads:</b> one pad set (80 µm long; signal 80 µm, grounds 200 µm, 50 µm apart) with a 50 µm taper on each side.</li>
+<li><b>Fused pads:</b> two full pad sets in contact, 2 × 80 = 160 µm long (signal 80 µm, grounds 200 µm, 50 µm apart), with a 50 µm taper on each side.</li>
 <li><b>Ports:</b> lumped at the outer pads: signal pad top → PEC bridge 5 µm above, joining the ground pads.</li>
 <li><b>Solver:</b> TD up to 130 GHz (profile cw130), PEC at x min, open elsewhere, magnetic symmetry at y = 0.</li>
 </ul></ul>
@@ -609,7 +609,7 @@ With Brick
      .Material "Gold"
      .Xrange "0", "MTX"
      .Yrange "-PAD_WS/2", "PAD_WS/2"
-     .Zrange "EL_L+TAP_L", "EL_L+TAP_L+PAD_L"
+     .Zrange "EL_L+TAP_L", "EL_L+TAP_L+PAD_MID"
      .Create
 End With
 
@@ -621,7 +621,7 @@ With Brick
      .Material "Gold"
      .Xrange "0", "MTX"
      .Yrange "PAD_WS/2+PAD_GAP", "PAD_WS/2+PAD_GAP+PAD_WG"
-     .Zrange "EL_L+TAP_L", "EL_L+TAP_L+PAD_L"
+     .Zrange "EL_L+TAP_L", "EL_L+TAP_L+PAD_MID"
      .Create
 End With
 
@@ -1027,8 +1027,8 @@ With DiscreteFacePort
      .CurrentAmplitude "1.0"
      .Monitor "True"
      .CenterEdge "True"
-     .SetP1 "True", "0.002", "0", "2.63"
-     .SetP2 "True", "0.007", "0", "2.63"
+     .SetP1 "True", "0.002", "0", "2.71"
+     .SetP2 "True", "0.007", "0", "2.71"
      .LocalCoordinates "False"
      .InvertDirection "False"
      .UseProjection "False"
@@ -1362,14 +1362,19 @@ const P0 = [
 "centre of the device (mirror plane)"
 ],
 [
+"PAD_MID",
+"2*PAD_L",
+"fused pads between the lines (z): two full pads in contact"
+],
+[
 "DZ",
-"EL_L+2*TAP_L+PAD_L",
-"line 2 start (z): one shared pad set between the lines"
+"EL_L+2*TAP_L+PAD_MID",
+"line 2 start (z)"
 ],
 [
 "Z_M2",
 "(EL_L+DZ)/2",
-"centre of the shared pads = symmetry plane"
+"contact plane of the two pads = symmetry plane"
 ],
 [
 "L_PORTS",
@@ -1591,7 +1596,7 @@ function checks(){
  }
  out.push(ov.length?['w','Overlapping solids: '+ov.join('; ')]:['g','No overlaps between solids (touching faces are fine).']);
  out.push(['g',`Signal ${f2(v.WS)}, gaps ${f2(v.GAP)}, grounds ${f2(v.WG)} µm; gold ${f2(v.MTX)} µm on the SiO₂ box.`]);
- out.push(['g',`Shared pads ${f2(v.PAD_L)} µm long, centred at z = ${f2(v.Z_M2)} µm; port to port ${f2(v.L_PORTS)} µm.`]);
+ out.push(['g',`Fused pads ${f2(v.PAD_MID)} µm long (2 × ${f2(v.PAD_L)}), centred at z = ${f2(v.Z_M2)} µm; port to port ${f2(v.L_PORTS)} µm.`]);
  out.push(['g',`Tee: rim ${f2(v.T_RIM)} (opening ${f2(v.T_OPEN)}), step ${f2(v.T_L1)} × ${f2(v.T_D1)}, step ${f2(v.T_L2)} × ${f2(v.T_D2)} µm; pitch ${f2(v.PITCH)}, ${f2(v.Z_END)} µm from each end.`]);
  $('checks').innerHTML=out.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
 }

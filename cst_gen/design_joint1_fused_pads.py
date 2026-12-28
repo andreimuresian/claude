@@ -1,13 +1,15 @@
 """
 Design 'joint1_fused_pads': REFERENCE of the line-to-line joint study. No bonding: two
-6IS0001-D1 lines (gold on 8.3 um SiO2 / Si, as mzm6p) on one substrate, sharing one set of
-pads. The output pads of line 1 ARE the input pads of line 2:
+6IS0001-D1 lines (gold on 8.3 um SiO2 / Si, as mzm6p) on one substrate, each with its own
+full pads; the output pads of line 1 touch the input pads of line 2 and are fused with them
+(2 x PAD_L = 160 um of continuous pad), i.e. the bonded design with zero pad spacing:
 
-  port 1 -> pads -> taper -> line 1 -> taper -> SHARED PADS -> taper -> line 2 -> taper -> pads -> port 2
+  port 1 -> pads -> taper -> line 1 -> taper -> PADS 1 | PADS 2 -> taper -> line 2 -> taper -> pads -> port 2
 
-Everything is symmetric about the centre of the shared pads (z = Z_M2). Same chip, pads,
-tapers, ports, bridges and mesh rules as the bonded designs, so the difference between a
-bonded joint and this one is the cost of the bonding (one extra pad set + gap + wires).
+Everything is symmetric about the contact plane (z = Z_M2). Same chip, pads, tapers, ports,
+bridges and mesh rules as the bonded designs, so the difference between a bonded joint and
+this one is the cost of the gap and its wires only.
+(PAD_MID = PAD_L gives the variant where both lines share a single 80 um pad set.)
 
 Edit PARAMS below (or use --set NAME=EXPR). Lengths in mm.
 """
@@ -28,8 +30,9 @@ FIXED_SETTINGS = False
 PARAMS = dict(_6.PARAMS)
 PARAMS.update({
     "N_TEE":    ("6",       "tees per ground and line (6 -> 1.16 mm per line)"),
-    "DZ":       ("EL_L+2*TAP_L+PAD_L", "line 2 start (z): one shared pad set between the lines"),
-    "Z_M2":     ("(EL_L+DZ)/2", "centre of the shared pads = symmetry plane"),
+    "PAD_MID":  ("2*PAD_L", "fused pads between the lines (z): two full pads in contact"),
+    "DZ":       ("EL_L+2*TAP_L+PAD_MID", "line 2 start (z)"),
+    "Z_M2":     ("(EL_L+DZ)/2", "contact plane of the two pads = symmetry plane"),
     "L_PORTS":  ("DZ+EL_L-2*(Z_IN+P_OFF)", "port-to-port length, used for the average n, Z, loss"),
     "SYM_Y":    ("1",       "1 = magnetic symmetry plane y = 0"),
     "MAX_CELL": ("0.028",   "absolute max mesh cell (mm), same for all joint designs"),
@@ -42,7 +45,7 @@ def electrodes(tees):
     mt = ("0", "MTX")
     gi, go = "PAD_WS/2+PAD_GAP", "PAD_WS/2+PAD_GAP+PAD_WG"
     zl, zp = ("0", "EL_L"), ("Z_IN", "-TAP_L")
-    zm = ("EL_L+TAP_L", "EL_L+TAP_L+PAD_L")
+    zm = ("EL_L+TAP_L", "EL_L+TAP_L+PAD_MID")
     H = [
         brick("EL WS", "Gold", mt, ("-WS/2", "WS/2"), zl),
         brick("EL WG", "Gold", mt, ("GE", "GE+WG"), zl),
@@ -62,7 +65,7 @@ def electrodes(tees):
     H += [
         add("EL WS", "EL WG"), add("EL WS", "EL WG_1"),
         mirror_z2("EL WS"),                                           # line 2 -> EL WS_1
-        # the shared pads: built once, so no two solids ever coincide
+        # the two fused pads: built as one block, so no two solids ever coincide
         brick("PAD MID S", "Gold", mt, ("-PAD_WS/2", "PAD_WS/2"), zm),
         brick("PAD MID G", "Gold", mt, (gi, go), zm),
         mirror_copy_y("PAD MID G"),                                   # -> PAD MID G_1

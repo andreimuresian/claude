@@ -397,23 +397,23 @@ if DESIGN == "mzm6p":
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
 if DESIGN == "joint1_fused_pads":
     sub(" out.push(['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm centred in each gap over the ${f2(v.W_WG)} µm rib; cladding ${f2(v.CLAD_H)} µm only beyond |y| = ${f2(v.GE+v.WG+v.M_OX)} µm.`]);",
-        " out.push(['g',`Shared pads ${f2(v.PAD_L)} µm long, centred at z = ${f2(v.Z_M2)} µm; port to port ${f2(v.L_PORTS)} µm.`]);")
+        " out.push(['g',`Fused pads ${f2(v.PAD_MID)} µm long (2 × ${f2(v.PAD_L)}), centred at z = ${f2(v.Z_M2)} µm; port to port ${f2(v.L_PORTS)} µm.`]);")
     sub("gold ${f2(v.MTX)} µm on the LN slab.", "gold ${f2(v.MTX)} µm on the SiO₂ box.")
     sub("<title>Flat GSG test line with stepped tees — geometry check</title>",
         "<title>Joint 1: fused pads (reference) — geometry check</title>")
     cut("<header>", "</header>", """<header>
-<h1>Joint 1, reference: two lines sharing one set of pads (no bonding)</h1>
-<p>The exact history that <code>cst_gen</code> sends to CST for design <b>joint1_fused_pads</b>. The output pads of line 1 are the input pads of line 2.</p>
+<h1>Joint 1, reference: two lines with their pads in contact (no bonding)</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>joint1_fused_pads</b>. Each line keeps its own full 80 µm pads; the facing pads touch and are fused, like the bonded design with zero spacing.</p>
 """)
     cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
 <ul>
 <li><b>Stack (x up):</b> Si 525 µm → SiO₂ box 8.3 µm → gold 2 µm; one substrate.</li>
 <li><b>Lines:</b> two identical 6IS0001-D1 lines, 6 tees and 1.16 mm each.</li>
-<li><b>Shared pads:</b> one pad set (80 µm long; signal 80 µm, grounds 200 µm, 50 µm apart) with a 50 µm taper on each side.</li>
+<li><b>Fused pads:</b> two full pad sets in contact, 2 × 80 = 160 µm long (signal 80 µm, grounds 200 µm, 50 µm apart), with a 50 µm taper on each side.</li>
 <li><b>Ports:</b> lumped at the outer pads: signal pad top → PEC bridge 5 µm above, joining the ground pads.</li>
 <li><b>Solver:</b> TD up to 130 GHz (profile cw130), PEC at x min, open elsewhere, magnetic symmetry at y = 0.</li>
 """)
-    sub('<button id="cIso">3D view</button>', '<button id="cIso">Shared pads (3D)</button><button id="cAll">Whole assembly</button>')
+    sub('<button id="cIso">3D view</button>', '<button id="cIso">Fused pads (3D)</button><button id="cAll">Whole assembly</button>')
     sub('id="hEx" min="1" max="100" value="20"> <b id="hExV">20</b>', 'id="hEx" min="1" max="100" value="1"> <b id="hExV">1</b>')
     sub('id="lEx" min="1" max="100" value="30"> <b id="lExV">0.30</b>', 'id="lEx" min="1" max="100" value="100"> <b id="lExV">1.00</b>')
     sub("else {const w=toW(val.MTX,val.YC,3*val.PITCH);c.set(w[0],w[1],w[2]);cam.position.set(c.x+110,c.y+130,c.z+150)}",

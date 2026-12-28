@@ -486,7 +486,7 @@ With Brick
      .Material "Gold"
      .Xrange "0", "MTX"
      .Yrange "-PAD_WS/2", "PAD_WS/2"
-     .Zrange "EL_L+TAP_L", "EL_L+TAP_L+PAD_L"
+     .Zrange "EL_L+TAP_L", "EL_L+TAP_L+PAD_MID"
      .Create
 End With
 
@@ -498,7 +498,7 @@ With Brick
      .Material "Gold"
      .Xrange "0", "MTX"
      .Yrange "PAD_WS/2+PAD_GAP", "PAD_WS/2+PAD_GAP+PAD_WG"
-     .Zrange "EL_L+TAP_L", "EL_L+TAP_L+PAD_L"
+     .Zrange "EL_L+TAP_L", "EL_L+TAP_L+PAD_MID"
      .Create
 End With
 
@@ -653,12 +653,12 @@ With MeshSettings
      .SetMeshType "Hex"
      .Set "Version", 1%
      'MAX CELL - WAVELENGTH REFINEMENT
-     .Set "StepsPerWaveNear", "20"
-     .Set "StepsPerWaveFar", "20"
+     .Set "StepsPerWaveNear", "100"
+     .Set "StepsPerWaveFar", "100"
      .Set "WavelengthRefinementSameAsNear", "1"
      'MAX CELL - GEOMETRY REFINEMENT
-     .Set "StepsPerBoxNear", "20"
-     .Set "StepsPerBoxFar", "20"
+     .Set "StepsPerBoxNear", "100"
+     .Set "StepsPerBoxFar", "100"
      .Set "MaxStepNear", "0.028"
      .Set "MaxStepFar", "0.028"
      .Set "ModelBoxDescrNear", "maxedge"
@@ -667,7 +667,7 @@ With MeshSettings
      .Set "GeometryRefinementSameAsNear", "1"
      'MIN CELL
      .Set "UseRatioLimitGeometry", "1"
-     .Set "RatioLimitGeometry", "60"
+     .Set "RatioLimitGeometry", "100"
      .Set "MinStepGeometryX", "0"
      .Set "MinStepGeometryY", "0"
      .Set "MinStepGeometryZ", "0"
@@ -904,8 +904,8 @@ With DiscreteFacePort
      .CurrentAmplitude "1.0"
      .Monitor "True"
      .CenterEdge "True"
-     .SetP1 "True", "0.002", "0", "2.63"
-     .SetP2 "True", "0.007", "0", "2.63"
+     .SetP1 "True", "0.002", "0", "2.71"
+     .SetP2 "True", "0.007", "0", "2.71"
      .LocalCoordinates "False"
      .InvertDirection "False"
      .UseProjection "False"
@@ -922,7 +922,7 @@ With Solver
      .CalculationType "TD-S"
      .StimulationPort "All"
      .StimulationMode "All"
-     .SteadyStateLimit "-30"
+     .SteadyStateLimit "-35"
      .MeshAdaption "False"
      .AutoNormImpedance "False"
      .NormingImpedance "50"
