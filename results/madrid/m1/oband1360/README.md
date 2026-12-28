@@ -28,3 +28,4 @@
 * FEM check of 8 optimised designs (`sweep_check.txt`): Vpi.L within 0.3 %, IL within 7 %, all inside the 95 % bands.
 * Files: `madrid1_oband_predictor.html` (offline page, `make_gui.py`), `predictor.py`, `optimise.py`, `build_card.py`, `fit_stage.py`, `parity.py`.
 * IL is not modelled for buffers of 1-59 nm; impedance is not predicted; valid at 1360 nm only.
+* Physical buffer cutoff (`cutoff_1d.py`, TM wave under the gold vs rib index), 1360 nm: 43.8 / 39.2 / 34.3 / 33.6 nm at rib 0.8 / 1.0 / 1.4 / 1.5 um (1625 nm: 40.8 / 33.4 / 32.4 at rib 1.0 / 1.4 / 1.5). The 60 nm limit of the loss model is a modelling choice, not the cutoff.
