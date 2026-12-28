@@ -13,3 +13,8 @@
 * IL is not monotonic in buffer (gap 4: 0.36 / 0.53 / 0.13 at 0 / 20 / 40 nm) -> IL needs a separate bufferless model; Vpi.L is smooth over 0-200 nm.
 ## Stage 1
 `design.py` -> `jobs_stage1.txt` (144): buffered 60-200 nm 32 corners + 48 LHS + 16 held-out; bufferless 16 + 24 + 8. `run_stage.py` runs it (resumable).
+### Stage-1 result (120 training, 24 held-out, 20 pilots; `fit_stage.py`, `parity.py`, `fit_n120.json`, `parity_stage1.png`)
+* Vpi.L: held-out R2 0.9998, median 0.39 %, max 2.1 %.
+* IL 60-200 nm: held-out (IL > 0.01) max 6.5 % on 5 points; pilots median 9.8 %, max 19.6 %. IL bufferless: held-out max 14.5 % on 4 points; pilots 10-23 % low.
+* Weak spot: cap filling the gap (CAP_F = 0) at intermediate rib widths, sampled only at box corners. Stage 2 should target it.
+* IL < 1e-10 dB/cm is eigensolver noise and is excluded from the fits.
