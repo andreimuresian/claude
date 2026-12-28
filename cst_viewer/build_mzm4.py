@@ -239,7 +239,7 @@ if DESIGN == "mzm4f":
         " else {const w=toW(val.CLAD_H+val.MTX,-val.BEND_R,val.EL_L);c.set(w[0],w[1],w[2]);cam.position.set(c.x+260,c.y+320,c.z-200)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
-if DESIGN in ("mzm5", "mzm5p", "mzm6p", "mzm6b", "joint1_fused_pads", "joint2_wire_single", "joint3_wire_double", "joint4_wire_vee", "joint5_ribbon", "joint6_flip_contact"):
+if DESIGN in ("mzm5", "mzm5p", "mzm6p", "mzm6b", "joint1_fused_pads", "joint2_wire_single", "joint3_wire_double", "joint4_wire_vee", "joint5_ribbon", "joint6_flip_contact", "joint7_flip_pillar"):
     sub("const t=mode==='top'?val.MTX/2:val.Z_WIN+val.L_WIN/2;", "const t=mode==='top'?val.MTX/2:val.Z_END+val.T_L1/2;")
     sub("const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.W_RIM+0.003]", "const gap=mode==='xs'?[val.WS/2-0.002, val.GE+val.T_RIM+0.003]")
     cut("<h2>How I read the spec</h2>", "</ul>", """<h2>How I read the spec</h2>
@@ -445,7 +445,7 @@ if DESIGN == "joint1_fused_pads":
         " else {const w=toW(val.MTX,0,val.Z_M2);c.set(w[0],w[1],w[2]);cam.position.set(c.x+300,c.y+420,c.z-300)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
-if DESIGN == "joint6_flip_contact":
+if DESIGN in ("joint6_flip_contact", "joint7_flip_pillar"):
     sub(" out.push(['g',`Cap ${f2(v.CAP_W)} × ${f2(v.CAP_H)} µm centred in each gap over the ${f2(v.W_WG)} µm rib; cladding ${f2(v.CLAD_H)} µm only beyond |y| = ${f2(v.GE+v.WG+v.M_OX)} µm.`]);",
         " out.push(['g',`Flipped line from z = ${f2(v.DF)} to ${f2(v.DF+v.EL_L)} µm, line 2 starts at ${f2(v.DZ)} µm; gold to gold distance ${f2(v.SEP)} µm, oxide to oxide ${f2(v.XF1)} µm; port to port ${f2(v.L_PORTS)} µm.`]);")
     sub("gold ${f2(v.MTX)} µm on the LN slab.", "gold ${f2(v.MTX)} µm on the SiO₂ box.")
@@ -472,5 +472,16 @@ if DESIGN == "joint6_flip_contact":
         " else {const w=toW(val.MTX,0,val.DF+val.Z_IN+val.PAD_L/2);c.set(w[0],w[1],w[2]);cam.position.set(c.x+420,c.y+260,c.z-420)}")
     sub("$('cIso').addEventListener('click',()=>frame('iso'));",
         "$('cIso').addEventListener('click',()=>frame('iso'));\n$('cAll').addEventListener('click',()=>frame('all'));")
+if DESIGN == "joint7_flip_pillar":
+    sub("<title>Joint 6: flip chip, pure contact — geometry check</title>", "<title>Joint 7: flip chip, copper pillars — geometry check</title>")
+    cut("<header>", "</header>", """<header>
+<h1>Joint 7: flip chip on copper pillars</h1>
+<p>The exact history that <code>cst_gen</code> sends to CST for design <b>joint7_flip_pillar</b>. Same three lines as joint 6, with the flipped chip lifted by 40 µm on six round copper pillars, one per pad.</p>
+""")
+    cut("<li><b>Contact:</b>", "<li><b>Ports:</b>", """<li><b>Pillars:</b> copper, Ø 30 µm, 40 µm high, at the centre of every pad (G, S, G at both joints); they touch the lower gold and the flipped gold. Air between the chips, no solder and no underfill.</li>
+""")
+    sub('<button id="cIso">Contact (3D)</button>', '<button id="cIso">Pillars (3D)</button>')
+    sub('id="hEx" min="1" max="100" value="10"> <b id="hExV">10</b>', 'id="hEx" min="1" max="100" value="1"> <b id="hExV">1</b>')
+    sub("cam.position.set(c.x+420,c.y+260,c.z-420)", "cam.position.set(c.x+260,c.y+110,c.z-260)")
 open(os.path.join(HERE, f"{DESIGN}.html"), "w", encoding="utf-8").write(src)
 print(f"wrote cst_viewer/{DESIGN}.html")

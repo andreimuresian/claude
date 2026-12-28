@@ -11,6 +11,7 @@ groups, ports) on axis-aligned boxes, then checks:
 
 Usage:  python check.py          (prints a report, writes generated_history.txt)
 """
+import math
 import os
 import re
 import sys
@@ -415,7 +416,9 @@ class Replay:
                     boxes += [X + [yc - yo, yc - yi, zc + z0, zc + z1], X + [yc + yi, yc + yo, zc + z0, zc + z1]]
             else:
                 boxes.append(X + [yc - yo, yc + yo, zc + z0, zc + z1])
-        self.S[name] = _solid(p["Material"][0], boxes)
+        s = _solid(p["Material"][0], boxes)          # exact volume for the solid audit
+        s["vcorr"] = math.pi * (ro * ro - ri * ri) * (X[1] - X[0]) - sum(_vol(b) for b in boxes)
+        self.S[name] = s
 
     def _transform(self, p, kind):
         name = p["Name"][0]

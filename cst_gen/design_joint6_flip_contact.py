@@ -16,6 +16,8 @@ and THREE lines, so its S-parameters are not directly comparable with joints 1-5
 
 Edit PARAMS below (or use --set NAME=EXPR). Lengths in mm.
 """
+import math
+
 import model
 import settings as ST
 import design_mzm5 as _m5
@@ -39,6 +41,10 @@ PARAMS.update({
     "DF":       ("EL_L+2*TAP_L+PAD_L", "flipped line start (z): its pads on the pads of lines 1 and 2"),
     "DZ":       ("2*DF",    "line 2 start (z)"),
     "Z_M2":     ("(EL_L+DZ)/2", "symmetry plane of the assembly (centre of the flipped line)"),
+    "PIL_D":    ("30/1000", "pillar diameter (used when SEP > 0)"),
+    "ZJ1":      ("EL_L+TAP_L+PAD_L/2", "centre of the pads joining lines 1 and 3 (z)"),
+    "ZJ2":      ("DZ-TAP_L-PAD_L/2",   "centre of the pads joining lines 3 and 2 (z)"),
+    "MESH_PIL": ("8",       "cells across the pillar diameter"),
     "L_PORTS":  ("DZ+EL_L-2*(Z_IN+P_OFF)", "port-to-port length along z (3 lines, 2 joints)"),
     "SYM_Y":    ("1",       "1 = magnetic symmetry plane y = 0"),
     "MAX_CELL": ("0.028",   "absolute max mesh cell (mm), same for all joint designs"),
@@ -101,12 +107,66 @@ def electrodes(tees, contact):
     return H
 
 
-def joints(v):
-    """History blocks of the joints between the chips (none for pure contact)."""
-    return []
+def _copper():
+    """Copper (annealed) with the same keys as the project's Gold: lossy metal, 5.8e7 S/m."""
+    t = model.MAT_GOLD[1]
+    for old, new in (('"Gold"', '"Copper"'), ("4.561e+007", "5.8e+007"), ('.Rho "19320.0"', '.Rho "8930.0"'),
+                     ('"314.0"', '"401.0"'), ('.SpecificHeat "130"', '.SpecificHeat "390"'),
+                     ('.YoungsModulus "78"', '.YoungsModulus "120"'), ('.PoissonsRatio "0.42"', '.PoissonsRatio "0.33"'),
+                     ('.ThermalExpansionRate "14"', '.ThermalExpansionRate "17"'),
+                     ('.Colour "1", "1", "0"', '.Colour "0.85", "0.45", "0.2"')):
+        assert old in t, old
+        t = t.replace(old, new)
+    return ("define material: Copper", t)
 
 
-def build_history(params, sim, profile="normal", joints=joints):
+MAT_COPPER = _copper()
+YB = "(PAD_WS/2+PAD_GAP+PAD_WG/2)"                              # centre of the ground pads
+JOINTS = (("S A", "0", "ZJ1"), ("G A", YB, "ZJ1"), ("S B", "0", "ZJ2"), ("G B", YB, "ZJ2"))  # A: line 1-3, B: 3-2
+
+
+def cylinder_x(name, mat, dia, xr, yc, zc):
+    return (f"define cylinder: {C}:{name}", f'''With Cylinder
+     .Reset
+     .Name "{name}"
+     .Component "{C}"
+     .Material "{mat}"
+     .OuterRadius "{dia}/2"
+     .InnerRadius "0.0"
+     .Axis "x"
+     .Xrange "{xr[0]}", "{xr[1]}"
+     .Ycenter "{yc}"
+     .Zcenter "{zc}"
+     .Segments "0"
+     .Create
+End With''')
+
+
+def pillars():
+    """One round copper pillar per pad, from the lower gold to the flipped gold."""
+    H = [MAT_COPPER]
+    for tag, yc, zc in JOINTS:
+        H.append(cylinder_x(f"PIL {tag}", "Copper", "PIL_D", ("MTX", "XF0"), yc, zc))
+        if tag[0] == "G":
+            H.append(mirror_copy_y(f"PIL {tag}"))
+    return H
+
+
+def mesh_pillars():
+    H = []
+    for tag, yc, zc in JOINTS:
+        H.append(brick(f"MESH PIL {tag}", "Vacuum", ("MTX", "XF0"), (f"{yc}-PIL_D/2", f"{yc}+PIL_D/2"),
+                       (f"{zc}-PIL_D/2", f"{zc}+PIL_D/2")))
+        if tag[0] == "G":
+            H.append(mirror_copy_y(f"MESH PIL {tag}"))
+    return H
+
+
+def pillar_names():
+    return [n for tag, *_ in JOINTS for n in ([f"PIL {tag}"] + ([f"PIL {tag}_1"] if tag[0] == "G" else []))]
+
+
+def build_history(params, sim, profile="normal"):
     v = evaluate_all(params)
     prof = ST.profile(profile)
     yw = ("-DEV_W/2", "DEV_W/2")
@@ -122,7 +182,8 @@ def build_history(params, sim, profile="normal", joints=joints):
          brick("FLIP SIO2 BOX", "SIO2", ("XF1", "XF1+BOX_H"), yw, zf),
          brick("FLIP SI", "Silicon (lossy)", ("XF1+BOX_H", "XF1+BOX_H+SI_H"), yw, zf)]
     H += electrodes(v["TEE_ON"] >= 0.5, v["SEP"] <= 0)
-    H += joints(v)
+    if v["SEP"] > 0:
+        H += pillars()
     H += [
         brick("PEC BRIDGE LAT", "PEC", (top, f"{top}+BR_H"), (gi, go), (zp1, zp1)),
         mirror_copy_y("PEC BRIDGE LAT"),
@@ -144,11 +205,21 @@ def build_history(params, sim, profile="normal", joints=joints):
         mirror_copy_y("MESH GAP B"),
         brick("MESH GAP F", "Vacuum", ("XF0", "XF1"), yg, ("DF", "DF+EL_L")),
         mirror_copy_y("MESH GAP F"),
+    ]
+    mp = ["MESH " + n for n in pillar_names()] if v["SEP"] > 0 else []
+    if mp:
+        h = v["PIL_D"] / v["MESH_PIL"]
+        n = int(v["MESH_PIL"])
+        H += mesh_pillars() + [
+            ("create group: meshgroup2", 'Group.Add "meshgroup2", "mesh"'),
+            ST.local_mesh("meshgroup2", [math.ceil(v["SEP"] / h - 1e-9), n, n]),
+            ('add items to group: "meshgroup2"', "\n".join(f'Group.AddItem "solid${C}:{m}", "meshgroup2"' for m in mp))]
+    H += [
         ("create group: meshgroup1", 'Group.Add "meshgroup1", "mesh"'),
         ST.local_mesh("meshgroup1", _p._steps_no_ln(v, prof)),
         ('add items to group: "meshgroup1"', "\n".join(f'Group.AddItem "solid${C}:{n}", "meshgroup1"' for n in gaps)),
         ('add items to group: "Excluded from Simulation"',
-         "\n".join(f'Group.AddItem "solid${C}:{n}", "Excluded from Simulation"' for n in gaps)),
+         "\n".join(f'Group.AddItem "solid${C}:{n}", "Excluded from Simulation"' for n in gaps + mp)),
     ]
     z1 = v["Z_IN"] + v["P_OFF"]
     z2 = v["EL_L"] + v["DZ"] - z1
@@ -162,7 +233,7 @@ def build_history(params, sim, profile="normal", joints=joints):
 def expected_solids(params):
     s = ["SI", "SIO2 BOX", "FLIP SIO2 BOX", "FLIP SI", "EL WS"]
     if evaluate_all(params)["SEP"] > 0:
-        s += ["FLIP WS", "EL WS_1"]
+        s += ["FLIP WS", "EL WS_1"] + pillar_names() + ["MESH " + n for n in pillar_names()]
     return [f"{C}:{x}" for x in s + ["PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1",
                                      "MESH GAP", "MESH GAP_1", "MESH GAP B", "MESH GAP B_1", "MESH GAP F", "MESH GAP F_1"]]
 
@@ -197,6 +268,21 @@ def design_checks(v, R):
     want = sorted([round(x * 1e3, 3) for x in (a, b, z, z + v["PAD_L"])] for a, b in ((-go, -gi), (-h, h), (gi, go)) for z in zj)
     if got != want:
         p.append(f"design: flipped pads do not face the lower pads exactly: {got} um instead of {want} um")
+    if v["SEP"] > 0:
+        if v["PIL_D"] > min(v["PAD_WS"], v["PAD_WG"], v["PAD_L"]):
+            p.append("design: pillar wider than the pad")
+        yb = v["PAD_WS"] / 2 + v["PAD_GAP"] + v["PAD_WG"] / 2
+        r = v["PIL_D"] / 2
+        for n in pillar_names():
+            if f"{C}:{n}" not in R.S:
+                continue                                        # reported as missing
+            from check import bbox, pieces
+            b = bbox(pieces(R.S[f"{C}:{n}"]))
+            yc = 0.0 if n[4] == "S" else (-yb if n.endswith("_1") else yb)
+            zc = (zj[0] if n[6] == "A" else zj[1]) + v["PAD_L"] / 2
+            w = [v["MTX"], v["XF0"], yc - r, yc + r, zc - r, zc + r]
+            if any(abs(x - y) > 1e-2 * r for x, y in zip(b, w)):
+                p.append(f"design: pillar {n} is not centred between its two pads: {b} instead of {w}")
     if v["Z_IN"] + v["P_OFF"] > v["DF"] + v["Z_CH"] - 0.1:
         p.append("design: the flipped chip covers port 1")
     return p
