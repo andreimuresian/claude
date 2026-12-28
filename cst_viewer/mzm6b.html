@@ -1661,6 +1661,16 @@ const P0 = [
 "0 = one wire per pad; > 0 = two parallel wires per pad, this far apart (y, centre to centre)"
 ],
 [
+"V_SPREAD",
+"0",
+"> 0 = V-bond: two wires per pad from one shared foot on line 1 to two feet this far apart on line 2"
+],
+[
+"V_START",
+"0",
+"V-bond: distance between the two wire starts on the shared foot (0 = same point)"
+],
+[
 "BW_TORUS",
 "0",
 "0 = CST Bond wire tool (spline, extended); 1 = two cut torus arcs"
@@ -1745,9 +1755,9 @@ function replay(text){
     const P1=g(p.Point1),P2=g(p.Point2),hh=ev(p.Height[0]),r=ev(p.Radius[0]),rel=ev((p.RelativeCenterPosition||['0.5'])[0]);
     const name='Bondwires:'+p.Name[0]; if(S.has(name)) throw new Error('wire '+name+' already exists');
     const s=mk(name,p.Material[0]); s.wire=true; const zp=P1[2]+rel*(P2[2]-P1[2]), N=240;
-    const pt=t=>{const z=P1[2]+t*(P2[2]-P1[2]); const a=z<zp?(zp-z)/(zp-P1[2]):(z-zp)/(P2[2]-zp); return [P1[0]+hh*Math.sqrt(Math.max(0,1-a*a)),P1[1],z]};
+    const pt=t=>{const z=P1[2]+t*(P2[2]-P1[2]); const a=z<zp?(zp-z)/(zp-P1[2]):(z-zp)/(P2[2]-zp); return [P1[0]+hh*Math.sqrt(Math.max(0,1-a*a)),P1[1]+t*(P2[1]-P1[1]),z]};
     for(let k=0;k<N;k++){const A=pt(k/N),B=pt((k+1)/N);
-     s.boxes.push([Math.min(A[0],B[0])-r*0.7,Math.max(A[0],B[0])+r*0.7,A[1]-r*0.7,A[1]+r*0.7,Math.min(A[2],B[2])-r*0.7,Math.max(A[2],B[2])+r*0.7])}
+     s.boxes.push([Math.min(A[0],B[0])-r*0.7,Math.max(A[0],B[0])+r*0.7,Math.min(A[1],B[1])-r*0.7,Math.max(A[1],B[1])+r*0.7,Math.min(A[2],B[2])-r*0.7,Math.max(A[2],B[2])+r*0.7])}
     S.set(name,s); log.push('bond wire '+name+' (drawn approximately; CST builds its own spline)');
    },at);
    else if(blk.obj==='Brick' && meth==='Create') run(()=>{

@@ -64,6 +64,8 @@ PARAMS.update({
     "WR1":     ("((WZP-WZ1)*(WZP-WZ1)+WHC*WHC)/(2*WHC)", "arc radius, chip-1 side"),
     "WR2":     ("((WZ2-WZP)*(WZ2-WZP)+WHC*WHC)/(2*WHC)", "arc radius, chip-2 side"),
     "W_PITCH": ("0",          "0 = one wire per pad; > 0 = two parallel wires per pad, this far apart (y, centre to centre)"),
+    "V_SPREAD": ("0",         "> 0 = V-bond: two wires per pad from one shared foot on line 1 to two feet this far apart on line 2"),
+    "V_START": ("0",          "V-bond: distance between the two wire starts on the shared foot (0 = same point)"),
     "BW_TORUS": ("0",         "0 = CST Bond wire tool (spline, extended); 1 = two cut torus arcs"),
     "MESH_BW": ("4",          "cells across the wire in the bond mesh boxes"),
 })
@@ -147,7 +149,7 @@ def bond(name, yc):
     return H
 
 
-def bondwire(name, yc):
+def bondwire(name, y1, y2):
     """CST Bond wire (spline, extended termination, solid model), in the local WCS
     (u, v, w) = (y, z, x): from foot top to foot top."""
     return (f"define bondwire: Bondwires:{name}", f'''With Wire
@@ -156,8 +158,8 @@ def bondwire(name, yc):
      .Type "Bondwire"
      .Name "{name}"
      .BondWireType "Spline"
-     .Point1 "{yc}", "WZ1", "WX0", "False"
-     .Point2 "{yc}", "WZ2", "WX0", "False"
+     .Point1 "{y1}", "WZ1", "WX0", "False"
+     .Point2 "{y2}", "WZ2", "WX0", "False"
      .Height "WHC"
      .Radius "WR"
      .RelativeCenterPosition "F_PEAK"
@@ -174,27 +176,58 @@ WCS_X_UP = [("activate local coordinates", 'WCS.ActivateWCS "local"'),
 WCS_GLOBAL = ("activate global coordinates", 'WCS.ActivateWCS "global"')
 
 
+PADS = (("S", "0", 0.0, ""), ("GA", "YB", 1.0, "YB"), ("GB", "-YB", -1.0, "-YB"))   # signal, +y, -y ground
+
+
+def joint_kind(v):
+    return "vee" if v["V_SPREAD"] > 0 else "double" if v["W_PITCH"] > 0 else "single"
+
+
 def wires(v):
-    """[(wire, foot tag, y expression, y value)]: the wires of the joint (CST Bond wire tool)."""
-    if v["W_PITCH"] <= 0:
-        return [("BOND S", "S", "0", 0.0), ("BOND G", "GA", "YB", v["YB"]), ("BOND G_1", "GB", "-YB", -v["YB"])]
-    h, yb = v["W_PITCH"] / 2, v["YB"]
-    return [("BOND S A", "S A", "W_PITCH/2", h), ("BOND S B", "S B", "-W_PITCH/2", -h),
-            ("BOND GA A", "GA A", "YB+W_PITCH/2", yb + h), ("BOND GA B", "GA B", "YB-W_PITCH/2", yb - h),
-            ("BOND GB A", "GB A", "-YB-W_PITCH/2", -yb - h), ("BOND GB B", "GB B", "-YB+W_PITCH/2", -yb + h)]
+    """[(wire, y1 expr, y1, y2 expr, y2)]: the wires of the joint (CST Bond wire tool), from
+    y1 on the line-1 pad to y2 on the line-2 pad."""
+    if joint_kind(v) == "single":
+        return [(n, e, y, e, y) for n, e, y in (("BOND S", "0", 0.0), ("BOND G", "YB", v["YB"]), ("BOND G_1", "-YB", -v["YB"]))]
+    out = []
+    p1, p2 = ("V_START", "V_SPREAD") if joint_kind(v) == "vee" else ("W_PITCH", "W_PITCH")
+    for tag, _, sg, base in PADS:
+        for ab in "AB":
+            up = (ab == "A") != (tag == "GB")           # A = outer wire on the grounds
+            q = 1 if up else -1
+            sign = "+" if up and base else "" if up else "-"
+            out.append((f"BOND {tag} {ab}", f"{base}{sign}{p1}/2", sg * v["YB"] + q * v[p1] / 2,
+                        f"{base}{sign}{p2}/2", sg * v["YB"] + q * v[p2] / 2))
+    return out
+
+
+def feet_list(v):
+    """[(foot, y expr, y, z centre expr, y width expr)]: wedge feet of all wires."""
+    k = joint_kind(v)
+    if k == "single":
+        return [(f"FOOT {t}{i}", e, sg * v["YB"], f"ZP{i}", "FOOT_W") for t, e, sg, _ in PADS for i in (1, 2)]
+    out, ww = [], wires(v)
+    for n, (tag, e, sg, _) in enumerate(PADS):
+        a, b = ww[2 * n], ww[2 * n + 1]
+        if k == "vee":
+            out.append((f"FOOT {tag} 1", e, sg * v["YB"], "ZP1", "(FOOT_W+V_START)"))
+            out += [(f"FOOT {tag} {x}2", w[3], w[4], "ZP2", "FOOT_W") for x, w in (("A", a), ("B", b))]
+        else:
+            out += [(f"FOOT {tag} {x}{i}", w[1], w[2], f"ZP{i}", "FOOT_W") for x, w in (("A", a), ("B", b)) for i in (1, 2)]
+    return out
 
 
 def mesh_bond_names(v):
-    if v["W_PITCH"] <= 0:
+    k = joint_kind(v)
+    if k == "single":
         return ["MESH BOND S", "MESH BOND G", "MESH BOND G_1"]
+    if k == "vee":
+        return [f"MESH BOND {t}" for t, *_ in PADS]           # one box around each V
     return ["MESH " + w[0] for w in wires(v)]
 
 
-def feet(tag, yc):
-    ft = ("MTX", "MTX+FOOT_T")
-    fy = (f"{yc}-FOOT_W/2", f"{yc}+FOOT_W/2")
-    return [brick(f"FOOT {tag}1", "Gold", ft, fy, ("ZP1-FOOT_L/2", "ZP1+FOOT_L/2")),
-            brick(f"FOOT {tag}2", "Gold", ft, fy, ("ZP2-FOOT_L/2", "ZP2+FOOT_L/2"))]
+def foot(name, yc, zc, wd):
+    return brick(name, "Gold", ("MTX", "MTX+FOOT_T"), (f"{yc}-{wd}/2", f"{yc}+{wd}/2"),
+                 (f"{zc}-FOOT_L/2", f"{zc}+FOOT_L/2"))
 
 
 def build_history(params, sim, profile="normal"):
@@ -226,8 +259,8 @@ def build_history(params, sim, profile="normal"):
         H += bond("BOND S", "0") + bond("BOND G", "YB") + [mirror_copy_y("BOND G")]   # -> BOND G_1
     else:
         ww = wires(v)
-        H += [b for _, tag, yc, _ in ww for b in feet(tag, yc)]
-        H += WCS_X_UP + [bondwire(n, yc) for n, _, yc, _ in ww] + [WCS_GLOBAL]
+        H += [foot(n, e, z, w) for n, e, _, z, w in feet_list(v)]
+        H += WCS_X_UP + [bondwire(n, e1, e2) for n, e1, _, e2, _ in ww] + [WCS_GLOBAL]
     # ---- ports: chip 1 input pads, chip 2 output pads ---------------------------------------
     top = "MTX"
     gi, go = "PAD_WS/2+PAD_GAP", "PAD_WS/2+PAD_GAP+PAD_WG"
@@ -262,8 +295,10 @@ def build_history(params, sim, profile="normal"):
         brick("MESH BOND S", "Vacuum", xb, ("-WR", "WR"), zb),
         brick("MESH BOND G", "Vacuum", xb, ("YB-WR", "YB+WR"), zb),
         mirror_copy_y("MESH BOND G"),
-    ] if v["W_PITCH"] <= 0 else
-        [brick("MESH " + n, "Vacuum", xb, (f"{yc}-WR", f"{yc}+WR"), zb) for n, _, yc, _ in wires(v)]) + [
+    ] if joint_kind(v) == "single" else
+        [brick("MESH " + n, "Vacuum", xb, (f"{e}-WR", f"{e}+WR"), zb) for n, e, *_ in wires(v)]
+        if joint_kind(v) == "double" else
+        [brick(f"MESH BOND {t}", "Vacuum", xb, (f"{e}-V_SPREAD/2-WR", f"{e}+V_SPREAD/2+WR"), zb) for t, e, *_ in PADS]) + [
         ("create group: meshgroup1", 'Group.Add "meshgroup1", "mesh"'),
         ST.local_mesh("meshgroup1", _p._steps_no_ln(v, prof)),
         ('add items to group: "meshgroup1"', "\n".join(f'Group.AddItem "solid${C}:{n}", "meshgroup1"' for n in gaps)),
@@ -288,14 +323,15 @@ def _bond_steps(v):
     nx = math.ceil(v["H_LOOP"] / h - 1e-9)
     span = v["WR1"] + v["WR2"] + 2 * v["WR"] if v["BW_TORUS"] >= 0.5 else v["WZ2"] - v["WZ1"] + 4 * v["WR"]
     nz = math.ceil(span / h - 1e-9)
-    return [int(nx), int(v["MESH_BW"]), int(nz)]
+    ny = math.ceil((v["V_SPREAD"] + v["D_W"]) / h - 1e-9) if joint_kind(v) == "vee" else v["MESH_BW"]
+    return [int(nx), int(ny), int(nz)]
 
 
 def expected_solids(params):
     v = evaluate_all(params)
     one = v["ONE_SUB"] >= 0.5
     bonds = (["BOND S", "BOND G", "BOND G_1"] if v["BW_TORUS"] >= 0.5 else
-             [f"FOOT {w[1]}{k}" for w in wires(v) for k in (1, 2)])
+             [x[0] for x in feet_list(v)])
     s = ["SI", "SIO2 BOX", "EL WS"] + ([] if one else ["SI_1", "SIO2 BOX_1"]) + ["EL WS_1"] + bonds + [
          "PEC BRIDGE CENTRAL", "PEC BRIDGE CENTRAL_1", "PORT RECT", "PORT RECT_1",
          "MESH GAP", "MESH GAP_1", "MESH GAP B", "MESH GAP B_1"] + mesh_bond_names(v)
@@ -322,15 +358,15 @@ def design_checks(v, R):
     if v["WHC"] <= 2 * v["WR"]:
         p.append("design: H_LOOP too low for the wire and foot")
     if v["BW_TORUS"] < 0.5:
-        want = {w[0]: w[3] for w in wires(v)}
+        want = {w[0]: (w[2], w[4]) for w in wires(v)}
         got = {w["name"]: w for w in R.wires}
         if set(got) != set(want):
             p.append(f"bond wires: {sorted(got)} instead of {sorted(want)}")
-        for n, yc in want.items():
+        for n, (y1, y2) in want.items():
             w = got.get(n)
             if not w:
                 continue
-            for q, zp in (("p1", v["ZP1"]), ("p2", v["ZP2"])):
+            for q, zp, yc in (("p1", v["ZP1"], y1), ("p2", v["ZP2"], y2)):
                 x, y, z = w[q]
                 if abs(x - v["WX0"]) > 1e-9 or abs(y - yc) > 1e-9 or abs(z - zp) > v["FOOT_L"] / 2 - v["WR"] + 1e-9:
                     p.append(f"bond wire {n}: {q} not on its wedge foot top ({x*1e3:.2f}, {y*1e3:.2f}, {z*1e3:.2f}) um")
@@ -340,6 +376,17 @@ def design_checks(v, R):
                 p.append(f"bond wire {n}: not a solid gold spline wire with extended termination")
             if abs(w["radius"] - v["D_W"] / 2) > 1e-12:
                 p.append(f"bond wire {n}: radius {w['radius']*1e3:.2f} um, not D_W/2")
+    if v["W_PITCH"] > 0 and v["V_SPREAD"] > 0:
+        p.append("design: W_PITCH (parallel pair) and V_SPREAD (V-bond) are alternatives: set one of them to 0")
+    if v["V_SPREAD"] > 0:
+        if v["BW_TORUS"] >= 0.5:
+            p.append("design: the V-bond needs BW_TORUS = 0")
+        if v["V_SPREAD"] <= v["FOOT_W"]:
+            p.append("design: V_SPREAD <= FOOT_W (the two line-2 feet overlap)")
+        if v["V_SPREAD"] + v["FOOT_W"] > min(v["PAD_WS"], v["PAD_WG"]):
+            p.append("design: the line-2 feet run off the pad (V_SPREAD + FOOT_W > pad width)")
+        if not 0 <= v["V_START"] <= v["V_SPREAD"]:
+            p.append("design: need 0 <= V_START <= V_SPREAD")
     if v["W_PITCH"] > 0:
         if v["BW_TORUS"] >= 0.5:
             p.append("design: two wires per pad need BW_TORUS = 0")
