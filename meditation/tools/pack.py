@@ -5,6 +5,7 @@ Every file is MPEG-2 Layer III, 24 kHz mono, 48 kbit/s with no bit reservoir, so
 putting speech, bell and quiet frames one after another.
 usage: pack.py WAVDIR"""
 import sys, os, json, subprocess
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np, soundfile as sf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from content import load, HERE
@@ -44,7 +45,12 @@ def bell(sec, gain):
     x *= 1-np.exp(-t/.006); fade = int(3*SR); x[-fade:] *= np.cos(np.linspace(0, np.pi/2, fade))**2
     return (x/np.max(np.abs(x))*gain).astype(np.float32)
 
-sh, paths, se = load(); rows = []; tot = {}
+def clip(job):
+    path, g, i = job
+    a = soften(sf.read(path, dtype='float32')[0]*g); a = np.where(np.abs(a) > .7, np.sign(a)*(.7+.25*np.tanh((np.abs(a)-.7)/.25)), a)
+    a = np.pad(a, (int(.12*SR), int(.15*SR))); return mp3(a+hiss(len(a), i+1))
+
+sh, paths, se = load(); rows = []; pool = ProcessPoolExecutor(4)
 groups = [(k, v) for k, v in sh.items()] + [(s['id'], s['cues']) for s in se]
 for key, cues in groups:
     for c in cues: c['f'] = [0, 0]
@@ -53,13 +59,13 @@ for vi, (short, voice) in enumerate(VOICES):
     speech = np.concatenate([a[np.abs(a) > .01] for a in clips.values()]); g = 10**(-21/20)/np.sqrt(np.mean(speech**2))
     peak = max(np.max(np.abs(a)) for a in clips.values())*g
     print(voice, 'gain', round(float(g), 2), 'peak', round(float(peak), 2), 'minutes', round(sum(map(len, clips.values()))/SR/60, 1))
+    coded = dict(zip(clips, pool.map(clip, [(f'{wav}/{voice}/{k}.{i}.wav', g, i) for k, i in clips], chunksize=8)))
     shared = b''
     for key, cues in groups:
         blob = b''
         for i, c in enumerate(cues):
             if not c['t']: continue
-            a = soften(clips[key, i]*g); a = np.where(np.abs(a) > .7, np.sign(a)*(.7+.25*np.tanh((np.abs(a)-.7)/.25)), a)
-            a = np.pad(a, (int(.12*SR), int(.15*SR))); b = mp3(a+hiss(len(a), i+1)); c['f'][vi] = len(b)//BYTES; blob += b
+            b = coded[key, i]; c['f'][vi] = len(b)//BYTES; blob += b
         if key in sh: shared += blob
         else: open(f'{app}/audio/{key}-{short}.mp3', 'wb').write(blob)
     open(f'{app}/audio/shared-{short}.mp3', 'wb').write(shared)
