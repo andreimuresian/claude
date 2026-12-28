@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .step{display:flex;align-items:center;gap:14px}.step .big{font-size:44px;min-width:3.6em;text-align:center}
 .step button{width:52px;height:52px;border:2px solid #8d3a47;border-radius:50%;font-size:26px;line-height:1}
 .act{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-@media(max-width:819px){.act{gap:8px}.act .go{padding-inline:28px}.act .line{padding-inline:15px}.act .plain{padding-inline:7px}.hero .act{position:sticky;bottom:0;background:var(--robe);padding-block:10px;margin-bottom:-10px}}
+@media(max-width:819px){.act{gap:6px}.act .go{padding-inline:26px}.act .line{padding-inline:12px}.act .plain{padding-inline:5px}.hero .act{position:sticky;bottom:0;background:var(--robe);padding-block:10px;margin-bottom:-10px}}
 
 .fold{display:block;text-decoration:none;color:var(--dark);background:var(--c);padding:20px max(5vw,18px)}
 .fold .in{display:grid;gap:4px 28px;align-items:center}

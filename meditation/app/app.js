@@ -4,7 +4,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() 
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const VOICES = ['Woman', 'Man'], GUIDE = [['full', 'Full'], ['sparse', 'Sparse'], ['bells', 'Bells only']], MINS = [5, 10, 15, 20, 30, 45, 60];
 const TIMER = { id: 'timer', title: 'Just the bell', sub: 'A bell to begin, a bell to end', rec: 20, teach: [], cues: [] };
-let paths = [], sits = {}, shared = {}, saver = null, local = !self.claude;
+let now = null, url = null, paths = [], sits = {}, shared = {}, saver = null, local = !self.claude;
 const prefs = Object.assign({ v: 0, m: null, g: 'full', every: 0, words: true }, store.get('sthira.prefs', {}));
 const keep = () => store.set('sthira.prefs', prefs);
 
@@ -54,7 +54,7 @@ const V = {
     const s = sits[p.days[n]], today = [...log.values()].some(r => r.done && sits[r.s]?.path === p.id && day(r.at) === day(Date.now()));
     return top() + `<section class="band hero in"><div>${pic}</div><div>
       <p class="soft">${all ? `You have finished ${esc(p.title)}. Begin another path below, or sit it again.` : `${today ? 'Today is done. Next is day' : 'Day'} ${n + 1} of 7, ${esc(p.title)}`}</p>
-      <h1>${esc(s.title)}</h1><p class="lede">${esc(s.sub)}. <a href="#sit-${s.id}">Read the teaching first</a></p>${setup(s)}</div></section>
+      <h1>${esc(s.title)}</h1><p class="lede">${esc(s.sub)}${/[?!.]$/.test(s.sub) ? '' : '.'} <a href="#sit-${s.id}">Read the teaching first</a></p>${setup(s)}</div></section>
       <section class="band" style="padding-bottom:18px"><div class="in"><h2>Five paths, seven days each</h2></div></section>
       ${paths.map(p => `<a class="fold c-${p.id}" href="#path-${p.id}"><div class="in"><div><h2>${esc(p.title)}</h2><p class="small">${esc(p.tradition)}</p></div><p>${esc(p.line)}</p>${dots(p)}</div></a>`).join('')}
       <section class="band"><div class="in c-one"><h2>On their own</h2><ul class="days">${[sits.heart, sits.empty, TIMER].map(s => `<li><a href="#sit-${s.id}"><span class="num" aria-hidden="true">○</span><div><h3>${esc(s.title)}</h3><p class="soft">${esc(s.sub)}</p></div><span class="soft small">${s.rec} min</span></a></li>`).join('')}</ul></div></section>`;
@@ -103,6 +103,7 @@ const V = {
   }
 };
 function route(still) {
+  if (!now) au.pause();
   const [, k, a] = location.hash.match(/^#(home|path|sit|texts)(?:-([a-z0-9-]+))?$/) || [0, 'home'];
   view.innerHTML = V[k](a); if (still !== true) { scrollTo(0, 0); view.focus({ preventScroll: true }); }
   const b = view.querySelector('[data-begin]'); if (b) Engine.warm(sits[b.dataset.begin], prefs.v);
@@ -110,7 +111,6 @@ function route(still) {
 const toast = t => { document.querySelector('.toast')?.remove(); const e = document.createElement('p'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 5000); };
 
 // ---- player
-let now = null, url = null;
 const options = s => ({ sit: s.cues.length ? s : null, shared, minutes: mins(s), guide: s.cues.length ? prefs.g : 'bells', every: prefs.every, voice: prefs.v });
 const clock = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const source = blob => { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob); au.src = url; };
@@ -158,7 +158,13 @@ au.addEventListener('ended', () => now?.ready && finish(true));
 au.addEventListener('play', () => { $('p-play').textContent = 'Pause'; });
 au.addEventListener('pause', () => { if (now) $('p-play').textContent = 'Play'; });
 $('p-play').onclick = () => au.paused ? au.play().catch(() => {}) : au.pause();
-$('p-back').onclick = () => skip(-15); $('p-fwd').onclick = () => skip(15); $('p-close').onclick = () => finish(false);
+$('p-back').onclick = () => skip(-15); $('p-fwd').onclick = () => skip(15); 
+// ending takes two taps, so a stray touch does not cost the sitting
+let ask = 0;
+$('p-close').onclick = () => {
+  if (ask) { clearTimeout(ask); ask = 0; $('p-close').textContent = 'End'; finish(false); return; }
+  $('p-close').textContent = 'Tap again to end'; ask = setTimeout(() => { ask = 0; $('p-close').textContent = 'End'; }, 3000);
+};
 $('p-show').onclick = () => { prefs.words = !prefs.words; keep(); words(); };
 
 async function save(id, b) {
@@ -188,7 +194,7 @@ view.addEventListener('click', e => {
     box.replaceWith(t.querySelector('.set')); view.querySelector('.set ' + key)?.focus(); if (d.set === 'v') Engine.warm(sits[id], prefs.v);
   }
 });
-addEventListener('hashchange', () => { if (now) shut(); route(); });
+addEventListener('hashchange', () => { if (now) finish(false); route(); });
 
 fetch('sessions.json').then(r => r.json()).then(rows => {
   for (const r of rows) if (r.k === 'path') paths.push(r); else if (r.k === 'sit') sits[r.id] = r; else shared[r.id] = r.cues;
