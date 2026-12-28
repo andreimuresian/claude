@@ -82,3 +82,4 @@ G_PAD 50-300 um, H_LOOP 50-150 um, D_W 10-25 um (log). `python batch.py run` the
 meshes and solves every point unattended, one project per point (BW01, BW02, ...), skipping
 points already solved; `--only corner,centre` runs the 9 screening points first; `--dry-run`
 checks every point offline. Log: `claude\GENERAL\BW_batch_log.txt`.
+`python collect_s2p.py` then copies all the `.s2p` into one folder, checks them and zips them.
