@@ -491,6 +491,11 @@ class Replay:
     def _statement(self, cmd, a):
         if cmd == "Solid.Add":
             A, B = self.get(a[0]), self.get(a[1])
+            # overlap counted once (box parts): keep of A only what B does not already fill
+            near = bbox(pieces(A)) if A["boxes"] else None
+            for bb in [b for b in B["boxes"] if near and all(
+                    min(b[2 * k + 1], near[2 * k + 1]) > max(b[2 * k], near[2 * k]) for k in range(3))]:
+                A["boxes"] = [q for x in A["boxes"] for q in _sub(x, bb)]
             A["boxes"] += B["boxes"]
             A["prisms"] += B["prisms"]
             A["vcorr"] = A.get("vcorr", 0.0) + B.get("vcorr", 0.0)
