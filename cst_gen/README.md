@@ -83,3 +83,6 @@ meshes and solves every point unattended, one project per point (BW01, BW02, ...
 points already solved; `--only corner,centre` runs the 9 screening points first; `--dry-run`
 checks every point offline. Log: `claude\GENERAL\BW_batch_log.txt`.
 `python collect_s2p.py` then copies all the `.s2p` into one folder, checks them and zips them.
+
+`python make_junction.py --gap 100 --height 75 --diameter 17` writes the `.s2p` of a single-wire junction
+(taper + pad + wire + pad + taper) from the closed-form model, no CST needed, valid to 67 GHz.
