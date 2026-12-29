@@ -357,3 +357,14 @@ varianza non è sostenibile.
       20.000 € e perdere l'indennità.
 - [ ] Metasalute: iscrizione e utilizzo — visite e dentista escono dalla riga "vita".
 - [ ] **Ogni domenica**: due saldi dall'app della banca nel quaderno. Novanta secondi.
+
+## Promemoria da pagare / pagati (aggiornato 29/12/2026)
+
+- [ ] **TARI 2025** ~80 € — da pagare.
+- [ ] **TARI 2026** ~80 € — da pagare.
+- [ ] **Bollo auto** 118,29 € + interessi/sanzione ravvedimento — rimandato a dopo il trasloco (la sanzione
+      cresce a scaglioni con il ritardo: non lasciarlo passare troppi mesi; verificare gli scaglioni).
+- [x] Ticket pronto soccorso Policlinico di Milano ~30 € — già pagato.
+- [x] Pastiglie freni, parasole, telefono nuovo, regali di Natale — già pagati.
+- Stipendio dicembre: 2.681 € (≈ +450 € sul previsto, causa non confermata: forse prima rata del bonus R&D;
+  verificare sul cedolino). Se è il bonus, a gennaio non arriva.
