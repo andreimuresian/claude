@@ -1,7 +1,8 @@
 # Istanbul V1: RF lines before and after bake
 
 Lines D1, D2 (8 mm, pads included) on 6IS0001/2/3. Before: 15 sites per wafer; after: 8 (even fields 0-14). 0.04-60 GHz.
-`bake_data.py` (loading, extraction), `bake_figs.py` (figures in `img/`, `bake_summary.csv`).
+`bake_data.py` (loading, extraction), `bake_figs.py` (figures in `img/`, `bake_summary.csv`),
+`bake_wafer_test.py` (differences between wafers), `build_bake_pptx.py` (`../Istanbul_V1_before_after_bake.pptx`: 56 native, editable charts).
 
 Excluded: 6IS0001 D2 F8 (shorted before and after), 6IS0001 D2 F3 (before: +6 ohm), 6IS0002 D2 F0 (after: shorted, was good).
 Shorts: Gamma(40 MHz) = -0.75 / -0.96, i.e. 7 ohm / 1 ohm to ground. (The earlier V1 analysis called F8 "open": wrong.)

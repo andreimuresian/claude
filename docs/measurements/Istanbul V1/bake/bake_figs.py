@@ -17,16 +17,8 @@ PAR = {"S21": ("$|S_{21}|$ (dB)", "$\\Delta|S_{21}|$ (dB)"), "S11": ("$|S_{11}|$
 YL = {"D1": dict(S21=(-5.5, 0), S11=(-50, 0), alpha=(0, 7), nm=(2.2, 2.6), Zc=(40, 50)),
       "D2": dict(S21=(-8, 0), S11=(-50, 0), alpha=(0, 10), nm=(2.2, 2.6), Zc=(50, 70))}
 FIT = ("alpha", "nm", "Zc")
-at = lambda y, q: np.asarray(y)[..., np.abs(f - q) <= 1].mean(-1)
-
-def smooth(y, half=1.0):
-    n = int(round(half / (f[1] - f[0]))); k = np.ones(2 * n + 1); w = np.convolve(np.ones(len(f)), k, "same")
-    return np.apply_along_axis(lambda v: np.convolve(v, k, "same") / w, -1, y)
-
-def delta(w, ln, key):
-    a, b = D[(w, ln, "pre")], D[(w, ln, "post")]; c = [k for k in b if k in a]
-    if key == "S11": return smooth(np.array([10 ** (b[k][key] / 20) - 10 ** (a[k][key] / 20) for k in c]))
-    d = np.array([b[k][key] - a[k][key] for k in c]); return smooth(d) if key == "S21" else d
+at = lambda y, q: at_(y, q)
+delta = lambda w, ln, key: delta_(D, w, ln, key)
 
 # ---- 1. one figure per wafer and line
 for w in WAFERS:
@@ -75,11 +67,6 @@ for key, (lab, dlab) in PAR.items():
     fig.tight_layout(rect=(0, 0, 1, 0.955)); fig.savefig(os.path.join(IMG, f"cmp_{key}.png"), dpi=120); plt.close(fig)
 
 # ---- 3. low-frequency resistance, series / shunt loss below 4 GHz
-def rg(d):
-    s = d["s"]; a, b, c, e = s[:, 0, 0], s[:, 1, 0], s[:, 0, 1], s[:, 1, 1]
-    A = ((1 + a) * (1 - e) + c * b) / (2 * b); B = Z0 * ((1 + a) * (1 + e) - c * b) / (2 * b); C = ((1 - a) * (1 - e) - c * b) / (2 * b) / Z0; Dd = ((1 - a) * (1 + e) + c * b) / (2 * b)
-    Z = np.sqrt(B / C); Z = np.where(Z.real < 0, -Z, Z); x = (A + Dd) / 2 + B / Z; g = (np.log(np.abs(x)) + 1j * np.unwrap(np.angle(x))) / (L_MM * 1e-3)
-    k = 8.686 / 100 / 2; return k * (g * Z).real / Z.real, k * (g / Z).real * Z.real        # dB/cm: series, shunt
 fig, ax = plt.subplots(1, 3, figsize=(17, 5.2)); xs, ys, out = [], [], []
 for i, (w, ln) in enumerate((w, ln) for ln in LINES for w in WAFERS):
     a, b = D[(w, ln, "pre")], D[(w, ln, "post")]; c = [k for k in b if k in a]

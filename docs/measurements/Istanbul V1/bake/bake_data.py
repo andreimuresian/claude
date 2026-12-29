@@ -37,3 +37,23 @@ def load_all():
 
 def stack(dev, key, fields=None):
     return np.array([d[key] for k, d in dev.items() if fields is None or k in fields])
+
+GRID = np.linspace(0.04, 60.0, 1601)                                 # GHz, the same in every file
+def at_(y, q): return np.asarray(y)[..., np.abs(GRID - q) <= 1].mean(-1)      # +-1 GHz average
+
+def smooth(y, half=1.0):
+    n = int(round(half / (GRID[1] - GRID[0]))); k = np.ones(2 * n + 1); w = np.convolve(np.ones(len(GRID)), k, "same")
+    return np.apply_along_axis(lambda v: np.convolve(v, k, "same") / w, -1, y)
+
+def delta_(D, w, ln, key):
+    """after - before of the same site, one row per site (S21 in dB, S11 linear: both +-1 GHz average)."""
+    a, b = D[(w, ln, "pre")], D[(w, ln, "post")]; c = [k for k in b if k in a]
+    if key == "S11": return smooth(np.array([10 ** (b[k][key] / 20) - 10 ** (a[k][key] / 20) for k in c]))
+    d = np.array([b[k][key] - a[k][key] for k in c]); return smooth(d) if key == "S21" else d
+
+def rg(d):
+    """(series, shunt) parts of the attenuation in dB/cm: R / 2 Zc and G Zc / 2, from gamma Zc and gamma / Zc."""
+    s = d["s"]; a, b, c, e = s[:, 0, 0], s[:, 1, 0], s[:, 0, 1], s[:, 1, 1]
+    A = ((1 + a) * (1 - e) + c * b) / (2 * b); B = Z0 * ((1 + a) * (1 + e) - c * b) / (2 * b); C = ((1 - a) * (1 - e) - c * b) / (2 * b) / Z0; Dd = ((1 - a) * (1 + e) + c * b) / (2 * b)
+    Z = np.sqrt(B / C); Z = np.where(Z.real < 0, -Z, Z); x = (A + Dd) / 2 + B / Z; g = (np.log(np.abs(x)) + 1j * np.unwrap(np.angle(x))) / (L_MM * 1e-3)
+    k = 8.686 / 100 / 2; return k * (g * Z).real / Z.real, k * (g / Z).real * Z.real
