@@ -86,3 +86,5 @@ checks every point offline. Log: `claude\GENERAL\BW_batch_log.txt`.
 
 `python make_junction.py --gap 100 --height 75 --diameter 17` writes the `.s2p` of a single-wire junction
 (taper + pad + wire + pad + taper) from the closed-form model, no CST needed, valid to 67 GHz.
+`junction_gui.html` does the same in a browser (double click, no Python), with a drawing, L and C, and a
+GP surrogate of the CST S-parameters for files from 0 to 130 GHz.
