@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Istanbul process in 3D</title>
+<style>
+:root{--ink:#1d2733;--mut:#5b6775;--line:#d6dde5;--navy:#1f4e79;--bg:#f5f7fa}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 Arial,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1500px;margin:0 auto;padding:12px 16px 24px}h1{font-size:21px;margin:0 0 10px}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+button{font:inherit;padding:7px 13px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px}@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px}
+#v{position:relative;height:min(58vh,600px);min-height:360px;overflow:hidden}#v canvas{display:block}
+.lab{position:absolute;transform:translate(-50%,-100%);background:rgba(255,255,255,.93);border:1px solid #9aa7b4;border-radius:4px;padding:1px 6px;font-size:13px;white-space:nowrap;pointer-events:none}
+.lab:after{content:"";position:absolute;left:50%;top:100%;width:1px;height:14px;background:#5b6775}
+#steps{padding:8px;display:flex;flex-direction:column;gap:3px}#steps button{text-align:left;padding:6px 9px;border-color:transparent;display:flex;justify-content:space-between;gap:8px}#steps button.on{border-color:var(--navy)}
+.tag{font-size:12px;color:var(--mut)}button.on .tag{color:#dce8f5}
+#info{padding:10px 14px;margin-top:12px;min-height:84px}#info b{font-size:17px}#info p{margin:4px 0 0}
+.ctl{padding:10px 14px;display:grid;gap:9px;margin-top:12px}.ctl label{display:grid;grid-template-columns:120px 1fr 62px;gap:8px;align-items:center}.ctl input{width:100%}.ctl span{font-variant-numeric:tabular-nums}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 14px}.leg i{display:inline-block;width:14px;height:14px;border:1px solid #0004;margin-right:6px;vertical-align:-2px}
+#sec{width:100%;height:250px;display:block}.sect{margin-top:12px;padding:8px 12px 4px}
+</style></head><body><main>
+<h1>Istanbul: how each mask builds the structure</h1>
+<div class="top"><button data-s="ps">Phase shifter</button><button data-s="tr">Termination</button><span style="width:14px"></span>
+<button data-v="all">Whole device</button><button data-v="cut">Look at the cut</button><button data-v="top">From above</button><span style="width:14px"></span>
+<button data-o="solid">Cladding solid</button><button data-o="glass">See-through</button><button data-o="off">Hidden</button></div>
+<div class="grid"><div>
+<div class="card" id="v"></div>
+<div class="card leg" id="leg" style="margin-top:8px"></div>
+<div class="card sect"><b>Cross-section</b> <span class="tag" id="secn"></span><svg id="sec" shape-rendering="crispEdges"></svg></div>
+</div><div>
+<div class="card" id="steps"></div><div class="card" id="info"></div>
+<div class="card ctl"><label>Cut position<input type="range" id="cut"><span id="cutn"></span></label><label>Height stretch<input type="range" id="str" min="1" max="12" step="1"><span id="strn"></span></label></div>
+</div></div></main>
+<script>/*THREE*/</script><script>/*ORBIT*/</script>
+<script>
+// ---------- masks (um), read from the KLayout screenshots; z = 0 is the top of the buried oxide ----------
+const R=(x0,x1,y0,y1)=>[x0,x1,y0,y1],grow=(m,d)=>m.map(r=>[r[0]-d,r[1]+d,r[2]-d,r[3]+d]);
+const W=6.4,F_PS=[R(-217.3,-10,8.4,23.9),R(10,217.3,8.4,23.9),R(-217.3,-10,-23.9,-8.4),R(10,217.3,-23.9,-8.4)],R2=[R(-217.8,-9.5,7.9,24.4),R(9.5,217.8,7.9,24.4),R(-217.8,217.8,-24.4,-7.9)];
+const bus=[R(-232,232,-68.6,-28.7),R(-232,-222,-28.7,W),R(222,232,-28.7,28.4),R(124.7,232,28.4,128.4),R(-50,50,28.4,128.4),R(-5,5,-W,28.4)];
+const S={
+ps:{win:[-262,262,-92,150],name:"Phase shifter",cut:[-262,232,100],secw:[-34,34],str:4,
+ M:{RT1:[R(-262,262,5.5,12.6),R(-262,262,.5,4.5),R(-262,262,-4.5,-.5),R(-262,262,-12.6,-5.5),...grow(R2,.5)],PR1:grow(R2,1),RT2:R2,PRB:[R(-247,247,-80,140)],FRT:F_PS,
+  TER:[R(-232,232,-W,W),...bus],RES:[R(-247,247,-80,-26),R(-247,247,26,140),R(-247,-220,-26,26),R(220,247,-26,26),R(-220,220,-W-.6,W+.6),R(-7.4,7.4,W,26)],
+  PAD:grow(bus,1),OXV:[R(-228.6,228.6,-61,-36.5),R(-230,-224,-36.5,3.5),R(224,230,-36.5,37),R(132,230,37,120),R(-42.5,42.5,37,120),R(-3,3,-3.5,37)],MTX:[...bus,R(-32,-17,128,150),R(5,20,128,150),R(232,262,95,110),R(232,262,70,85)]},
+ frt:"FRT",labs:[[ "gold pad (+)",0,80,11],["gold pad (−)",180,80,11],["TiN strip 1",-115,0,7],["TiN strip 2",115,0,7],["gold bus (−)",0,-50,11],["waveguide",-250,0,7],["trench",-185,16,5]]},
+tr:{win:[-112,150,-124,124],name:"Termination",cut:[-112,130,14],secw:[-106,106],str:3,
+ M:{FRR:[R(-86.5,73,-99,99)],TER:[R(-86.5,73,-99,99)],RES:[R(-40,0,-74,74),R(0,28,-15.6,15.6),R(0,28,48,60),R(0,28,-60,-48),R(28,68,-20,20),R(28,68,34,74),R(28,68,-74,-34)],
+  PAD:[R(-40,0,-74,74),R(28,68,-20,20),R(28,68,34,74),R(28,68,-74,-34)],OXV:[R(-37,-3,-71,71),R(31,65,-17,17),R(31,65,37,71),R(31,65,-71,-37)],MTX:[R(-40,0,-74,74),R(28,150,-20,20),R(28,150,25,74),R(28,150,-74,-25)]},
+ frt:"FRR",labs:[["TiN arm (signal)",14,0,7],["TiN arm (ground)",14,54,7],["TiN arm (ground)",14,-54,7],["gold: signal line",110,0,11],["gold: ground",110,50,11],["gold: joins the three arms",-34,-66,11]]}};
+{const m=S.tr.M;m.RT2=grow(m.FRR,.5);m.RT1=grow(m.FRR,1);m.PR1=grow(m.FRR,1.5);m.PRB=grow(m.FRR,2)}
+const MAT={si:["Silicon","#b9b2a3"],box:["Buried oxide (SiO₂, 4.7 µm)","#8fbce6"],ln:["Lithium niobate","#4b5b6e"],ox:["Cladding (SiO₂)","#d3e6f7"],tin:["TiN (~100 nm, drawn thicker)","#c0392b"],pad:["PAD metal?","#7d5ba6"],au:["Gold (MTX, 2 µm)","#eab530"]};
+const STEPS=[
+["Wafer","","known",{both:"Silicon, 4.7 µm of buried oxide, 550 nm of lithium niobate. Nothing is patterned yet."}],
+["RT1","RT1","known",{ps:"Etches half the lithium niobate (275 nm). The three thin lines left standing are the waveguide: the same one, passing three times.",tr:"Etches half the lithium niobate (275 nm) over the whole area. No waveguide here."}],
+["PR1","PR1","unknown",{both:"Function unknown. Its edge sits 1 µm outside RT2, so it is probably a temporary protection. Drawn as an outline only."}],
+["RT2","RT2","deduced",{ps:"Removes the rest of the lithium niobate beside the waveguides, exposing the buried oxide.",tr:"Removes the rest of the lithium niobate over the whole area, exposing the buried oxide."}],
+["PRB","PRB","unknown",{both:"Function unknown. It covers the whole device, so it is probably a temporary protection. Drawn as an outline only."}],
+["FRT / FRR","FRT","known",{ps:"FRT etches the buried oxide. Here it opens trenches BESIDE the waveguides, so the oxide under the heater stays.",tr:"FRR etches the buried oxide, the same job as FRT. Here it covers EVERYTHING, so the resistor will sit at the bottom of the hole, close to the silicon."}],
+["Cladding, part 1","","deduced",{ps:"1.4 µm of SiO₂ everywhere. It keeps the TiN away from the waveguide: TiN touching it would absorb the light. This is the 1.4 µm that remains where OXV etches.",tr:"1.4 µm of SiO₂ everywhere. In the hole it insulates the TiN from the silicon."}],
+["TER + RES (TiN)","TER","deduced",{ps:"TiN is deposited and kept only where TER and RES overlap. TER draws the shape; RES is a large area around it. Result: one long strip, plus TiN under the metal.",tr:"TiN is deposited and kept only where TER and RES overlap. Here RES draws the shape and TER is the large area. Result: three arms joined on the left."}],
+["PAD","PAD","deduced",{ps:"Probably a contact metal on the TiN. Where it covers the TiN, the current prefers the metal. The bare TiN between contacts is the heater: two pieces of length ΔL.",tr:"Probably a contact metal on the TiN. The bare TiN left between the contacts is the resistor: three arms, 28 µm long."}],
+["Cladding, part 2","","deduced",{both:"2.2 µm more SiO₂ everywhere, for a total of 3.6 µm. Everything is buried."}],
+["OXV","OXV","known",{both:"Opens the cladding by 2.2 µm. If the 1.4 µm that remains is below the TiN, the opening lands exactly on the contact metal. That is what lets the current in."}],
+["MTX","MTX","known",{ps:"2 µm of gold fills the openings. Current enters at the centre pad, splits left and right through the two TiN strips, and returns through the bus: two resistors in parallel.",tr:"2 µm of gold fills the openings. The RF signal arrives on the middle line, crosses the wide arm, then returns through the two narrow arms to ground."}]];
+let st="ps",step=11,ox="glass",cut={ps:100,tr:14},str={ps:4,tr:3},lab=true;
+// ---------- process emulator: each cell of an irregular grid holds a stack of layers ----------
+function build(){
+ const s=S[st],m=s.M,w=s.win,c=cut[st],E=[new Set([w[0],w[1],c]),new Set([w[2],w[3]])],add=(ms,ds)=>ms.forEach(r=>ds.forEach(d=>{[[0,r[0]-d,r[1]+d],[1,r[2]-d,r[3]+d]].forEach(([a,p,q])=>[p,q].forEach(v=>{v=+v.toFixed(3);if(v>w[2*a]&&v<w[2*a+1])E[a].add(v)}))}));
+ for(const k in m)add(m[k],[0]);add(m[s.frt],[-1.4,-3.6,-5.6]);add(m.OXV,[-2]);
+ const X=[...E[0]].sort((a,b)=>a-b),Y=[...E[1]].sort((a,b)=>a-b),nx=X.length-1,ny=Y.length-1,G=[];
+ const inn=(k,i,j)=>{const x=(X[i]+X[i+1])/2,y=(Y[j]+Y[j+1])/2;return m[k].some(r=>x>r[0]&&x<r[1]&&y>r[2]&&y<r[3])};
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)G.push([["si",-9,-4.7],["box",-4.7,0],["ln",0,.55]]);
+ const at=(i,j)=>G[i*ny+j],top=q=>q[q.length-1][2],each=f=>{for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)f(at(i,j),i,j)};
+ const etch=(mk,mat,d)=>each((q,i,j)=>{if(!mk(i,j))return;let l=q[q.length-1],left=d;while(q.length>1&&l[0]===mat&&left>1e-6){const h=Math.min(left,l[2]-l[1]);l[2]-=h;left-=h;if(l[2]-l[1]<1e-6)q.pop();l=q[q.length-1]}});
+ const dep=(mat,t,side,flat,plan)=>{let T=G.map(top);if(plan)T=T.map(v=>v>-1?flat:v);const N=T.slice();   // conformal: walls get a film of thickness t too
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){let z=T[i*ny+j]+t;if(side)for(let a=i;a>=0&&X[i+1]-X[a+1]<=t+1e-3;a--)z=scan(a,i,j,z);if(side)for(let a=i+1;a<nx&&X[a]-X[i]<=t+1e-3;a++)z=scan(a,i,j,z);N[i*ny+j]=z}
+  function scan(a,i,j,z){const h=T[i*ny+j];for(let b=j;b>=0&&(b===j||Y[j+1]-Y[b+1]<=t+1e-3);b--)if(T[a*ny+b]-h>1)z=Math.max(z,T[a*ny+b]+t);for(let b=j+1;b<ny&&Y[b]-Y[j]<=t+1e-3;b++)if(T[a*ny+b]-h>1)z=Math.max(z,T[a*ny+b]+t);return z}
+  G.forEach((q,n)=>{const l=q[q.length-1];if(l[0]===mat)l[2]=N[n];else q.push([mat,l[2],N[n]])})};
+ const I=k=>(i,j)=>inn(k,i,j),P=[null,()=>etch(I("RT1"),"ln",.275),null,()=>etch(I("RT2"),"ln",9),null,()=>etch(I(s.frt),"box",9),()=>dep("ox",1.4,1,.2751,1),
+  ()=>{dep("tin",.25,0);etch((i,j)=>!(inn("TER",i,j)&&inn("RES",i,j)),"tin",9)},()=>{dep("pad",.35,0);etch((i,j)=>!inn("PAD",i,j),"pad",9)},()=>dep("ox",2.2,1),()=>etch(I("OXV"),"ox",2.2),()=>{dep("au",2,1);etch((i,j)=>!inn("MTX",i,j),"au",9)}];
+ for(let k=1;k<=step;k++)P[k]&&P[k]();
+ return{X,Y,nx,ny,at,inn,top,ci:X.indexOf(c)}}
+// ---------- 3D ----------
+const V=document.getElementById("v"),rn=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});rn.setPixelRatio(Math.min(devicePixelRatio,2));V.appendChild(rn.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color("#eef2f6");const cam=new THREE.PerspectiveCamera(32,1,1,5000),oc=new THREE.OrbitControls(cam,rn.domElement);
+sc.add(new THREE.HemisphereLight(0xffffff,0x9aa3ad,.75));const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(-300,500,350);sc.add(dl);
+let grp=null,D=null;
+function mesh(){
+ if(grp){sc.remove(grp);grp.traverse(o=>{o.geometry&&o.geometry.dispose()})}grp=new THREE.Group();const{X,Y,nx,ny,at,ci}=D,K=str[st],B={},vis=n=>!(n==="ox"&&ox==="off"),opq=n=>!(n==="ox"&&ox!=="solid"),L=[];
+ const p=(x,y,z)=>[x,z*K,-y],quad=(n,a,b,c,d,N)=>{const g=B[n]||(B[n]={v:[],n:[]});for(const q of[a,b,c,a,c,d]){g.v.push(...q);g.n.push(...N)}};
+ const free=(l,q)=>{let iv=[[l[1],l[2]]];if(q)for(const o of q)if(o[0]===l[0])iv=iv.flatMap(([a,b])=>o[2]<=a||o[1]>=b?[[a,b]]:[[a,o[1]],[o[2],b]].filter(t=>t[1]-t[0]>1e-6));return iv};
+ for(let i=ci;i<nx;i++)for(let j=0;j<ny;j++){const q=at(i,j),x0=X[i],x1=X[i+1],y0=Y[j],y1=Y[j+1],nb=[i>ci?at(i-1,j):null,i<nx-1?at(i+1,j):null,j>0?at(i,j-1):null,j<ny-1?at(i,j+1):null];
+  q.forEach((l,k)=>{const n=l[0];if(!vis(n))return;const a=l[1],b=l[2];
+   if(!q[k+1]||q[k+1][0]!==n)quad(n,p(x0,y0,b),p(x1,y0,b),p(x1,y1,b),p(x0,y1,b),[0,1,0]);
+   if(k>0)quad(n,p(x0,y1,a),p(x1,y1,a),p(x1,y0,a),p(x0,y0,a),[0,-1,0]);
+   for(const[u,v]of free(l,nb[0]))quad(n,p(x0,y1,u),p(x0,y0,u),p(x0,y0,v),p(x0,y1,v),[-1,0,0]);
+   for(const[u,v]of free(l,nb[1]))quad(n,p(x1,y0,u),p(x1,y1,u),p(x1,y1,v),p(x1,y0,v),[1,0,0]);
+   for(const[u,v]of free(l,nb[2]))quad(n,p(x0,y0,u),p(x1,y0,u),p(x1,y0,v),p(x0,y0,v),[0,0,1]);
+   for(const[u,v]of free(l,nb[3]))quad(n,p(x1,y1,u),p(x0,y1,u),p(x0,y1,v),p(x1,y1,v),[0,0,-1])});
+  // outlines of what is visible from above, and layer lines on the cut
+  const tp=r=>{if(!r)return null;for(let k=r.length-1;k>=0;k--)if(opq(r[k][0]))return r[k];return null},t=tp(q),same=o=>o&&o[0]===t[0]&&Math.abs(o[2]-t[2])<1e-6,z=t[2]+.02;
+  if(!same(tp(nb[0])))L.push(...p(x0,y0,z),...p(x0,y1,z));if(!same(tp(nb[1])))L.push(...p(x1,y0,z),...p(x1,y1,z));if(!same(tp(nb[2])))L.push(...p(x0,y0,z),...p(x1,y0,z));if(!same(tp(nb[3])))L.push(...p(x0,y1,z),...p(x1,y1,z));
+  if(i===ci)q.forEach(l=>{if(opq(l[0]))L.push(...p(x0-.05,y0,l[2]),...p(x0-.05,y1,l[2]))})}
+ for(const n in B){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(B[n].v,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(B[n].n,3));const gl=n==="ox"&&ox==="glass";
+  const h=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:MAT[n][1],transparent:gl,opacity:gl?.16:1,depthWrite:!gl}));h.renderOrder=gl?5:0;grp.add(h)}
+ const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.Float32BufferAttribute(L,3));grp.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x25303c,transparent:true,opacity:.55})));
+ // outline of the current mask
+ const mk=STEPS[step][1]==="FRT"?S[st].frt:STEPS[step][1],mo=(k,col)=>{const O=[];let zt=-9;for(let i=ci;i<nx;i++)for(let j=0;j<ny;j++)zt=Math.max(zt,D.top(at(i,j)));zt+=12/K;const h=(i,j)=>i>=ci&&i<nx&&j>=0&&j<ny&&D.inn(k,i,j);
+  for(let i=ci;i<nx;i++)for(let j=0;j<ny;j++)if(h(i,j)){if(!h(i-1,j))O.push(...p(X[i],Y[j],zt),...p(X[i],Y[j+1],zt));if(!h(i+1,j))O.push(...p(X[i+1],Y[j],zt),...p(X[i+1],Y[j+1],zt));if(!h(i,j-1))O.push(...p(X[i],Y[j],zt),...p(X[i+1],Y[j],zt));if(!h(i,j+1))O.push(...p(X[i],Y[j+1],zt),...p(X[i+1],Y[j+1],zt))}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(O,3));grp.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:col})))};
+ if(mk&&step<11){mo(mk,"#c2185b");if(mk==="TER")mo("RES","#00838f")}
+ sc.add(grp);section();labels()}
+function view(k){const s=S[st],w=s.win,cx=(Math.max(w[0],cut[st])+w[1])/2,cy=-(w[2]+w[3])/2,sz=Math.max(w[1]-w[0],w[3]-w[2]),n=Math.min(1,1.35/cam.aspect*1.0+.0);let T,P;const f=Math.max(1,1.25/cam.aspect);
+ if(k==="top"){T=[cx,0,cy];P=[cx-1,sz*1.35*f,cy+.5]}else if(k==="cut"){const h=st==="ps"?72:150;T=[cut[st],0,0];P=[cut[st]-h*1.7*f,h*.85*f,h*.75*f]}else{T=[cx,-10,cy+(st==="ps"?14:6)];P=st==="ps"?[cx-sz*.42*f,sz*.98*f,cy+sz*.78*f]:[cx-sz*.95*f,sz*1.35*f,cy+sz*.95*f]}
+ oc.target.set(...T);cam.position.set(...P);oc.update();cam.updateMatrixWorld(true);cam._k=k;document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===k))}
+function labels(){V.querySelectorAll(".lab").forEach(e=>e.remove());const s=S[st],w=V.clientWidth,h=V.clientHeight;for(const[t,x,y,from]of s.labs){if(step<from||x<cut[st]||(t==="waveguide"&&step<1))continue;
+  let i=D.X.findIndex((v,a)=>a<D.nx&&x>=v&&x<D.X[a+1]),j=D.Y.findIndex((v,a)=>a<D.ny&&y>=v&&y<D.Y[a+1]),q=D.at(i,j),z=null;for(let k=q.length-1;k>=0;k--)if(!(q[k][0]==="ox"&&ox!=="solid")){z=q[k][2];break}
+  const v=new THREE.Vector3(x,z*str[st],-y).project(cam);if(v.z>1||Math.abs(v.x)>.97||Math.abs(v.y)>.95)continue;const e=document.createElement("div");e.className="lab";e.textContent=t;e.style.left=(v.x+1)/2*w+"px";e.style.top=(1-v.y)/2*h-14+"px";V.appendChild(e)}}
+// ---------- 2D section ----------
+function section(){const g=document.getElementById("sec"),w=g.clientWidth||800,h=250,[a,b]=S[st].secw,sx0=cut[st]<=S[st].cut[0]?S[st].cut[2]:cut[st],ci=D.X.findIndex((v,i)=>sx0>=v&&sx0<D.X[i+1]),{Y,ny,at}=D,z0=-8,z1=7.2,PX=44,sx=(w-PX-8)/(b-a),sy=(h-26)/(z1-z0),fx=y=>PX+(b-y)*sx,fz=z=>4+(z1-z)*sy;let s="";
+ for(let j=0;j<ny;j++){const y0=Math.max(Y[j],a),y1=Math.min(Y[j+1],b);if(y1<=y0)continue;for(const l of at(ci,j)){const u=Math.max(l[1],z0);s+=`<rect x="${fx(y1)}" y="${fz(l[2])}" width="${(y1-y0)*sx+.4}" height="${Math.max((l[2]-u)*sy,1.6)}" fill="${MAT[l[0]][1]}"/>`}
+  if(j<ny-1&&Y[j+1]<b){const t=D.top(at(ci,j)),t2=D.top(at(ci,j+1));if(Math.abs(t-t2)>.01)s+=`<line x1="${fx(y1)}" x2="${fx(y1)}" y1="${fz(t)}" y2="${fz(t2)}" stroke="#25303c" stroke-width=".8"/>`}
+  s+=`<line x1="${fx(y0)}" x2="${fx(y1)}" y1="${fz(D.top(at(ci,j)))}" y2="${fz(D.top(at(ci,j)))}" stroke="#25303c" stroke-width=".8"/>`}
+ for(const z of[-5,0,5])s+=`<line x1="${PX-5}" x2="${PX}" y1="${fz(z)}" y2="${fz(z)}" stroke="#333"/><text x="${PX-8}" y="${fz(z)+4}" text-anchor="end" font-size="12">${z}</text>`;
+ const dt=st==="ps"?10:25;for(let y=Math.ceil(a/dt)*dt;y<=b;y+=dt)s+=`<text x="${fx(y)}" y="${h-6}" text-anchor="middle" font-size="12">${y}</text>`;s+=`<text x="4" y="14" font-size="12">µm</text>`;
+ g.setAttribute("viewBox",`0 0 ${w} ${h}`);g.innerHTML=s;document.getElementById("secn").textContent=`at ${sx0} µm along the device · ${sy/sx<1.08?"true proportions":"heights stretched ×"+(sy/sx).toFixed(1)}`}
+// ---------- UI ----------
+const $=i=>document.getElementById(i);
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.dataset.k=i;b.innerHTML=`<span>${i?i+". ":""}${s[0]}</span><span class="tag">${s[2]==="known"?"":s[2]==="deduced"?"my deduction":"unknown"}</span>`;b.onclick=()=>{step=i;upd()};$("steps").appendChild(b)});
+$("leg").innerHTML=Object.values(MAT).map(m=>`<span><i style="background:${m[1]}"></i>${m[0]}</span>`).join("");
+function upd(v){const s=S[st];$("cut").min=s.cut[0];$("cut").max=s.cut[1];$("cut").step=1;$("cut").value=cut[st];$("cutn").textContent=cut[st]+" µm";$("str").value=str[st];$("strn").textContent="×"+str[st];
+ document.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",b.dataset.s===st));document.querySelectorAll("[data-o]").forEach(b=>b.classList.toggle("on",b.dataset.o===ox));document.querySelectorAll("[data-k]").forEach(b=>b.classList.toggle("on",+b.dataset.k===step));
+ const T=STEPS[step],nm=T[0].startsWith("FRT")?s.frt:T[0];$("info").innerHTML=`<b>${nm}</b><p>${T[3][st]||T[3].both}</p>`;D=build();if(v)view(v);mesh()}
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{st=b.dataset.s;upd("all")});document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ox=b.dataset.o;upd()});
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const k=b.dataset.v;if(k!=="cut"&&cut[st]>S[st].cut[0]+1&&k==="all"&&cam._k==="all")cut[st]=S[st].cut[0];upd(k)});
+$("cut").oninput=e=>{cut[st]=+e.target.value;upd(cam._k==="cut"?"cut":null)};$("str").oninput=e=>{str[st]=+e.target.value;upd()};
+const fit=()=>{const w=V.clientWidth,h=V.clientHeight;rn.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};addEventListener("resize",()=>{fit();mesh()});oc.addEventListener("change",labels);
+cut.ps=-262;cut.tr=-112;fit();upd("all");(function loop(){requestAnimationFrame(loop);oc.update();rn.render(sc,cam)})();
+</script></body></html>
