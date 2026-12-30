@@ -84,6 +84,10 @@ points already solved; `--only corner,centre` runs the 9 screening points first;
 checks every point offline. Log: `claude\GENERAL\BW_batch_log.txt`.
 `python collect_s2p.py` then copies all the `.s2p` into one folder, checks them and zips them.
 
+`--sweep pillar` (for `batch.py` and `collect_s2p.py`) is the flip-chip pillar sweep: design
+`flip1_pillar`, one joint, table `sweeps/pillar_lhs.csv` (FP01...): 18 points in air over diameter
+20-60 um and total height 30-80 um, 12 with underfill (permittivity 2.5-4.5). Start with `--only centre`.
+
 `python make_junction.py --gap 100 --height 75 --diameter 17` writes the `.s2p` of a single-wire junction
 (taper + pad + wire + pad + taper) from the closed-form model, no CST needed, valid to 67 GHz.
 `junction_gui.html` does the same in a browser (double click, no Python), with a drawing, L and C, and a

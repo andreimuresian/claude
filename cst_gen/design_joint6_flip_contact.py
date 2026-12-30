@@ -174,11 +174,11 @@ def layers(v):
     return out
 
 
-def joint_solids(v, mesh=False):
+def joint_solids(v, mesh=False, joints=JOINTS):
     """Copper pillars and solder caps on every pad (mesh = True: their refinement boxes)."""
     H = [] if mesh else [MAT_COPPER] + ([MAT_SNAG] if round(v["N_CAP"]) else [])
     for pre, mat, dia, x0, x1 in layers(v):
-        for tag, yc, zc in JOINTS:
+        for tag, yc, zc in joints:
             name = f"MESH {pre} {tag}" if mesh else f"{pre} {tag}"
             H.append(brick(name, "Vacuum", (x0, x1), (f"{yc}-{dia}/2", f"{yc}+{dia}/2"), (f"{zc}-{dia}/2", f"{zc}+{dia}/2"))
                      if mesh else cylinder_x(name, mat, dia, (x0, x1), yc, zc))
@@ -187,12 +187,12 @@ def joint_solids(v, mesh=False):
     return H
 
 
-def names_of(pre):
-    return [n for tag, *_ in JOINTS for n in ([f"{pre} {tag}"] + ([f"{pre} {tag}_1"] if tag[0] == "G" else []))]
+def names_of(pre, joints=JOINTS):
+    return [n for tag, *_ in joints for n in ([f"{pre} {tag}"] + ([f"{pre} {tag}_1"] if tag[0] == "G" else []))]
 
 
-def joint_names(v):
-    return [n for pre, *_ in layers(v) for n in names_of(pre)]
+def joint_names(v, joints=JOINTS):
+    return [n for pre, *_ in layers(v) for n in names_of(pre, joints)]
 
 
 def build_history(params, sim, profile="normal"):
