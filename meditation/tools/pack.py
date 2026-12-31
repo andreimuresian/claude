@@ -60,11 +60,13 @@ for key, cues in groups:
     for i, c in enumerate(cues): c['f'] = old[key][i] if only and key not in only else [0, 0]
 for vi, (short, voice) in enumerate(VOICES):
     clips = {(k, i): sf.read(f'{wav}/{voice}/{k}.{i}.wav', dtype='float32')[0] for k, cues in groups for i in range(len(cues)) if (k, i) in spoken}
-    speech = np.concatenate([a[np.abs(a) > .01] for a in clips.values()]); g = 10**(-21/20)/np.sqrt(np.mean(speech**2))
-    peak = max(np.max(np.abs(a)) for a in clips.values())*g
-    print(voice, 'gain', round(float(g), 2), 'peak', round(float(peak), 2), 'minutes', round(sum(map(len, clips.values()))/SR/60, 1))
+    told, gain = {t['id'] for t in talks}, {}      # a sitting is spoken more softly than a talk, so each kind gets its own gain
+    for kind in (False, True):
+        some = [a for (k, _), a in clips.items() if (k in told) == kind]
+        speech = np.concatenate([a[np.abs(a) > .01] for a in some]); gain[kind] = 10**(-21/20)/np.sqrt(np.mean(speech**2))
+        print(voice, 'talks' if kind else 'sittings', 'gain', round(float(gain[kind]), 2), 'peak', round(float(max(np.max(np.abs(a)) for a in some)*gain[kind]), 2), 'minutes', round(sum(map(len, some))/SR/60, 1))
     todo = [x for x in clips if not only or x[0] in only]
-    coded = dict(zip(todo, pool.map(clip, [(f'{wav}/{voice}/{k}.{i}.wav', g, i) for k, i in todo], chunksize=8)))
+    coded = dict(zip(todo, pool.map(clip, [(f'{wav}/{voice}/{k}.{i}.wav', gain[k in told], i) for k, i in todo], chunksize=8)))
     shared = b''
     for key, cues in groups:
         if only and key not in only: continue

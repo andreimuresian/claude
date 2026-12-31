@@ -4,113 +4,14 @@ import sys, os, re, warnings; warnings.filterwarnings('ignore')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, torch, soundfile as sf
 from content import clips
+from say import SAY, NAMES
 torch.set_num_threads(1)
 from kokoro import KPipeline
 SR, SPEEDS = 24000, {'af_heart': .76, 'am_michael': .78}   # sittings: slow reading, about 108 words a minute with the pauses
 TALK = {'af_heart': .81, 'am_michael': .85}                 # talks: a storyteller's pace, about 145
-SAY = {'Patanjali': 'pətˈʌnʤəli', 'Ananta': 'ənˈʌntə', 'Ah': 'ˈɑ', 'Oo': 'ˈu', 'Mm': 'ˈmm'}
-# Names and terms in the talks, in Kokoro's phonetic alphabet (A = ay, I = eye, O = oh, W = ow, ʤ = j, ʧ = ch)
-SAY.update(dict(l.split(' = ') for l in """
-Yājñavalkya = jˌɑɡnjəvˈʌlkjə
-Maitreyī = mItɹˈAi
-Gārgī = ɡˈɑɹɡi
-Kātyāyanī = kɑtjˈɑjəni
-Janaka = ʤˈʌnəkə
-Videha = vɪdˈAhə
-Bṛhadāraṇyaka = bɹˌɪhədˈɑɹənjəkə
-Upaniṣad = upˈʌnɪʃəd
-Upaniṣads = upˈʌnɪʃədz
-Vedānta = vAdˈɑntə
-Mahāvīra = məhˌɑvˈiɹə
-Ācārāṅga = ˌɑʧɑɹˈɑŋɡə
-Sūtra = sˈutɹə
-Lāḍha = lˈɑdə
-sāl = sˈɑl
-kevala = kˈAvələ
-Nigaṇṭhas = nɪɡˈʌntəz
-Āḷāra = ɑlˈɑɹə
-Kālāma = kɑlˈɑmə
-samatha = sˈʌmətə
-vipassanā = vɪpˈʌsənə
-Vipassanā = vɪpˈʌsənə
-Passanā = pˈʌsənə
-Paṭācārā = pətˌɑʧˈɑɹə
-Dhammadinnā = dˌʌmədˈɪnə
-Therīgāthā = tˌɛɹiɡˈɑtə
-nibbāna = nɪbˈɑnə
-Visākha = vɪsˈɑkə
-Zhuangzi = ʤwˈɑŋzə
-Zhuang = ʤwˈɑŋ
-Zhou = ʤˈO
-Meng = mˈʌŋ
-Chu = ʧˈu
-Ziqi = zˌɪʧˈi
-Patañjali = pətˈʌnʤəli
-Vyāsa = vjˈɑsə
-Maas = mˈɑs
-sthira = stˈɪɹə
-sukha = sˈʊkə
-samādhi = səmˈɑdi
-kaivalya = kIvˈʌljə
-Bodhidharma = bˌOdɪdˈɑɹmə
-Huike = hwˌAkˈʌ
-Huisi = hwˌAsˈʌ
-Luoyang = lwˌOjˈɑŋ
-Daoxuan = dˌWʃuˈɛn
-Zhiyi = ʤˌɜɹjˈi
-Tiantai = tjˌɛntˈI
-Nanjing = nˌɑnʤˈɪŋ
-Chen Zhen = ʧˈʌn ʤˈʌn
-Milarepa = mˌɪləɹˈApə
-Tsangnyön = tsˌɑŋnjˈʊn
-Tsang = tsˈɑŋ
-Dōgen = dˈOɡɛn
-Sōtō = sˈOtO
-Lalla = lˈʌlə
-Lal = lˈʌl
-Ded = dˈɛd
-Grierson = ɡɹˈɪɹsən
-Śaiva = ʃˈIvə
-Vijñāna = vɪɡnjˈɑnə
-Bhairava = bˈIɹəvə
-Kashmir = kˌæʃmˈɪɹ
-Venkataraman = vˌɛŋkətəɹˈʌmən
-Madurai = mˌʌdʊɹˈI
-Arunachala = ˌʌɹunˈɑʧələ
-satipaṭṭhāna = sˌʌtɪpətˈɑnə
-anupassī = ˌʌnʊpˈʌsi
-Pāli = pˈɑli
-Ānanda = ˈɑnəndə
-dukkha = dˈʊkə
-Dukkha = dˈʊkə
-anicca = ənˈɪʧə
-Anicca = ənˈɪʧə
-anattā = ənˈʌtə
-Anālayo = ənˈɑləjO
-jhānas = ʤˈɑnəz
-Visuddhimagga = vɪsˌʊdɪmˈʌɡə
-Susīma = sʊsˈimə
-Nārada = nˈɑɹədə
-Ledi = lˈAdi
-Sayadaw = sˌIədˈɔ
-sayadaw = sˌIədˈɔ
-Mingun = mˈɪŋɡun
-Mahāsi = məhˈɑsi
-Saya Thetgyi = sˈɑjə θˈɛtʤi
-U Ba Khin = ˈu bˈɑ kˈɪn
-Goenka = ɡOˈɛŋkə
-Pa Auk = pˈɑ ˈWk
-Kumārajīva = kʊmˌɑɹəʤˈivə
-Soṇa = sˈOnə
-Buddhaghosa = bˌʊdəɡˈOsə
-Sāriputta = sˌɑɹɪpˈʊtə
-arahant = ˈʌɹəhˌʌnt
-Theravāda = tˌɛɹəvˈɑdə
-""".strip().split('\n')))
 out, voice, shard, shards = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 SPEED = {'sit': SPEEDS.get(voice, .77), 'slow': SPEEDS.get(voice, .77), 'talk': TALK.get(voice, .83)}
 PAUSE = {'sit': (1.05, .28, .6), 'slow': (1.05, .28, .6), 'talk': (.34, 0, .3)}   # added after a full stop, after a comma, at the end
-NAMES = re.compile(r"\b(" + '|'.join(sorted(map(re.escape, SAY), key=len, reverse=True)) + r")('s)?\b")
 os.makedirs(f'{out}/{voice}', exist_ok=True)
 pipe = KPipeline(lang_code=voice[0], repo_id='hexgrad/Kokoro-82M')
 
